@@ -125,18 +125,21 @@ seg(130,284,162,284,{r:3});
 // cibles œufs (diagonale)
 const oeufs=[.18,.5,.82].map((u,i)=>{const cx=108+58*u,cy=236-58*u,h=8*.707;return seg(cx-h,cy+h,cx+h,cy-h,{r:4,kind:'oeuf',idx:i,e:.35})});
 // écailles (cibles tombantes, mur droit)
-const drops=[0,1,2].map(i=>seg(345,362+i*28,345,384+i*28,{r:4,kind:'drop',idx:i,e:.35}));
+const drops=[0,1,2].map(i=>seg(345,336+i*25,345,358+i*25,{r:4,kind:'drop',idx:i,e:.35}));
 const bumpers=[{x:252,y:160,r:18,f:0},{x:300,y:166,r:18,f:0},{x:274,y:212,r:18,f:0}];
 const couloirs=[241,271,301];
 const TROUS={grotte:{x:200,y:184,r:14},taverne:{x:146,y:302,r:13}};
 function flip(px,side){const l=side<0;return{px,py:630,len:60,side,rest:l?.5:Math.PI-.5,up:l?-.45:Math.PI+.45,ang:l?.5:Math.PI-.5,av:0,on:false}}
 const fl=[flip(112,-1),flip(260,1)];
+// 3e palette (haut droite), commandée avec la palette droite ; guide qui pose la bille au milieu de la palette
+seg(352,416,338,426,{r:3});
+fl.push({px:346,py:446,len:46,side:1,rest:Math.PI-.4,up:Math.PI+.5,ang:Math.PI-.4,av:0,on:false,haut:1});
 const P=(x,y,z)=>new THREE.Vector3(x-200,z||0,y-370);
 const RAMPES={
   R:{pts:[[290,296,2],[292,240,20],[300,170,42],[292,96,64],[240,50,82],[160,50,86],[96,82,72],[58,160,56],[40,260,40],[34,400,24],[38,490,10],[42,524,3],[44,546,0]],sortie:[44,546,0,240]},
   L:{pts:[[94,336,2],[92,282,20],[90,200,40],[108,128,58],[164,88,66],[240,88,68],[302,112,60],[330,176,50],[338,282,34],[336,420,18],[334,494,8],[332,524,3],[330,546,0]],sortie:[330,546,0,240]}};
 for(const k in RAMPES){const r=RAMPES[k];r.courbe=new THREE.CatmullRomCurve3(r.pts.map(p=>P(p[0],p[1],p[2]+9)));r.len=r.courbe.getLength()}
-const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:156,y:228,a:Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:346,a:0,s:.7},ecailles:{x:318,y:400,a:-Math.PI/2,s:.75}};
+const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:156,y:228,a:Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
 const COLONNES=['orbiteG','rampeG','taverne','grotte','rampeD'];
 const RELIQUES=[[186,490],[160,518],[212,518],[160,550],[212,550],[186,578]];
 
@@ -379,7 +382,7 @@ function texSol(){const k=2,c=document.createElement('canvas');c.width=W*k;c.hei
    etiquette(g,'RELIQUES',186,y-2,'#ffe2a0',8)}
   // étiquettes des tirs
   etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
-  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,322,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,428,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
+  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,400,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
   etiquette(g,'LE RÉVEIL DU DRAGON',186,410,'#ffe2a0',9.5);
   // tabliers du bas
   const tab=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();const t=g.createLinearGradient(0,555,0,724);t.addColorStop(0,'#2a7ad0');t.addColorStop(1,'#0a2a6a');g.fillStyle=t;g.fill();g.strokeStyle='#ffc860';g.lineWidth=1.5;g.stroke()};
@@ -408,7 +411,7 @@ function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
    etiquette(g,'RELIQUES',186,466,'#ffe2a0',8)}
   // étiquettes des tirs
   etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
-  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,322,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,428,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
+  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,400,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
   // tabliers du bas (translucides)
   const tab=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(10,30,80,.45)';g.fill();g.strokeStyle='#ffc860';g.lineWidth=1.5;g.stroke()};
   tab([[20,560],[106,632],[106,724],[20,724]]);tab([[352,560],[266,632],[266,724],[352,724]]);
@@ -541,7 +544,7 @@ const ailes=[-1,1].map(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(4
 const lumDragon=new THREE.PointLight(0xff6a20,0,220,1.4);scene.add(lumDragon);
 // le dragon 3D est remplacé par la figurine peinte par Gemini (on garde la bouche pour le feu)
 dragon.traverse(o=>{if(o.isMesh)o.visible=false});
-const dragonArt=planArt('dragon',0,0,0,54,63,{parent:dragon,ordre:5});dragonArt.position.set(0,0,8);
+const dragonArt=planArt('dragon',0,0,0,60,70,{parent:dragon,ordre:5});dragonArt.position.set(0,0,8);
 // taverne
 const taverneG=new THREE.Group();taverneG.position.copy(P(146,268,0));scene.add(taverneG);
 {const bois=new THREE.MeshStandardMaterial({color:0x8a5a30,roughness:.8});const toit=new THREE.MeshStandardMaterial({color:0xb02a18,roughness:.6});
@@ -789,7 +792,7 @@ $('sfx').onclick=()=>{audio();effets=!effets;try{localStorage.setItem('reveil_ef
 /* ================= COMMANDES ================= */
 const touches=new Map(),departs=new Map();
 function majPalettes(){let g=false,dr=false;for(const v of touches.values()){if(v<0)g=true;else dr=true}
-  [[0,g],[1,dr]].forEach(([i,on])=>{const jeu=G&&G.etat==='jeu'&&!G.tilt;if(on&&!fl[i].on&&jeu){son('flip');vib(8);const l=G.lanes;G.lanes=i===0?[l[1],l[2],l[0]]:[l[2],l[0],l[1]]}fl[i].on=on&&!!jeu})}
+  [[0,g],[1,dr]].forEach(([i,on])=>{const jeu=G&&G.etat==='jeu'&&!G.tilt;if(on&&!fl[i].on&&jeu){son('flip');vib(8);const l=G.lanes;G.lanes=i===0?[l[1],l[2],l[0]]:[l[2],l[0],l[1]]}fl[i].on=on&&!!jeu});fl[2].on=fl[1].on}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();audio();const r=zone.getBoundingClientRect();touches.set('p'+e.pointerId,(e.clientX-r.left)<r.width/2?-1:1);departs.set(e.pointerId,{y:e.clientY,t:performance.now(),ok:false});majPalettes()});
 zone.addEventListener('pointermove',e=>{const dd=departs.get(e.pointerId);if(!dd||dd.ok)return;if(dd.y-e.clientY>45&&performance.now()-dd.t<300){dd.ok=true;secouer()}});
 const lacher=e=>{touches.delete('p'+e.pointerId);departs.delete(e.pointerId);majPalettes()};
