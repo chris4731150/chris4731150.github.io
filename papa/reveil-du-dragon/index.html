@@ -126,6 +126,8 @@ seg(130,284,162,284,{r:3});
 const oeufs=[.18,.5,.82].map((u,i)=>{const cx=108+58*u,cy=236-58*u,h=8*.707;return seg(cx-h,cy+h,cx+h,cy-h,{r:4,kind:'oeuf',idx:i,e:.35})});
 // écailles (cibles tombantes, mur droit)
 const drops=[0,1,2].map(i=>seg(345,336+i*25,345,358+i*25,{r:4,kind:'drop',idx:i,e:.35}));
+// cibles debout : 2 rouges à droite de la grotte, 2 bleues à gauche près de la taverne
+const stands=[[232,262,246,262,'cibleR'],[252,262,266,262,'cibleR'],[124,342,124,356,'cibleB'],[124,362,124,376,'cibleB']].map((o,i)=>Object.assign(seg(o[0],o[1],o[2],o[3],{r:4,kind:'stand',idx:i,e:.4}),{art:o[4]}));
 const bumpers=[{x:252,y:160,r:18,f:0},{x:300,y:166,r:18,f:0},{x:274,y:212,r:18,f:0}];
 const couloirs=[241,271,301];
 const TROUS={grotte:{x:200,y:184,r:14},taverne:{x:146,y:302,r:13}};
@@ -141,12 +143,12 @@ const RAMPES={
 for(const k in RAMPES){const r=RAMPES[k];r.courbe=new THREE.CatmullRomCurve3(r.pts.map(p=>P(p[0],p[1],p[2]+9)));r.len=r.courbe.getLength()}
 const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:156,y:228,a:Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
 const COLONNES=['orbiteG','rampeG','taverne','grotte','rampeD'];
-const RELIQUES=[[186,490],[160,518],[212,518],[160,550],[212,550],[186,578]];
+const RELIQUES=[[167,495],[205,495],[167,530],[205,530],[167,565],[205,565]]; // emplacements du panneau en bois (Gemini)
 
 /* ================= ETAT ================= */
 let G=null,billes=[],timers=[],bandeau=null,shake=0,flashG=0,punch=0,lentJusqua=0,feu=0;
 function nouvellePartie(){
-  G={etat:'jeu',score:0,balls:3,bille:1,mult:1,lanes:[0,0,0],lc:[0,0,0],oeufs:[0,0,0],drop:[0,0,0],dropAnim:[0,0,0],lockLit:false,locked:0,
+  G={etat:'jeu',score:0,balls:3,bille:1,mult:1,lanes:[0,0,0],lc:[0,0,0],oeufs:[0,0,0],drop:[0,0,0],dropAnim:[0,0,0],stand:[0,0,0,0],lockLit:false,locked:0,
      multi:null,jp:0,superJP:false,mode:null,modeOK:[0,0,0,0,0,0],sel:0,reliques:0,niveau:0,ecaillesN:0,tirs:{},
      save:0,arm:true,extra:false,extraE:false,t:0,charge:0,lent:0,skill:0,skillFin:0,combo:0,comboT:-9,spin:0,spinA:0,spinCompte:0,orbT:-9,orbDT:-9,bonusB:0,tilt:false,secousses:[],missions:0,jackpots:0};
   billes=[];timers=[];bandeau=null;nouvelleBille();
@@ -253,6 +255,9 @@ function pas(dt){
         if(G.drop.every(v=>v)){G.ecaillesN++;plus(25000);banniere('ÉCAILLES DU DRAGON','#ff9a3a',1.8,{scene:'tresor',sous:'+25 000'});son('or');
           if(G.ecaillesN===3&&!G.extraE){G.extraE=true;G.balls++;apres(1.8,()=>{banniere('BILLE EN PLUS !','#ffd47a',2.2,{scene:'jackpot'});voix('Bille en plus !')})}
           apres(1,()=>G.drop=[0,0,0])}}
+      else if(s.kind==='stand'&&imp>50){const i=s.idx,cx=(s.x1+s.x2)/2,cy=(s.y1+s.y2)/2;etincelles(cx,cy,i<2?C.rouge:0x3a9be0,14);son('cible');G.bonusB+=300;
+        if(!G.stand[i]){G.stand[i]=1;plus(1000,cx,cy-16,i<2?'#ff8a6a':'#8ac8ff');
+          if(G.stand.every(v=>v)){G.stand=[0,0,0,0];plus(15000);G.save=Math.max(G.save,G.t+15);banniere('BOUCLIER DU DRAGON','#3a9be0',2,{sous:'BILLE SAUVÉE 15 S'});son('fanfare')}}else plus(200)}
       else if(imp>240&&(s.kind==='mur'||s.kind==='poteau'))son('tic')}
     if(b.rampe)continue;
     for(const u of bumpers){let x=b.x-u.x,y=b.y-u.y;const d=Math.hypot(x,y),R=b.r+u.r;
@@ -406,9 +411,6 @@ function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
   {g.fillStyle='rgba(20,6,4,.78)';g.fillRect(176,150,48,108);const gl=g.createRadialGradient(200,184,2,200,184,40);gl.addColorStop(0,'rgba(255,90,20,.9)');gl.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=gl;g.fillRect(160,140,80,90)}
   // couloirs du haut
   g.fillStyle='rgba(20,6,30,.55)';g.fillRect(222,88,98,36);
-  // panneau des reliques (verre fumé)
-  {g.fillStyle='rgba(30,10,4,.45)';g.beginPath();g.moveTo(132,474);g.lineTo(240,474);g.lineTo(248,596);g.lineTo(124,596);g.closePath();g.fill();g.strokeStyle='rgba(255,200,96,.9)';g.lineWidth=1.4;g.stroke();
-   etiquette(g,'RELIQUES',186,466,'#ffe2a0',8)}
   // étiquettes des tirs
   etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
   etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,400,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
@@ -453,6 +455,10 @@ const slingM=slings.map(s=>boite(s,16,neon(C.or,1)));
 const oeufM=oeufs.map(s=>planArt('oeuf',(s.x1+s.x2)/2,(s.y1+s.y2)/2,10,13,17,{ordre:3}));
 // écailles = cibles boucliers (Gemini)
 const dropM=drops.map(s=>planArt('cible',(s.x1+s.x2)/2,(s.y1+s.y2)/2,8,18,23,{ordre:3}));
+// cibles debout (Gemini) + leur socle
+const standM=stands.map(s=>{const v=s.x1===s.x2;boite(s,8,noir);return planArt(s.art,(s.x1+s.x2)/2,(s.y1+s.y2)/2,9,13,19,{rot:v?Math.PI/2:0,ordre:3})});
+// poteaux chromés à caoutchouc rouge au bout des guides
+for(const [x,y] of [[56,430],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[20,555],[352,555],[338,426],[60,470],[312,470]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
 const matAnneau=new THREE.MeshBasicMaterial({color:0xffffff});
 function texEmbleme(e){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.9;g.fillText(e,32,35);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const bumpM=bumpers.map(u=>{const g=new THREE.Group();g.position.copy(P(u.x,u.y,0));
@@ -506,7 +512,8 @@ const fleches={},colonnes={};
 for(const [n,f] of Object.entries(FLECHES)){const s=(f.s||1)*11;fleches[n]=insertForme(f.x,f.y,s,SHOTCOL[n],'fleche',f.a);
   if(COLONNES.includes(n))colonnes[n]=[20,29,38].map(dd=>insertForme(f.x+Math.sin(f.a)*dd,f.y+Math.cos(f.a)*dd+4,3.4,SHOTCOL[n]))}
 function cheminBouclier(g,w,h){g.beginPath();g.moveTo(1,1);g.lineTo(w-1,1);g.lineTo(w-1,h*.55);g.quadraticCurveTo(w-1,h*.85,w/2,h-1);g.quadraticCurveTo(1,h*.85,1,h*.55);g.closePath()}
-const reliqueM=MODES.map((m,i)=>planArt('relique'+i,RELIQUES[i][0],RELIQUES[i][1],.7,22,28,{ordre:2}));
+planArt('panneau',186,532,.4,110,157,{ordre:1});
+const reliqueM=MODES.map((m,i)=>planArt('relique'+i,RELIQUES[i][0],RELIQUES[i][1],.8,20,25,{ordre:2}));
 const reliqueAncien=()=>MODES.map((m,i)=>insertTex(RELIQUES[i][0],RELIQUES[i][1],22,26,(g,w,h)=>{cheminBouclier(g,w,h);const c=new THREE.Color(m.col);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#'+c.clone().lerp(new THREE.Color(1,1,1),.35).getHexString());gr.addColorStop(1,'#'+c.clone().multiplyScalar(.5).getHexString());
   g.fillStyle=gr;g.fill();g.lineWidth=1.4;g.strokeStyle='#ffe2a0';g.stroke();g.font='12px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.e,w/2,h*.42);g.font='900 3.4px Cinzel,serif';g.fillStyle='#fff';g.fillText(m.c,w/2,h*.78)}));
 const laneI=couloirs.map(c=>planArt('gemme',c,106,.7,14,14,{col:0xffcf6a,ordre:2}));
@@ -521,7 +528,9 @@ const ressort=new THREE.Mesh(new THREE.CylinderGeometry(6,6,16,12),chrome);resso
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const roche=new THREE.MeshStandardMaterial({color:0x5a3a2a,roughness:.9,metalness:.05,flatShading:true});
 // grotte et cercle magique peints par Gemini
-planArt('grotte',200,150,2,74,66,{ordre:3});
+planArt('grotte',200,138,2,80,60,{ordre:3});
+// gros jouet central : tête de dragon gueule ouverte au-dessus du trou de la grotte (elle « avale » la bille)
+const teteArt=planArt('tete',200,148,24,50,80,{ordre:6});
 planArt('cercle',276,182,.4,128,122,{ordre:1,add:1,col:0xb070ff});
 const lumGrotte=new THREE.PointLight(0xff4a10,3000,120,1.6);lumGrotte.position.copy(P(200,190,20));scene.add(lumGrotte);
 const ecaille=new THREE.MeshStandardMaterial({color:0x1f8a46,roughness:.4,metalness:.5,envMap:envTex,envMapIntensity:.6});
@@ -544,7 +553,7 @@ const ailes=[-1,1].map(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(4
 const lumDragon=new THREE.PointLight(0xff6a20,0,220,1.4);scene.add(lumDragon);
 // le dragon 3D est remplacé par la figurine peinte par Gemini (on garde la bouche pour le feu)
 dragon.traverse(o=>{if(o.isMesh)o.visible=false});
-const dragonArt=planArt('dragon',0,0,0,60,70,{parent:dragon,ordre:5});dragonArt.position.set(0,0,8);
+const dragonArt=planArt('dragon',0,0,0,60,70,{parent:dragon,ordre:5});dragonArt.position.set(0,0,8);dragonArt.visible=false; // remplacé par la grosse tête (teteArt)
 // taverne
 const taverneG=new THREE.Group();taverneG.position.copy(P(146,268,0));scene.add(taverneG);
 {const bois=new THREE.MeshStandardMaterial({color:0x8a5a30,roughness:.8});const toit=new THREE.MeshStandardMaterial({color:0xb02a18,roughness:.6});
@@ -633,6 +642,8 @@ function rendu(dt){
     taverneArt.material.color.setHex(0xffffff).multiplyScalar(etatFleche('taverne',t)[0]>1?1.25+.25*Math.sin(t*8):1);
     oeufs.forEach((s,i)=>oeufM[i].material.color.setHex(0xffffff).multiplyScalar(G.oeufs[i]?1.7:.55+.15*Math.sin(t*5+i)));
     drops.forEach((s,i)=>{G.dropAnim[i]+=((G.drop[i]?1:0)-G.dropAnim[i])*Math.min(1,dt*14);dropM[i].position.y=8-G.dropAnim[i]*7.5;dropM[i].material.opacity=1-G.dropAnim[i]*.8;dropM[i].material.color.setHex(0xffffff)});
+    stands.forEach((s,i)=>standM[i].material.color.setHex(0xffffff).multiplyScalar(G.stand[i]?1.7:.6+.15*Math.sin(t*4+i)));
+    {const ouv=etatFleche('grotte',t)[0]>1;teteArt.scale.setScalar(1+(ouv?.04*Math.sin(t*8):0));teteArt.material.color.setHex(0xffffff).multiplyScalar(ouv?1.25:1)}
     for(const n in fleches){const [k,hex]=etatFleche(n,t);setL(fleches[n],k,hex)}
     for(const n in colonnes){const c=(G.tirs[n]||0)%4;colonnes[n].forEach((m,i)=>setL(m,i<c?3:i===c?.8+.7*Math.sin(t*6):.25))}
     MODES.forEach((m,i)=>{let k=.3;if(G.multi==='vol')k=1.2+Math.sin(t*8+i);else if(G.modeOK[i])k=1.8;else if(G.mode&&G.mode.i===i)k=Math.sin(t*16)>0?2.4:.3;else if(!G.mode&&!G.multi&&i===G.sel)k=cl?2:.5;setT(reliqueM[i],k)});
