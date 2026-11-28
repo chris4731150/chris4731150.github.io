@@ -8,6 +8,7 @@
       "image": "images/reveil-du-dragon.webp",
       "fond": "#120606",
       "journal": [
+        { "version": "5", "date": "2026-11-28", "changements": ["Plus de place perdue en bas : les palettes sont au bord de l'écran et le plateau est plus grand."] },
         { "version": "4", "date": "2026-11-28", "changements": ["Toutes les pièces redessinées avec Gemini : bumpers en écailles de dragon, palettes dorées, lance-pierres de flamme, œufs dorés, cibles boucliers, flèches et lumières en verre, blasons des reliques.", "Nouvelle figurine du dragon, taverne, grotte et cercle magique peints.", "Murs en bronze, sans barres lumineuses."], "image": "images/reveil-du-dragon.webp" },
         { "version": "3", "date": "2026-11-28", "changements": ["Plus de voix qui parle : seulement les sons et la musique."] },
         { "version": "2", "date": "2026-11-28", "changements": ["Nouveau plateau peint (illustration faite avec Gemini) : volcan, vallée, lac tourbillon, village, nid d'œufs et grand dragon rouge.", "Haut du plateau carré (plus de grand arrondi) : plus de place pour jouer."], "image": "images/reveil-du-dragon.webp" },

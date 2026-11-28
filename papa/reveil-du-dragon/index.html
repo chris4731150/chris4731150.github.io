@@ -105,7 +105,7 @@ const RC=64,HY=18;
 {const N=10,coin=(cx,cy,a0)=>{let px=cx+RC*Math.cos(a0),py=cy+RC*Math.sin(a0);for(let i=1;i<=N;i++){const a=a0+Math.PI/2*i/N,x=cx+RC*Math.cos(a),y=cy+RC*Math.sin(a);seg(px,py,x,y,{arc:1});px=x;py=y}};
  coin(20+RC,HY+RC,Math.PI);seg(20+RC,HY,380-RC,HY,{arc:1});coin(380-RC,HY+RC,-Math.PI/2)}
 seg(20,HY+RC,20,555);seg(20,555,112,630);
-seg(380,HY+RC,380,724);seg(352,250,352,724,{grp:1});seg(352,712,380,712);
+seg(380,HY+RC,380,724);seg(352,250,352,724,{grp:1});seg(352,676,380,676);
 seg(380,214,352,248,{kind:'porte',r:2});
 seg(352,555,260,630,{grp:1});
 // orbites
@@ -148,9 +148,9 @@ function nouvellePartie(){
      save:0,arm:true,extra:false,extraE:false,t:0,charge:0,lent:0,skill:0,skillFin:0,combo:0,comboT:-9,spin:0,spinA:0,spinCompte:0,orbT:-9,orbDT:-9,bonusB:0,tilt:false,secousses:[],missions:0,jackpots:0};
   billes=[];timers=[];bandeau=null;nouvelleBille();
 }
-function nouvelleBille(){billes.push({x:366,y:702,vx:0,vy:0,r:BR});G.skill=Math.floor(Math.random()*3);G.skillFin=0;G.tilt=false;G.secousses=[]}
-const dansCouloir=b=>!b.rampe&&b.x>352&&b.y>640;
-const auRepos=b=>dansCouloir(b)&&Math.abs(b.vy)<40&&b.y>690;
+function nouvelleBille(){billes.push({x:366,y:664,vx:0,vy:0,r:BR});G.skill=Math.floor(Math.random()*3);G.skillFin=0;G.tilt=false;G.secousses=[]}
+const dansCouloir=b=>!b.rampe&&b.x>352&&b.y>600;
+const auRepos=b=>dansCouloir(b)&&Math.abs(b.vy)<40&&b.y>652;
 const suivant=i=>{for(let k=1;k<=6;k++){const j=(i+k)%6;if(!G.modeOK[j])return j}return i};
 function plus(n,x,y,col){n=Math.round(n*G.mult);G.score+=n;if(x!=null)popup(fr(n),x,y,col);
   if(!G.extra&&G.score>=600000){G.extra=true;G.balls++;banniere('BILLE EN PLUS !','#ffd47a',2.2,{scene:'jackpot'});son('fanfare');voix('Bille en plus !')}}
@@ -158,7 +158,7 @@ function banniere(t,col,d,o){bandeau=Object.assign({t,col:col||'#ffd47a',l:d||2.
 function apres(s,f){timers.push({t:G.t+s,f})}
 function combo(x,y){if(G.t-G.comboT<4)G.combo++;else G.combo=1;G.comboT=G.t;if(G.combo>=2){plus(3000*G.combo,x,y+20,'#ffe94d');banniere('COMBO ×'+G.combo,'#ffe94d',1.3);son('combo');if(G.combo>=3)voix('Combo !')}}
 function grosCoup(lent,force){flashG=1;punch=force||1;shake=Math.max(shake,10);if(lent)lentJusqua=performance.now()+lent*1000;vib([40,40,90])}
-function lancerBilles(n,depuis){for(let k=0;k<n;k++)apres(.6+k*.7,()=>{if(depuis==='grotte')billes.push({x:200,y:200,vx:(Math.random()-.5)*120,vy:380,r:BR,cool:G.t+1});else billes.push({x:366,y:702,vx:0,vy:-(1800+Math.random()*250),r:BR});son('lance')})}
+function lancerBilles(n,depuis){for(let k=0;k<n;k++)apres(.6+k*.7,()=>{if(depuis==='grotte')billes.push({x:200,y:200,vx:(Math.random()-.5)*120,vy:380,r:BR,cool:G.t+1});else billes.push({x:366,y:664,vx:0,vy:-(1800+Math.random()*250),r:BR});son('lance')})}
 function tirage(k,excl){const L=FEUX.filter(s=>!excl.includes(s)).sort(()=>Math.random()-.5);return L.slice(0,k)}
 
 /* ---------- tirs ---------- */
@@ -495,7 +495,7 @@ const reliqueAncien=()=>MODES.map((m,i)=>insertTex(RELIQUES[i][0],RELIQUES[i][1]
   g.fillStyle=gr;g.fill();g.lineWidth=1.4;g.strokeStyle='#ffe2a0';g.stroke();g.font='12px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.e,w/2,h*.42);g.font='900 3.4px Cinzel,serif';g.fillStyle='#fff';g.fillText(m.c,w/2,h*.78)}));
 const laneI=couloirs.map(c=>planArt('gemme',c,106,.7,14,14,{col:0xffcf6a,ordre:2}));
 const multI=[2,3,4,5].map((n,i)=>insertTex(156+i*20,612,15,12,(g,w,h)=>{g.fillStyle='#ffcf6a';g.fillRect(.5,.5,w-1,h-1);g.fillStyle='#4a1a06';g.font='900 7px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n+'X',w/2,h/2+.5)}));
-const saveI=insertTex(186,690,30,30,(g,w,h)=>{g.beginPath();g.arc(15,15,14,0,6.283);g.fillStyle='#ffcf6a';g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1;g.stroke();g.fillStyle='#4a1a06';g.font='900 5px Cinzel,serif';g.textAlign='center';g.fillText('BILLE',15,14);g.fillText('SAUVÉE',15,20)});
+const saveI=insertTex(186,674,30,30,(g,w,h)=>{g.beginPath();g.arc(15,15,14,0,6.283);g.fillStyle='#ffcf6a';g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1;g.stroke();g.fillStyle='#4a1a06';g.font='900 5px Cinzel,serif';g.textAlign='center';g.fillText('BILLE',15,14);g.fillText('SAUVÉE',15,20)});
 const lockI=[0,1].map(i=>insertForme(178+i*44,288,4.5,C.rouge));
 const anneauL=[];for(let i=0;i<20;i++){const a=i/20*6.283;anneauL.push(insertForme(276+Math.cos(a)*66,182+Math.sin(a)*66,2.6,C.violet))}
 const lacL=[];for(let i=0;i<16;i++){const a=i/16*6.283;lacL.push(insertForme(190+Math.cos(a-.12)*104,438+Math.sin(a)*66,2.4,C.cyan))}
@@ -559,7 +559,7 @@ const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scen
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.7,.4,1.0);composer.addPass(bloom);composer.addPass(new OutputPass());
 const cible=new THREE.Vector3(0,0,-30),dirCam=new THREE.Vector3(0,1,.2).normalize();let camPos=new THREE.Vector3(),camD=1000,suiviZ=0;
 function cadrer(){const r=zone.getBoundingClientRect();renderer.setSize(r.width,r.height,false);composer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();
-  const coins=[P(20,16,0),P(380,16,0),P(20,724,26),P(380,724,26),P(20,360,26),P(380,360,26)];let best=null;
+  const coins=[P(20,16,0),P(380,16,0),P(20,692,6),P(380,692,6),P(20,360,26),P(380,360,26)];let best=null;
   for(let tz=-80;tz<=120;tz+=10){cible.set(0,0,tz);let lo=200,hi=4000;
    for(let k=0;k<26;k++){const d=(lo+hi)/2;camera.position.copy(cible).addScaledVector(dirCam,d);camera.lookAt(cible);camera.updateMatrixWorld();
     const ok=coins.every(c=>{const v=c.clone().project(camera);return Math.abs(v.x)<.995&&Math.abs(v.y)<.99});if(ok)hi=d;else lo=d}
@@ -625,7 +625,7 @@ function rendu(dt){
     lockI.forEach((m,i)=>setL(m,G.locked>i?3:G.lockLit&&i===G.locked?(cl?3:.3):.2));
     setT(saveI,tt<G.save?(Math.sin(t*10)>0?2.2:.6):.2);
     spinG.rotation.x=G.spinA;
-    ressort.position.copy(P(366,722+G.charge*14,8));
+    ressort.position.copy(P(366,684+G.charge*14,8));
     let i=0,somZ=0,nz=0;
     for(;i<billes.length;i++){const b=billes[i],o=meshBille(i);let p;
       if(b.rampe)p=RAMPES[b.rampe.id].courbe.getPointAt(Math.min(1,b.rampe.u));else p=P(b.x,b.y,b.tenu?3:BR);
