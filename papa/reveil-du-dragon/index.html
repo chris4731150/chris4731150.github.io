@@ -100,9 +100,12 @@ const FEUX=['orbiteG','rampeG','oeufs','grotte','rampeD','orbiteD','ecailles'];
 /* ================= TABLE (2D) ================= */
 const segs=[];
 function seg(x1,y1,x2,y2,o){const s=Object.assign({x1,y1,x2,y2,r:3,e:.45,kind:'mur',grp:0},o||{});segs.push(s);return s}
-{const N=30;let px=20,py=200;for(let i=1;i<=N;i++){const a=Math.PI+Math.PI*i/N,x=200+180*Math.cos(a),y=200+180*Math.sin(a);seg(px,py,x,y,{arc:1});px=x;py=y}}
-seg(20,200,20,555);seg(20,555,112,630);
-seg(380,200,380,724);seg(352,250,352,724,{grp:1});seg(352,712,380,712);
+// haut carré : ligne droite + petits coins arrondis (r 64)
+const RC=64,HY=18;
+{const N=10,coin=(cx,cy,a0)=>{let px=cx+RC*Math.cos(a0),py=cy+RC*Math.sin(a0);for(let i=1;i<=N;i++){const a=a0+Math.PI/2*i/N,x=cx+RC*Math.cos(a),y=cy+RC*Math.sin(a);seg(px,py,x,y,{arc:1});px=x;py=y}};
+ coin(20+RC,HY+RC,Math.PI);seg(20+RC,HY,380-RC,HY,{arc:1});coin(380-RC,HY+RC,-Math.PI/2)}
+seg(20,HY+RC,20,555);seg(20,555,112,630);
+seg(380,HY+RC,380,724);seg(352,250,352,724,{grp:1});seg(352,712,380,712);
 seg(380,214,352,248,{kind:'porte',r:2});
 seg(352,555,260,630,{grp:1});
 // orbites
@@ -325,13 +328,15 @@ const noir=new THREE.MeshStandardMaterial({color:0x2a1a12,roughness:.5,metalness
 const chromeR=new THREE.MeshStandardMaterial({color:0xa0a0aa,metalness:1,roughness:.25,envMap:envTex,envMapIntensity:.6});
 const orM=new THREE.MeshStandardMaterial({color:0xd8a040,metalness:1,roughness:.3,envMap:envTex,envMapIntensity:.9});
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function cheminTable(g){g.beginPath();g.moveTo(20,724);g.lineTo(20,200);g.arc(200,200,180,Math.PI,0);g.lineTo(380,724);g.closePath()}
+function cheminTable(g){g.beginPath();g.moveTo(20,724);g.lineTo(20,HY+RC);g.arc(20+RC,HY+RC,RC,Math.PI,Math.PI*1.5);g.lineTo(380-RC,HY);g.arc(380-RC,HY+RC,RC,-Math.PI/2,0);g.lineTo(380,724);g.closePath()}
 function arbre(g,x,y,s,R){g.fillStyle=['#2f7a2a','#3f9a34','#246a22','#4aa83a'][Math.floor(R()*4)];g.beginPath();g.arc(x,y,s,0,6.283);g.fill();g.fillStyle='rgba(255,255,200,.18)';g.beginPath();g.arc(x-s*.3,y-s*.3,s*.45,0,6.283);g.fill()}
 function maison(g,x,y,s,R){g.fillStyle='#e8d0a0';g.fillRect(x-s,y-s*.6,s*2,s*1.2);g.fillStyle=['#c8301a','#a82818','#d8501e'][Math.floor(R()*3)];g.beginPath();g.moveTo(x-s*1.25,y-s*.55);g.lineTo(x,y-s*1.5);g.lineTo(x+s*1.25,y-s*.55);g.fill();g.fillStyle='#ffc050';g.fillRect(x-s*.3,y-s*.2,s*.5,s*.5)}
 function engrenage(g,x,y,r,dents,col){g.save();g.translate(x,y);g.fillStyle=col;g.beginPath();for(let i=0;i<dents*2;i++){const a=i*Math.PI/dents,rr=i%2?r:r*1.18;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();
   g.globalCompositeOperation='destination-out';g.beginPath();g.arc(0,0,r*.45,0,6.283);g.fill();g.restore()}
 function etiquette(g,t,x,y,col,taille,rot){g.save();g.translate(x,y);if(rot)g.rotate(rot);g.font=`900 ${taille||7}px Cinzel,serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=2.4;g.strokeStyle='rgba(20,6,2,.85)';g.strokeText(t,0,0);g.fillStyle=col||'#ffe2a0';g.fillText(t,0,0);g.restore()}
+const imgPlateau=new Image();imgPlateau.src='plateau.webp';
 function texSol(){const k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);const R=rng(7);
+  if(imgPlateau.complete&&imgPlateau.naturalWidth)return texSolArt(c,g);
   // ciel volcanique (plein cadre)
   let gr=g.createLinearGradient(0,0,0,300);gr.addColorStop(0,'#1a0630');gr.addColorStop(.3,'#7a1438');gr.addColorStop(.62,'#ff5a1a');gr.addColorStop(1,'#ffc04a');g.fillStyle=gr;g.fillRect(0,0,W,320);
   for(let i=0;i<50;i++){g.fillStyle=`rgba(255,255,255,${R()*.8})`;g.fillRect(R()*W,R()*60,1,1)}
@@ -390,7 +395,31 @@ function texSol(){const k=2,c=document.createElement('canvas');c.width=W*k;c.hei
   // couloir du lanceur
   g.fillStyle='#1a0c10';g.fillRect(352,250,28,474);g.fillStyle='rgba(255,180,80,.7)';for(let y=640;y>300;y-=40){g.beginPath();g.moveTo(366,y-8);g.lineTo(372,y);g.lineTo(360,y);g.fill()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+// plateau peint (illustration Gemini) + éléments de jeu par-dessus
+function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
+  // grotte : couloir sombre lumineux
+  {g.fillStyle='rgba(20,6,4,.78)';g.fillRect(176,150,48,108);const gl=g.createRadialGradient(200,184,2,200,184,40);gl.addColorStop(0,'rgba(255,90,20,.9)');gl.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=gl;g.fillRect(160,140,80,90)}
+  // cercle magique sous les bumpers (translucide)
+  {const cx=276,cy=182;const m=g.createRadialGradient(cx,cy,6,cx,cy,62);m.addColorStop(0,'rgba(200,144,255,.75)');m.addColorStop(.6,'rgba(90,26,154,.6)');m.addColorStop(1,'rgba(36,10,64,.25)');g.fillStyle=m;g.beginPath();g.arc(cx,cy,60,0,6.283);g.fill();
+   g.strokeStyle='#e8c8ff';g.lineWidth=1.6;g.stroke();g.lineWidth=.7;g.beginPath();g.arc(cx,cy,52,0,6.283);g.stroke();
+   g.beginPath();for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;g.lineTo(cx+Math.cos(a)*50,cy+Math.sin(a)*50)}g.stroke()}
+  // couloirs du haut
+  g.fillStyle='rgba(20,6,30,.55)';g.fillRect(222,88,98,36);
+  // panneau des reliques (verre fumé)
+  {g.fillStyle='rgba(30,10,4,.45)';g.beginPath();g.moveTo(132,474);g.lineTo(240,474);g.lineTo(248,596);g.lineTo(124,596);g.closePath();g.fill();g.strokeStyle='rgba(255,200,96,.9)';g.lineWidth=1.4;g.stroke();
+   etiquette(g,'RELIQUES',186,466,'#ffe2a0',8)}
+  // étiquettes des tirs
+  etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
+  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,322,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,428,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
+  // tabliers du bas (translucides)
+  const tab=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(10,30,80,.45)';g.fill();g.strokeStyle='#ffc860';g.lineWidth=1.5;g.stroke()};
+  tab([[20,560],[106,632],[106,724],[20,724]]);tab([[352,560],[266,632],[266,724],[352,724]]);
+  etiquette(g,'TAVERNE',58,612,'#ffe2a0',5.5);etiquette(g,'= MISSION',58,620,'#ffe2a0',5.5);etiquette(g,'ŒUFS',314,612,'#ffe2a0',5.5);etiquette(g,'= LOCK',314,620,'#ffe2a0',5.5);
+  // couloir du lanceur
+  g.fillStyle='rgba(26,12,16,.85)';g.fillRect(352,250,28,474);g.fillStyle='rgba(255,180,80,.7)';for(let y=640;y>300;y-=40){g.beginPath();g.moveTo(366,y-8);g.lineTo(372,y);g.lineTo(360,y);g.fill()}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 const tex0=texSol();
+imgPlateau.onload=()=>{const tx=texSol();sol.material.map=tx;sol.material.emissiveMap=tx;sol.material.needsUpdate=true};
 const sol=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:tex0,emissiveMap:tex0,roughness:.6,metalness:.05,emissive:0xffffff,emissiveIntensity:.36}));
 sol.rotation.x=-Math.PI/2;scene.add(sol);
 // meuble
