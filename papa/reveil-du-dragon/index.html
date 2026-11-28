@@ -133,8 +133,8 @@ function flip(px,side){const l=side<0;return{px,py:630,len:60,side,rest:l?.5:Mat
 const fl=[flip(112,-1),flip(260,1)];
 const P=(x,y,z)=>new THREE.Vector3(x-200,z||0,y-370);
 const RAMPES={
-  R:{pts:[[290,296,2],[292,240,18],[318,170,34],[330,100,48],[300,52,60],[244,44,70],[218,92,78],[252,134,84],[304,122,88],[300,62,92],[224,30,96],[150,36,92],[96,84,80],[58,160,64],[40,260,46],[36,400,26],[40,490,8],[42,516,0]],sortie:[42,516,0,240]},
-  L:{pts:[[94,336,2],[92,282,18],[72,206,30],[70,126,40],[106,66,48],[164,52,54],[184,100,58],[146,146,62],[96,126,64],[104,70,64],[176,34,60],[250,40,62],[304,96,62],[332,172,54],[338,282,38],[334,420,20],[332,494,6],[332,516,0]],sortie:[332,516,0,240]}};
+  R:{pts:[[290,296,2],[292,240,20],[300,170,42],[292,96,64],[240,50,82],[160,50,86],[96,82,72],[58,160,56],[40,260,40],[34,400,24],[38,490,10],[42,524,3],[44,546,0]],sortie:[44,546,0,240]},
+  L:{pts:[[94,336,2],[92,282,20],[90,200,40],[108,128,58],[164,88,66],[240,88,68],[302,112,60],[330,176,50],[338,282,34],[336,420,18],[334,494,8],[332,524,3],[330,546,0]],sortie:[330,546,0,240]}};
 for(const k in RAMPES){const r=RAMPES[k];r.courbe=new THREE.CatmullRomCurve3(r.pts.map(p=>P(p[0],p[1],p[2]+9)));r.len=r.courbe.getLength()}
 const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:156,y:228,a:Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:346,a:0,s:.7},ecailles:{x:318,y:400,a:-Math.PI/2,s:.75}};
 const COLONNES=['orbiteG','rampeG','taverne','grotte','rampeD'];
@@ -216,7 +216,7 @@ function colSeg(b,s){
   const cx=s.x1+dx*t,cy=s.y1+dy*t;let x=b.x-cx,y=b.y-cy;const d=Math.hypot(x,y),R=b.r+s.r;
   if(d>=R||d<1e-6)return-1;x/=d;y/=d;nX=x;nY=y;
   const vn=b.vx*x+b.vy*y;
-  if(s.kind==='rampe'&&-vn>380&&y>0.7){b.rampe={id:s.id,u:0,v:Math.min(460,Math.max(340,-b.vy*.3))};son('rampe');return-2}
+  if(s.kind==='rampe'&&-vn>380&&y>0.7){b.rampe={id:s.id,u:0,v:Math.min(380,Math.max(300,-b.vy*.25))};son('rampe');return-2}
   b.x=cx+x*R;b.y=cy+y*R;
   if(vn<0){b.vx-=(1+s.e)*vn*x;b.vy-=(1+s.e)*vn*y;return-vn}return 0;
 }
@@ -282,7 +282,9 @@ function maj(dt){
   if(G.etat!=='jeu')return;
   const repos=billes.filter(auRepos);
   if(fl[1].on&&repos.length)G.charge=Math.min(1,G.charge+dt*1.1);
-  if(!fl[1].on&&G.charge>0){if(repos.length){for(const b of repos)b.vy=-(1050+1050*G.charge);son('lance');vib(25);G.skillFin=G.t+5;if(G.arm){G.arm=false;G.save=G.t+12}}G.charge=0}
+  // bille revenue dans le couloir du lanceur : relance automatique (jamais bloquée)
+  if(repos.length&&!fl[1].on&&!G.arm){G.repos=(G.repos||0)+dt;if(G.repos>1.2){for(const b of repos)b.vy=-(1700+Math.random()*300);son('lance');G.repos=0}}else G.repos=0;
+  if(!fl[1].on&&G.charge>0){if(repos.length){for(const b of repos)b.vy=-(1450+800*G.charge);son('lance');vib(25);G.skillFin=G.t+5;if(G.arm){G.arm=false;G.save=G.t+12}}G.charge=0}
   $('charge').style.height=(repos.length?G.charge*160:0)+'px';
   if(G.mode){const M=MODES[G.mode.i];if(M.type==='hurry')G.mode.val=M.v0*(.2+.8*Math.max(0,G.mode.fin-G.t)/G.mode.duree);if(G.t>=G.mode.fin)perdreMode()}
   for(const b of billes){if(b.rampe){b.rampe.u+=b.rampe.v*dt/RAMPES[b.rampe.id].len;if(b.rampe.u>=1)sortieRampe(b)}
@@ -461,7 +463,7 @@ const palM=fl.map(f=>{const mk=(L,r1,r2)=>{const sh=new THREE.Shape();sh.absarc(
   const grp=new THREE.Group();grp.position.copy(P(f.px,f.py,0));scene.add(grp);
   const gR=new THREE.ExtrudeGeometry(mk(f.len,9,5),{depth:6,bevelEnabled:false});gR.rotateX(Math.PI/2);gR.translate(0,9,0);grp.add(new THREE.Mesh(gR,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.6})));
   // dessus de la palette peint par Gemini (gros bout sur le pivot)
-  const pg=new THREE.PlaneGeometry(f.len+20,26);pg.translate((f.len+20)/2-11,0,0);if(f.side>0)pg.scale(1,-1,1);pg.rotateX(-Math.PI/2);
+  const pgX=0;const pg=new THREE.PlaneGeometry(f.len+20,26);pg.translate((f.len+20)/2-11,0,0);if(f.side>0)pg.scale(1,-1,1);pg.rotateX(-Math.PI/2);
   const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:art('palette'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide}));pm.position.y=15.5;pm.renderOrder=4;grp.add(pm);
   return grp});
 // spinner (plaque dorée Gemini)
@@ -479,8 +481,8 @@ for(const k in TROUS){const T=TROUS[k];planArt('trou',T.x,T.y,1,(T.r+6)*2,(T.r+6
     if(p.y>18){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,p.y-10,6),chromeR);c.position.set(p.x+lat.x*12,(p.y-10)/2,p.z+lat.z*12);scene.add(c)}}
   const a=new THREE.Mesh(new THREE.TorusGeometry(24,2.2,8,24,Math.PI),orM);a.position.copy(r.courbe.getPointAt(0));a.position.y=0;scene.add(a);
   // piste de la rampe : plastique coloré translucide + lumières qui défilent (bien visible)
-  const col=k==='R'?SHOTCOL.rampeD:SHOTCOL.rampeG,M=160,pos=[],idx=[];
-  for(let i=0;i<=M;i++){const p=r.courbe.getPointAt(i/M),tg=r.courbe.getTangentAt(i/M),lat=new THREE.Vector3().crossVectors(tg,up).normalize();
+  const col=k==='R'?SHOTCOL.rampeD:SHOTCOL.rampeG,M=72,pos=[],idx=[]; // piste plastique sur la montée (45 %), puis retour en fil chromé
+  for(let i=0;i<=M;i++){const uu=i/M*.45;const p=r.courbe.getPointAt(uu),tg=r.courbe.getTangentAt(uu),lat=new THREE.Vector3().crossVectors(tg,up).normalize();
     for(const sgn of [-1,1]){const q=p.clone().addScaledVector(lat,sgn*11);q.y-=2;pos.push(q.x,q.y,q.z)}
     if(i<M){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}
   const gP=new THREE.BufferGeometry();gP.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gP.setIndex(idx);gP.computeVertexNormals();

@@ -8,6 +8,7 @@
       "image": "images/reveil-du-dragon.webp",
       "fond": "#120606",
       "journal": [
+        { "version": "7", "date": "2026-11-28", "changements": ["La bille ne reste plus bloquée en bas du lanceur : lancer minimum plus fort et relance automatique.", "Rampes façon flipper moderne : montée en plastique coloré, demi-tour en haut, puis retour en fil chromé jusqu'aux palettes (plus de boucles au milieu du plateau)."] },
         { "version": "6", "date": "2026-11-28", "changements": ["Bille plus lente, plus facile à suivre.", "Rampes beaucoup plus longues (une grande boucle chacune) : la bille y reste environ 3 secondes.", "Rampes bien visibles : piste en plastique coloré (violet et vert) avec des lumières qui défilent, plus vite quand la bille est dedans."] },
         { "version": "5", "date": "2026-11-28", "changements": ["Plus de place perdue en bas : les palettes sont au bord de l'écran et le plateau est plus grand."] },
         { "version": "4", "date": "2026-11-28", "changements": ["Toutes les pièces redessinées avec Gemini : bumpers en écailles de dragon, palettes dorées, lance-pierres de flamme, œufs dorés, cibles boucliers, flèches et lumières en verre, blasons des reliques.", "Nouvelle figurine du dragon, taverne, grotte et cercle magique peints.", "Murs en bronze, sans barres lumineuses."], "image": "images/reveil-du-dragon.webp" },
