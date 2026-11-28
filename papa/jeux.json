@@ -8,6 +8,7 @@
       "image": "images/reveil-du-dragon.webp",
       "fond": "#120606",
       "journal": [
+        { "version": "3", "date": "2026-11-28", "changements": ["Plus de voix qui parle : seulement les sons et la musique."] },
         { "version": "2", "date": "2026-11-28", "changements": ["Nouveau plateau peint (illustration faite avec Gemini) : volcan, vallée, lac tourbillon, village, nid d'œufs et grand dragon rouge.", "Haut du plateau carré (plus de grand arrondi) : plus de place pour jouer."], "image": "images/reveil-du-dragon.webp" },
         { "version": "1", "date": "2026-11-27", "changements": ["Nouveau flipper façon flipper moderne : 8 tirs en éventail avec flèches et lumières, rampes métalliques qui se croisent, bumpers en haut à droite.", "Dragon géant en 3D au-dessus de sa grotte, taverne, cibles œufs, écailles, spinner.", "6 missions à la taverne (Village en feu, Chasse aux œufs, Pont des trolls, Mine d'or, Course des rampes, Tempête), multiball du dragon et mode final Le Dernier Vol."], "image": "images/reveil-du-dragon.webp" }
       ]
@@ -19,6 +20,7 @@
       "image": "images/couronne-de-dragons.webp",
       "fond": "#0d0705",
       "journal": [
+        { "version": "5", "date": "2026-11-28", "changements": ["Plus de voix qui parle : seulement les sons et la musique."] },
         { "version": "4", "date": "2026-11-27", "changements": ["Plateau plein cadre et très coloré : océan, grand fleuve bleu, forêts, coucher de soleil avec volcan et cité dans les coins.", "Grosse tête de dragon entre les palettes, palettes jaunes, anneau de lumières autour des bumpers, lumières de progression aux tirs."] },
         { "version": "3", "date": "2026-11-27", "changements": ["Plateau plus grand et bien rectangulaire : vue presque de dessus, il remplit tout l'écran."] },
         { "version": "2", "date": "2026-11-27", "changements": ["La bille n'est plus fluo : vraie bille en acier, sans halo ni traînée lumineuse."] },
@@ -47,6 +49,7 @@
       "image": "images/neon-flipper.webp",
       "fond": "#07020f",
       "journal": [
+        { "version": "4", "date": "2026-11-28", "changements": ["Plus de voix qui parle : seulement les sons et la musique."] },
         { "version": "3", "date": "2026-11-24", "changements": ["Écran couleur animé, plateau qui change de couleur selon l'action.", "3 modes (Frénésie, Ruée des rampes, Hurry-up) puis OVERDRIVE : 4 billes, tous les points ×3.", "Hologramme 3D, traînée lumineuse, ralenti et zoom sur les gros coups, voix d'annonceur, vibrations, secousse et TILT."], "image": "images/neon-flipper.webp" },
         { "version": "2", "date": "2026-11-24", "changements": ["Le flipper passe en 3D : rampes, bumpers lumineux, multiball et musique synthwave."] },
         { "version": "1", "date": "2026-11-24", "changements": ["Première version du flipper néon, en 2D."] }
