@@ -399,10 +399,6 @@ function texSol(){const k=2,c=document.createElement('canvas');c.width=W*k;c.hei
 function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
   // grotte : couloir sombre lumineux
   {g.fillStyle='rgba(20,6,4,.78)';g.fillRect(176,150,48,108);const gl=g.createRadialGradient(200,184,2,200,184,40);gl.addColorStop(0,'rgba(255,90,20,.9)');gl.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=gl;g.fillRect(160,140,80,90)}
-  // cercle magique sous les bumpers (translucide)
-  {const cx=276,cy=182;const m=g.createRadialGradient(cx,cy,6,cx,cy,62);m.addColorStop(0,'rgba(200,144,255,.75)');m.addColorStop(.6,'rgba(90,26,154,.6)');m.addColorStop(1,'rgba(36,10,64,.25)');g.fillStyle=m;g.beginPath();g.arc(cx,cy,60,0,6.283);g.fill();
-   g.strokeStyle='#e8c8ff';g.lineWidth=1.6;g.stroke();g.lineWidth=.7;g.beginPath();g.arc(cx,cy,52,0,6.283);g.stroke();
-   g.beginPath();for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;g.lineTo(cx+Math.cos(a)*50,cy+Math.sin(a)*50)}g.stroke()}
   // couloirs du haut
   g.fillStyle='rgba(20,6,30,.55)';g.fillRect(222,88,98,36);
   // panneau des reliques (verre fumé)
@@ -433,22 +429,30 @@ function texBois(){const c=document.createElement('canvas');c.width=256;c.height
 function boite(s,hauteur,mat){const dx=s.x2-s.x1,dy=s.y2-s.y1,l=Math.hypot(dx,dy);const m=new THREE.Mesh(new THREE.BoxGeometry(l+s.r*2,hauteur,s.r*2),mat);
   m.position.copy(P((s.x1+s.x2)/2,(s.y1+s.y2)/2,hauteur/2));m.rotation.y=-Math.atan2(dy,dx);scene.add(m);return m}
 const bandes=[];
-segs.forEach(s=>{if(['mur','porte'].includes(s.kind)){const hh=s.kind==='porte'?4:s.arc?9:18;boite(s,hh,s.arc?chromeR:noir);const m=new THREE.MeshBasicMaterial({color:0xffffff});const t=boite(s,2,m);t.position.y=hh+1;bandes.push({m,grp:s.grp,i:bandes.length})}
+// images Gemini (art/*.webp)
+const chargeur=new THREE.TextureLoader(),TEXA={};
+const murM=new THREE.MeshStandardMaterial({color:0x5a3a1c,metalness:.7,roughness:.5,envMap:envTex,envMapIntensity:.35});
+const art=n=>{if(!TEXA[n]){const t=chargeur.load('art/'+n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEXA[n]=t}return TEXA[n]};
+function planArt(n,x,y,z,w,h,o){o=o||{};const g=new THREE.PlaneGeometry(w,h);if(o.rot)g.rotateZ(o.rot);if(o.mx)g.scale(-1,1,1);g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:art(n),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,color:o.col==null?0xffffff:o.col}));if(o.add){m.material.blending=THREE.AdditiveBlending;m.material.alphaTest=0}
+  m.position.copy(P(x,y,z));m.renderOrder=o.ordre||1;(o.parent||scene).add(m);return m}
+segs.forEach(s=>{if(['mur','porte'].includes(s.kind)){const hh=s.kind==='porte'?4:s.arc?9:16;boite(s,hh,s.arc?chromeR:murM);const m=new THREE.MeshBasicMaterial({color:0xffffff});const t=boite(s,1,m);t.visible=false;bandes.push({m,grp:s.grp,i:bandes.length})}
   else if(s.kind==='poteau'){const p=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,18,14),orM);p.position.copy(P(s.x1,(s.y1+s.y2)/2,9));p.scale.z=(s.y2-s.y1+9)/9;scene.add(p)}});
 function extruder(pts,depth,mat){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(-200,depth,-370);const m=new THREE.Mesh(g,mat);scene.add(m);return m}
 const matPlast=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0x3a9be0,transparent:true,opacity:.55,roughness:.2,emissive:0x1a6ad0,emissiveIntensity:.6}));
 extruder([[60,470],[60,550],[100,575]],18,noir);extruder([[312,470],[312,550],[272,575]],18,noir);
-{const a=extruder([[56,462],[56,556],[106,584]],2,matPlast[0]);a.position.y+=19;const b=extruder([[316,462],[316,556],[266,584]],2,matPlast[1]);b.position.y+=19}
+// plastiques des lance-pierres (Gemini)
+planArt('sling',80,520,19.5,44,118,{ordre:3});planArt('sling',292,520,19.5,44,118,{mx:1,ordre:3});
 const slingM=slings.map(s=>boite(s,16,neon(C.or,1)));
-const oeufM=oeufs.map(s=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xfff0c0}));m.scale.set(7,11,6);m.position.copy(P((s.x1+s.x2)/2,(s.y1+s.y2)/2,10));scene.add(m);return m});
-const dropM=drops.map(s=>boite(s,16,neon(C.orange,1)));
+// œufs de dragon dorés (Gemini)
+const oeufM=oeufs.map(s=>planArt('oeuf',(s.x1+s.x2)/2,(s.y1+s.y2)/2,10,13,17,{ordre:3}));
+// écailles = cibles boucliers (Gemini)
+const dropM=drops.map(s=>planArt('cible',(s.x1+s.x2)/2,(s.y1+s.y2)/2,8,18,23,{ordre:3}));
 const matAnneau=new THREE.MeshBasicMaterial({color:0xffffff});
 function texEmbleme(e){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.9;g.fillText(e,32,35);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const bumpM=bumpers.map(u=>{const g=new THREE.Group();g.position.copy(P(u.x,u.y,0));
-  const corps=new THREE.Mesh(new THREE.CylinderGeometry(u.r-4,u.r,16,32),chrome);corps.position.y=8;g.add(corps);
-  const anneau=new THREE.Mesh(new THREE.TorusGeometry(u.r-1,2.2,10,40),matAnneau);anneau.rotation.x=Math.PI/2;anneau.position.y=4;g.add(anneau);
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(u.r-5,u.r-3,6,32),new THREE.MeshBasicMaterial({color:0xffffff}));cap.position.y=19;g.add(cap);
-  const top=new THREE.Mesh(new THREE.CircleGeometry(u.r-6,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:texEmbleme('⚡'),transparent:true}));top.position.y=22.2;g.add(top);
+  const corps=new THREE.Mesh(new THREE.CylinderGeometry(u.r-3,u.r,14,32),orM);corps.position.y=7;g.add(corps);
+  const cap=planArt('bumper',0,0,0,(u.r+3)*2,(u.r+3)*2,{parent:g,ordre:4});cap.position.set(0,15,0);
   scene.add(g);return{g,cap}});
 const flashL=new THREE.PointLight(C.violet,0,160,1.6);scene.add(flashL);
 function flashBumper(u){flashL.position.copy(P(u.x,u.y,30));flashL.intensity=50000}
@@ -456,15 +460,16 @@ function flashBumper(u){flashL.position.copy(P(u.x,u.y,30));flashL.intensity=500
 const palM=fl.map(f=>{const mk=(L,r1,r2)=>{const sh=new THREE.Shape();sh.absarc(0,0,r1,Math.PI/2,Math.PI*1.5,false);sh.lineTo(L,-r2);sh.absarc(L,0,r2,-Math.PI/2,Math.PI/2,false);sh.lineTo(0,r1);return sh};
   const grp=new THREE.Group();grp.position.copy(P(f.px,f.py,0));scene.add(grp);
   const gR=new THREE.ExtrudeGeometry(mk(f.len,9,5),{depth:6,bevelEnabled:false});gR.rotateX(Math.PI/2);gR.translate(0,9,0);grp.add(new THREE.Mesh(gR,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.6})));
-  const gB=new THREE.ExtrudeGeometry(mk(f.len-1,7.5,3.8),{depth:8,bevelEnabled:true,bevelSize:.8,bevelThickness:.8,bevelSegments:2});gB.rotateX(Math.PI/2);gB.translate(0,15,0);grp.add(new THREE.Mesh(gB,new THREE.MeshStandardMaterial({color:0xffc81a,roughness:.3,emissive:0x4a3200})));
-  const piv=new THREE.Mesh(new THREE.CylinderGeometry(3,3,18,12),chrome);piv.position.y=9;grp.add(piv);return grp});
-// spinner
+  // dessus de la palette peint par Gemini (gros bout sur le pivot)
+  const pg=new THREE.PlaneGeometry(f.len+20,26);pg.translate((f.len+20)/2-11,0,0);if(f.side>0)pg.scale(1,-1,1);pg.rotateX(-Math.PI/2);
+  const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:art('palette'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide}));pm.position.y=15.5;pm.renderOrder=4;grp.add(pm);
+  return grp});
+// spinner (plaque dorée Gemini)
 const spinG=new THREE.Group();spinG.position.copy(P(38,380,16));scene.add(spinG);
-const spinPl=new THREE.Mesh(new THREE.BoxGeometry(32,12,1.5),orM);spinPl.position.y=-6;spinG.add(spinPl);
+const spinPl=new THREE.Mesh(new THREE.PlaneGeometry(32,14),new THREE.MeshBasicMaterial({map:art('spinner'),transparent:true,alphaTest:.04,side:THREE.DoubleSide}));spinPl.rotation.x=-Math.PI/2;spinPl.position.y=-1;spinG.add(spinPl);
 {const bar=new THREE.Mesh(new THREE.CylinderGeometry(1,1,36,8),chrome);bar.rotation.z=Math.PI/2;spinG.add(bar)}
 // trous
-for(const k in TROUS){const T=TROUS[k];const ring=new THREE.Mesh(new THREE.TorusGeometry(T.r+2,2.4,10,32),orM);ring.rotation.x=Math.PI/2;ring.position.copy(P(T.x,T.y,1.5));scene.add(ring);
- const fond=new THREE.Mesh(new THREE.CircleGeometry(T.r,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000}));fond.position.copy(P(T.x,T.y,.8));scene.add(fond)}
+for(const k in TROUS){const T=TROUS[k];planArt('trou',T.x,T.y,1,(T.r+6)*2,(T.r+6)*2,{ordre:2})}
 // rampes en fil chromé
 ['R','L'].forEach(k=>{const r=RAMPES[k],N=120,up=new THREE.Vector3(0,1,0),pts=r.courbe.getSpacedPoints(N);
   for(const [ox,oy] of [[-10,-1],[10,-1],[-6,-10],[6,-10]]){const arr=pts.map((p,i)=>{const tg=r.courbe.getTangentAt(i/N),lat=new THREE.Vector3().crossVectors(tg,up).normalize();return p.clone().addScaledVector(lat,ox).add(new THREE.Vector3(0,oy,0))});
@@ -474,21 +479,21 @@ for(const k in TROUS){const T=TROUS[k];const ring=new THREE.Mesh(new THREE.Torus
     if(p.y>18){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,p.y-10,6),chromeR);c.position.set(p.x+lat.x*12,(p.y-10)/2,p.z+lat.z*12);scene.add(c)}}
   const a=new THREE.Mesh(new THREE.TorusGeometry(24,2.2,8,24,Math.PI),orM);a.position.copy(r.courbe.getPointAt(0));a.position.y=0;scene.add(a)});
 // inserts
-function insertForme(x,y,taille,hex,forme,ang){let g;
-  if(forme==='fleche'){const s=taille,sh=new THREE.Shape();sh.moveTo(0,s*1.5);sh.lineTo(-s*.75,s*.3);sh.lineTo(-s*.32,s*.3);sh.lineTo(-s*.32,-s*1.1);sh.lineTo(s*.32,-s*1.1);sh.lineTo(s*.32,s*.3);sh.lineTo(s*.75,s*.3);sh.lineTo(0,s*1.5);g=new THREE.ShapeGeometry(sh)}
-  else g=new THREE.CircleGeometry(taille,24);
-  g.rotateZ(ang||0);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,neon(hex,.2));m.position.copy(P(x,y,.6));scene.add(m);m.userData.hex=hex;return m}
+// lumières : flèche et pierre en verre peintes par Gemini, teintées par la couleur
+function insertForme(x,y,taille,hex,forme,ang){const fl=forme==='fleche';
+  const m=planArt(fl?'fleche':'gemme',x,y,.6,fl?taille*1.6:taille*2.6,fl?taille*2.7:taille*2.6,{rot:ang||0,col:hex,ordre:2});m.material.color.setHex(hex).multiplyScalar(.2);m.userData.hex=hex;return m}
 const setL=(m,k,hex)=>{m.material.color.setHex(hex==null?m.userData.hex:hex).multiplyScalar(k)};
 function insertTex(x,y,w,h,dessin){const c=document.createElement('canvas');c.width=w*4;c.height=h*4;const g=c.getContext('2d');g.scale(4,4);dessin(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.copy(P(x,y,.7));scene.add(m);return m}
 const setT=(m,k,hex)=>{m.material.color.setHex(hex==null?0xffffff:hex).multiplyScalar(k)};
 const fleches={},colonnes={};
-for(const [n,f] of Object.entries(FLECHES)){const s=(f.s||1)*11;const halo=insertForme(f.x,f.y,s*1.28,0x000000,'fleche',f.a);halo.position.y=.5;halo.material=new THREE.MeshBasicMaterial({color:0x140604});fleches[n]=insertForme(f.x,f.y,s,SHOTCOL[n],'fleche',f.a);
+for(const [n,f] of Object.entries(FLECHES)){const s=(f.s||1)*11;fleches[n]=insertForme(f.x,f.y,s,SHOTCOL[n],'fleche',f.a);
   if(COLONNES.includes(n))colonnes[n]=[20,29,38].map(dd=>insertForme(f.x+Math.sin(f.a)*dd,f.y+Math.cos(f.a)*dd+4,3.4,SHOTCOL[n]))}
 function cheminBouclier(g,w,h){g.beginPath();g.moveTo(1,1);g.lineTo(w-1,1);g.lineTo(w-1,h*.55);g.quadraticCurveTo(w-1,h*.85,w/2,h-1);g.quadraticCurveTo(1,h*.85,1,h*.55);g.closePath()}
-const reliqueM=MODES.map((m,i)=>insertTex(RELIQUES[i][0],RELIQUES[i][1],22,26,(g,w,h)=>{cheminBouclier(g,w,h);const c=new THREE.Color(m.col);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#'+c.clone().lerp(new THREE.Color(1,1,1),.35).getHexString());gr.addColorStop(1,'#'+c.clone().multiplyScalar(.5).getHexString());
+const reliqueM=MODES.map((m,i)=>planArt('relique'+i,RELIQUES[i][0],RELIQUES[i][1],.7,22,28,{ordre:2}));
+const reliqueAncien=()=>MODES.map((m,i)=>insertTex(RELIQUES[i][0],RELIQUES[i][1],22,26,(g,w,h)=>{cheminBouclier(g,w,h);const c=new THREE.Color(m.col);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#'+c.clone().lerp(new THREE.Color(1,1,1),.35).getHexString());gr.addColorStop(1,'#'+c.clone().multiplyScalar(.5).getHexString());
   g.fillStyle=gr;g.fill();g.lineWidth=1.4;g.strokeStyle='#ffe2a0';g.stroke();g.font='12px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.e,w/2,h*.42);g.font='900 3.4px Cinzel,serif';g.fillStyle='#fff';g.fillText(m.c,w/2,h*.78)}));
-const laneI=couloirs.map(c=>insertTex(c,106,14,14,(g,w,h)=>{g.beginPath();g.arc(7,7,6,0,6.283);g.fillStyle='#ffcf6a';g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1;g.stroke();g.fillStyle='#5a2a08';g.font='900 7px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⚡',7,7.5)}));
+const laneI=couloirs.map(c=>planArt('gemme',c,106,.7,14,14,{col:0xffcf6a,ordre:2}));
 const multI=[2,3,4,5].map((n,i)=>insertTex(156+i*20,612,15,12,(g,w,h)=>{g.fillStyle='#ffcf6a';g.fillRect(.5,.5,w-1,h-1);g.fillStyle='#4a1a06';g.font='900 7px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n+'X',w/2,h/2+.5)}));
 const saveI=insertTex(186,690,30,30,(g,w,h)=>{g.beginPath();g.arc(15,15,14,0,6.283);g.fillStyle='#ffcf6a';g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1;g.stroke();g.fillStyle='#4a1a06';g.font='900 5px Cinzel,serif';g.textAlign='center';g.fillText('BILLE',15,14);g.fillText('SAUVÉE',15,20)});
 const lockI=[0,1].map(i=>insertForme(178+i*44,288,4.5,C.rouge));
@@ -499,9 +504,9 @@ const ressort=new THREE.Mesh(new THREE.CylinderGeometry(6,6,16,12),chrome);resso
 /* ---------- jouets : montagne, grotte, dragon, taverne ---------- */
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const roche=new THREE.MeshStandardMaterial({color:0x5a3a2a,roughness:.9,metalness:.05,flatShading:true});
-{const R=rng(5);for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(10+R()*14,0),roche);const a=R()*Math.PI,rr=20+R()*44;m.position.copy(P(200+Math.cos(a)*rr*1.3,98-Math.sin(a)*rr*.6,6+R()*16));m.rotation.set(R()*3,R()*3,R()*3);m.scale.y=.7+R()*.6;scene.add(m)}
- const arche=new THREE.Mesh(new THREE.TorusGeometry(25,7,8,18,Math.PI),roche);arche.position.copy(P(200,163,0));scene.add(arche);
- for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(11,0),roche);m.position.copy(P(200+s*30,160,8));scene.add(m)}}
+// grotte et cercle magique peints par Gemini
+planArt('grotte',200,150,2,74,66,{ordre:3});
+planArt('cercle',276,182,.4,128,122,{ordre:1,add:1,col:0xb070ff});
 const lumGrotte=new THREE.PointLight(0xff4a10,3000,120,1.6);lumGrotte.position.copy(P(200,190,20));scene.add(lumGrotte);
 const ecaille=new THREE.MeshStandardMaterial({color:0x1f8a46,roughness:.4,metalness:.5,envMap:envTex,envMapIntensity:.6});
 const membrane=new THREE.MeshStandardMaterial({color:0x40c070,roughness:.6,metalness:.1,side:THREE.DoubleSide,emissive:0x0a4a1a});
@@ -521,6 +526,9 @@ const ailes=[-1,1].map(s=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(4
   const g=new THREE.ShapeGeometry(sh);g.rotateX(Math.PI/2);const piv=new THREE.Group();piv.position.set(s*6,8,4);piv.scale.x=s;dragon.add(piv);piv.add(new THREE.Mesh(g,membrane));
   const os=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,44,6),ecaille);os.rotation.z=Math.PI/2+.32;os.position.set(21,0,-7);piv.add(os);return piv});
 const lumDragon=new THREE.PointLight(0xff6a20,0,220,1.4);scene.add(lumDragon);
+// le dragon 3D est remplacé par la figurine peinte par Gemini (on garde la bouche pour le feu)
+dragon.traverse(o=>{if(o.isMesh)o.visible=false});
+const dragonArt=planArt('dragon',0,0,0,54,63,{parent:dragon,ordre:5});dragonArt.position.set(0,0,8);
 // taverne
 const taverneG=new THREE.Group();taverneG.position.copy(P(146,268,0));scene.add(taverneG);
 {const bois=new THREE.MeshStandardMaterial({color:0x8a5a30,roughness:.8});const toit=new THREE.MeshStandardMaterial({color:0xb02a18,roughness:.6});
@@ -528,7 +536,8 @@ const taverneG=new THREE.Group();taverneG.position.copy(P(146,268,0));scene.add(
  const t=new THREE.Mesh(new THREE.ConeGeometry(22,12,4),toit);t.rotation.y=Math.PI/4;t.scale.z=.6;t.position.y=22;taverneG.add(t);
  for(const x of [-8,8]){const f=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({color:0xffb040}));f.position.set(x,9,8.1);taverneG.add(f)}}
 const matEnseigne=new THREE.MeshBasicMaterial({color:0xffc040});
-{const e=new THREE.Mesh(new THREE.BoxGeometry(10,6,1),matEnseigne);e.position.copy(P(146,284,20));scene.add(e)}
+taverneG.traverse(o=>{if(o.isMesh)o.visible=false});
+const taverneArt=planArt('taverne',146,258,3,38,50,{ordre:3});
 
 // billes
 const matBille=new THREE.MeshStandardMaterial({color:0xb8b8c0,metalness:1,roughness:.12,envMap:envTex,envMapIntensity:.7});
@@ -579,7 +588,7 @@ function rendu(dt){
   else{thA.setHSL((.05+.05*Math.sin(t*.7))%1,1,.55);thB.setHSL((t*.12)%1,1,.55)}
   flashG=Math.max(0,flashG-dt*1.6);
   const chase=th!=='normal';
-  for(const s of bandes){let k=1.1*(1+flashG*1.6);
+  for(const s of bandes){let k=.55*(1+flashG*1.6);
     if(chase)k*=1+1.4*Math.pow(Math.max(0,Math.sin(t*7-s.i*.45)),6);
     if(arc)tmp.setHSL((t*.15+s.i*.025)%1,1,.55);else tmp.copy(s.grp?thB:thA);
     if(flashG>0)tmp.lerp(tmpB.setHex(0xffffff),flashG*.6);
@@ -587,7 +596,7 @@ function rendu(dt){
   matAnneau.color.setHex(C.violet).multiplyScalar(1.5);
   for(const m of matPlast)m.emissive.copy(thB);
   fl.forEach((f,i)=>palM[i].rotation.y=-f.ang);
-  bumpers.forEach((u,i)=>{bumpM[i].cap.material.color.copy(u.f>0?tmpB.setHex(0xffffff):tmp.setHex(C.violet)).multiplyScalar(.8+u.f*3);bumpM[i].g.scale.setScalar(1+u.f*.08)});
+  bumpers.forEach((u,i)=>{bumpM[i].cap.material.color.setHex(0xffffff).multiplyScalar(1+u.f*2.5);bumpM[i].g.scale.setScalar(1+u.f*.08)});
   flashL.intensity*=Math.pow(.02,dt);
   slings.forEach((s,i)=>slingM[i].material.color.setHex(s.flash>0?C.blanc:C.or).multiplyScalar(1+s.flash*4));
   anneauL.forEach((m,i)=>setL(m,.3+2.6*Math.pow(Math.max(0,Math.sin(t*(chase?10:4)-i*.7)),4)+flashG*2));
@@ -605,9 +614,9 @@ function rendu(dt){
     lumDragon.position.copy(boucheW);lumDragon.intensity=7000*(1+Math.random()*.4)}else lumDragon.intensity*=Math.pow(.01,dt);
   if(G){
     const tt=G.t,cl=Math.sin(t*9)>0;
-    matEnseigne.color.setHex(C.or).multiplyScalar(etatFleche('taverne',t)[0]>1?3:1);
-    oeufs.forEach((s,i)=>oeufM[i].material.color.setHex(0xfff0c0).multiplyScalar(G.oeufs[i]?3:.5+.3*Math.sin(t*5+i)));
-    drops.forEach((s,i)=>{G.dropAnim[i]+=((G.drop[i]?1:0)-G.dropAnim[i])*Math.min(1,dt*14);dropM[i].position.y=8-G.dropAnim[i]*17;dropM[i].material.color.setHex(C.orange).multiplyScalar(2.2)});
+    taverneArt.material.color.setHex(0xffffff).multiplyScalar(etatFleche('taverne',t)[0]>1?1.25+.25*Math.sin(t*8):1);
+    oeufs.forEach((s,i)=>oeufM[i].material.color.setHex(0xffffff).multiplyScalar(G.oeufs[i]?1.7:.55+.15*Math.sin(t*5+i)));
+    drops.forEach((s,i)=>{G.dropAnim[i]+=((G.drop[i]?1:0)-G.dropAnim[i])*Math.min(1,dt*14);dropM[i].position.y=8-G.dropAnim[i]*7.5;dropM[i].material.opacity=1-G.dropAnim[i]*.8;dropM[i].material.color.setHex(0xffffff)});
     for(const n in fleches){const [k,hex]=etatFleche(n,t);setL(fleches[n],k,hex)}
     for(const n in colonnes){const c=(G.tirs[n]||0)%4;colonnes[n].forEach((m,i)=>setL(m,i<c?3:i===c?.8+.7*Math.sin(t*6):.25))}
     MODES.forEach((m,i)=>{let k=.3;if(G.multi==='vol')k=1.2+Math.sin(t*8+i);else if(G.modeOK[i])k=1.8;else if(G.mode&&G.mode.i===i)k=Math.sin(t*16)>0?2.4:.3;else if(!G.mode&&!G.multi&&i===G.sel)k=cl?2:.5;setT(reliqueM[i],k)});
@@ -625,7 +634,7 @@ function rendu(dt){
     for(;i<poolB.length;i++){poolB[i].m.visible=poolB[i].o.visible=false}
     suiviZ+=((nz?Math.max(-30,Math.min(30,(somZ/nz)*.09)):0)-suiviZ)*Math.min(1,dt*2);
   }else{for(const n in fleches)setL(fleches[n],1+Math.sin(t*4+fleches[n].position.x*.05)*.8,new THREE.Color().setHSL((t*.1+fleches[n].position.z*.002)%1,1,.5).getHex());
-    MODES.forEach((m,i)=>setT(reliqueM[i],1+Math.sin(t*3+i)));for(const n in colonnes)colonnes[n].forEach((m,i)=>setL(m,1+Math.sin(t*5+i)));matEnseigne.color.setHex(C.or).multiplyScalar(2)}
+    MODES.forEach((m,i)=>setT(reliqueM[i],1+Math.sin(t*3+i)));for(const n in colonnes)colonnes[n].forEach((m,i)=>setL(m,1+Math.sin(t*5+i)));taverneArt.material.color.setHex(0xffffff)}
   for(let i=0;i<NP;i++){const d=pData[i];if(d.l<=0)continue;d.l-=dt;d.vy-=d.g*dt;pPos[i*3]+=d.vx*dt;pPos[i*3+1]=Math.max(1,pPos[i*3+1]+d.vy*dt);pPos[i*3+2]+=d.vz*dt;d.vx*=.97;d.vz*=.97;if(d.l<=0)pPos[i*3+1]=-999}
   pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;
   punch=Math.max(0,punch-dt*1.5);
