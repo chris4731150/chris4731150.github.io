@@ -111,39 +111,41 @@ seg(352,555,260,630,{grp:1});
 // orbites
 seg(56,252,56,430);seg(318,236,318,330,{grp:1});
 // couloirs du haut
-for(const x of [226,256,286,316])seg(x,92,x,120,{r:4,kind:'poteau'});
+for(const x of [94,124,154,184])seg(x,92,x,120,{r:4,kind:'poteau'});
 // lance-pierres
 function sling(m){const X=x=>m?372-x:x;seg(X(60),470,X(60),550,{grp:m?1:0});seg(X(60),550,X(100),575,{grp:m?1:0});return seg(X(60),470,X(100),575,{kind:'sling',e:.3,flash:0})}
 const slings=[sling(false),sling(true)];
 // rampes
-seg(72,332,72,368);seg(116,332,116,368);seg(72,332,116,332,{kind:'rampe',id:'L',r:2});
+seg(72,332,72,368);seg(116,332,116,368);seg(56,300,72,332); // déflecteur : pas de coin entre l'orbite et la rampeseg(72,332,116,332,{kind:'rampe',id:'L',r:2});
 seg(268,292,268,330,{grp:1});seg(312,292,312,330,{grp:1});seg(268,292,312,292,{kind:'rampe',id:'R',r:2});
 // grotte du dragon (couloir central)
 seg(176,165,176,255);seg(224,165,224,255,{grp:1});seg(176,165,224,165);
+seg(176,165,200,146);seg(200,146,224,165); // toit en pointe : la bille ne reste jamais posée sur la grotte
 // taverne (mur arrière)
-seg(130,284,162,284,{r:3});
-// cibles œufs (diagonale)
-const oeufs=[.18,.5,.82].map((u,i)=>{const cx=108+58*u,cy=236-58*u,h=8*.707;return seg(cx-h,cy+h,cx+h,cy-h,{r:4,kind:'oeuf',idx:i,e:.35})});
+seg(130,284,162,284,{r:3});seg(130,284,146,270);seg(146,270,162,284);
+// cibles œufs (diagonale en haut à droite, tournées vers les palettes)
+const oeufs=[0,1,2].map(i=>{const cx=248+17*i,cy=206+17*i,h=8*.707;return seg(cx-h,cy-h,cx+h,cy+h,{r:4,kind:'oeuf',idx:i,e:.35})});
+seg(224,186,242,200); // pente entre la grotte et le 1er œuf (pas de coin)
 // écailles (cibles tombantes, mur droit)
 const drops=[0,1,2].map(i=>seg(345,336+i*25,345,358+i*25,{r:4,kind:'drop',idx:i,e:.35}));
-// cibles debout : 2 rouges à droite de la grotte, 2 bleues à gauche près de la taverne
-const stands=[[232,262,246,262,'cibleR'],[252,262,266,262,'cibleR'],[124,342,124,356,'cibleB'],[124,362,124,376,'cibleB']].map((o,i)=>Object.assign(seg(o[0],o[1],o[2],o[3],{r:4,kind:'stand',idx:i,e:.4}),{art:o[4]}));
-const bumpers=[{x:252,y:160,r:18,f:0},{x:300,y:166,r:18,f:0},{x:274,y:212,r:18,f:0}];
-const couloirs=[241,271,301];
+// cibles debout : 2 rouges à gauche (à côté de la rampe gauche), 2 bleues à droite (sous la rampe droite)
+const stands=[[124,342,124,356,'cibleR'],[124,362,124,376,'cibleR'],[310,340,310,354,'cibleB'],[310,360,310,374,'cibleB']].map((o,i)=>Object.assign(seg(o[0],o[1],o[2],o[3],{r:4,kind:'stand',idx:i,e:.4}),{art:o[4]}));
+const bumpers=[{x:124,y:156,r:18,f:0},{x:157,y:178,r:18,f:0},{x:128,y:210,r:18,f:0}];
+const couloirs=[109,139,169];
 const TROUS={grotte:{x:200,y:184,r:14},taverne:{x:146,y:302,r:13}};
 function flip(px,side){const l=side<0;return{px,py:630,len:60,side,rest:l?.5:Math.PI-.5,up:l?-.45:Math.PI+.45,ang:l?.5:Math.PI-.5,av:0,on:false}}
 const fl=[flip(112,-1),flip(260,1)];
-// 3e palette (haut droite), commandée avec la palette droite ; guide qui pose la bille au milieu de la palette
-seg(352,416,338,426,{r:3});
-fl.push({px:346,py:446,len:46,side:1,rest:Math.PI-.4,up:Math.PI+.5,ang:Math.PI-.4,av:0,on:false,haut:1});
+// 3e palette (haut gauche, au bout du mur de l'orbite), commandée avec la palette gauche
+seg(56,430,62,440,{r:3});
+fl.push({px:64,py:446,len:46,side:-1,rest:.4,up:-.5,ang:.4,av:0,on:false,haut:1});
 const P=(x,y,z)=>new THREE.Vector3(x-200,z||0,y-370);
 const RAMPES={
-  R:{pts:[[290,296,2],[292,240,20],[300,170,42],[292,96,64],[240,50,82],[160,50,86],[96,82,72],[58,160,56],[40,260,40],[34,400,24],[38,490,10],[42,524,3],[44,546,0]],sortie:[44,546,0,240]},
-  L:{pts:[[94,336,2],[92,282,20],[90,200,40],[108,128,58],[164,88,66],[240,88,68],[302,112,60],[330,176,50],[338,282,34],[336,420,18],[334,494,8],[332,524,3],[330,546,0]],sortie:[330,546,0,240]}};
+  R:{pts:[[290,296,2],[292,240,24],[298,170,54],[290,96,78],[240,46,90],[160,40,92],[96,56,80],[48,110,66],[36,200,48],[34,300,32],[34,400,24],[38,490,10],[42,524,3],[44,546,0]],sortie:[44,546,0,240]},
+  L:{pts:[[94,336,2],[92,282,18],[86,200,36],[76,140,48],[96,96,56],[160,76,60],[230,80,58],[290,110,54],[326,170,46],[338,282,34],[336,420,18],[334,494,8],[332,524,3],[330,546,0]],sortie:[330,546,0,240]}};
 for(const k in RAMPES){const r=RAMPES[k];r.courbe=new THREE.CatmullRomCurve3(r.pts.map(p=>P(p[0],p[1],p[2]+9)));r.len=r.courbe.getLength()}
-const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:156,y:228,a:Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
+const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:236,y:262,a:-Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
 const COLONNES=['orbiteG','rampeG','taverne','grotte','rampeD'];
-const RELIQUES=[[167,495],[205,495],[167,530],[205,530],[167,565],[205,565]]; // emplacements du panneau en bois (Gemini)
+const RELIQUES=[[171,510],[201,510],[171,538],[201,538],[171,566],[201,566]]; // emplacements du panneau en bois (Gemini)
 
 /* ================= ETAT ================= */
 let G=null,billes=[],timers=[],bandeau=null,shake=0,flashG=0,punch=0,lentJusqua=0,feu=0;
@@ -221,6 +223,7 @@ function colSeg(b,s){
   const cx=s.x1+dx*t,cy=s.y1+dy*t;let x=b.x-cx,y=b.y-cy;const d=Math.hypot(x,y),R=b.r+s.r;
   if(d>=R||d<1e-6)return-1;x/=d;y/=d;nX=x;nY=y;
   const vn=b.vx*x+b.vy*y;
+  if(s.kind==='rampe'&&y<0)return-1; // par-dessus : la bille passe sous la rampe (jamais posée dessus)
   if(s.kind==='rampe'&&-vn>380&&y>0.7){b.rampe={id:s.id,u:0,v:Math.min(380,Math.max(300,-b.vy*.25))};son('rampe');return-2}
   b.x=cx+x*R;b.y=cy+y*R;
   if(vn<0){b.vx-=(1+s.e)*vn*x;b.vy-=(1+s.e)*vn*y;return-vn}return 0;
@@ -410,10 +413,10 @@ function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
   // grotte : couloir sombre lumineux
   {g.fillStyle='rgba(20,6,4,.78)';g.fillRect(176,150,48,108);const gl=g.createRadialGradient(200,184,2,200,184,40);gl.addColorStop(0,'rgba(255,90,20,.9)');gl.addColorStop(1,'rgba(255,40,0,0)');g.fillStyle=gl;g.fillRect(160,140,80,90)}
   // couloirs du haut
-  g.fillStyle='rgba(20,6,30,.55)';g.fillRect(222,88,98,36);
+  g.fillStyle='rgba(6,16,40,.55)';g.fillRect(90,88,98,36);
   // étiquettes des tirs
   etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
-  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,400,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
+  etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,416,'#ffc090',6.5);etiquette(g,'ŒUFS',262,270,'#fff0c0',7,Math.PI/4);
   // tabliers du bas (translucides)
   const tab=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(10,30,80,.45)';g.fill();g.strokeStyle='#ffc860';g.lineWidth=1.5;g.stroke()};
   tab([[20,560],[106,632],[106,724],[20,724]]);tab([[352,560],[266,632],[266,724],[352,724]]);
@@ -449,8 +452,8 @@ function extruder(pts,depth,mat){const sh=new THREE.Shape();pts.forEach((p,i)=>i
 const matPlast=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0x3a9be0,transparent:true,opacity:.55,roughness:.2,emissive:0x1a6ad0,emissiveIntensity:.6}));
 extruder([[60,470],[60,550],[100,575]],18,noir);extruder([[312,470],[312,550],[272,575]],18,noir);
 // plastiques des lance-pierres (Gemini)
-planArt('sling',80,520,19.5,44,118,{ordre:3});planArt('sling',292,520,19.5,44,118,{mx:1,ordre:3});
-const slingM=slings.map(s=>boite(s,16,neon(C.or,1)));
+planArt('sling2',80,522,19.5,46,112,{rot:Math.PI,ordre:3});planArt('sling2',292,522,19.5,46,112,{rot:Math.PI,mx:1,ordre:3});
+const slingM=slings.map(s=>boite(s,16,neon(C.cyan,1)));
 // œufs de dragon dorés (Gemini)
 const oeufM=oeufs.map(s=>planArt('oeuf',(s.x1+s.x2)/2,(s.y1+s.y2)/2,10,13,17,{ordre:3}));
 // écailles = cibles boucliers (Gemini)
@@ -458,18 +461,18 @@ const dropM=drops.map(s=>planArt('cible',(s.x1+s.x2)/2,(s.y1+s.y2)/2,8,18,23,{or
 // cibles debout (Gemini) + leur socle
 const standM=stands.map(s=>{const v=s.x1===s.x2;boite(s,8,noir);return planArt(s.art,(s.x1+s.x2)/2,(s.y1+s.y2)/2,9,13,19,{rot:v?Math.PI/2:0,ordre:3})});
 // poteaux chromés à caoutchouc rouge au bout des guides
-for(const [x,y] of [[56,430],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[20,555],[352,555],[338,426],[60,470],[312,470]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
+for(const [x,y] of [[56,430],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[20,555],[352,555],[62,440],[60,470],[312,470]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
 const matAnneau=new THREE.MeshBasicMaterial({color:0xffffff});
 function texEmbleme(e){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.9;g.fillText(e,32,35);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 // bumpers modernes en 3D : socle, jupe lumineuse, anneau chromé qui s'abaisse, chapeau Gemini
 const bumpM=bumpers.map(u=>{const g=new THREE.Group();g.position.copy(P(u.x,u.y,0));
   const base=new THREE.Mesh(new THREE.CylinderGeometry(u.r+5,u.r+6,2.5,40),noir);base.position.y=1.2;g.add(base);
-  const jupeM=new THREE.MeshStandardMaterial({color:0xff3010,emissive:0xff2a00,emissiveIntensity:.7,transparent:true,opacity:.9,roughness:.2,side:THREE.DoubleSide});
+  const jupeM=new THREE.MeshStandardMaterial({color:0x2a7aff,emissive:0x1a5aff,emissiveIntensity:.7,transparent:true,opacity:.9,roughness:.2,side:THREE.DoubleSide});
   const jupe=new THREE.Mesh(new THREE.CylinderGeometry(u.r,u.r+1.5,12,40,1,true),jupeM);jupe.position.y=8;g.add(jupe);
   const anneau=new THREE.Mesh(new THREE.TorusGeometry(u.r+2,1.8,10,40),chrome);anneau.rotation.x=Math.PI/2;anneau.position.y=10;g.add(anneau);
-  const cap=planArt('bumper2',0,0,0,(u.r+4)*2,(u.r+4)*2,{parent:g,ordre:5});cap.position.set(0,16.5,0);
+  const cap=planArt('bumper3',0,0,0,(u.r+4)*2,(u.r+4)*2,{parent:g,ordre:5});cap.position.set(0,16.5,0);
   scene.add(g);return{g,cap,jupe,anneau}});
-const flashL=new THREE.PointLight(C.violet,0,160,1.6);scene.add(flashL);
+const flashL=new THREE.PointLight(C.cyan,0,160,1.6);scene.add(flashL);
 function flashBumper(u){flashL.position.copy(P(u.x,u.y,30));flashL.intensity=50000}
 // palettes jaunes
 const palM=fl.map(f=>{const mk=(L,r1,r2)=>{const sh=new THREE.Shape();sh.absarc(0,0,r1,Math.PI/2,Math.PI*1.5,false);sh.lineTo(L,-r2);sh.absarc(L,0,r2,-Math.PI/2,Math.PI/2,false);sh.lineTo(0,r1);return sh};
@@ -477,7 +480,7 @@ const palM=fl.map(f=>{const mk=(L,r1,r2)=>{const sh=new THREE.Shape();sh.absarc(
   const gR=new THREE.ExtrudeGeometry(mk(f.len,9,5),{depth:6,bevelEnabled:false});gR.rotateX(Math.PI/2);gR.translate(0,9,0);grp.add(new THREE.Mesh(gR,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.6})));
   // dessus de la palette peint par Gemini (gros bout sur le pivot)
   const pgX=0;const pg=new THREE.PlaneGeometry(f.len+20,26);pg.translate((f.len+20)/2-11,0,0);if(f.side>0)pg.scale(1,-1,1);pg.rotateX(-Math.PI/2);
-  const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:art('palette'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide}));pm.position.y=15.5;pm.renderOrder=4;grp.add(pm);
+  const pm=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({map:art('palette2'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide}));pm.position.y=15.5;pm.renderOrder=4;grp.add(pm);
   return grp});
 // spinner (plaque dorée Gemini)
 const spinG=new THREE.Group();spinG.position.copy(P(38,380,16));scene.add(spinG);
@@ -518,7 +521,7 @@ const UPL=.56,LW=12,LH=9;
   // bords chromés en haut des parois
   for(const ox of [-LW,LW]){const arr=[];for(let i=0;i<=60;i++)arr.push(pt(i/60*UPL,ox,LH-7));scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr),140,1.4,8),chrome))}
   // supports chromés
-  for(let u=.08;u<UPL;u+=.07){const p=r.courbe.getPointAt(u);if(p.y<16)continue;
+  for(let u=.08;u<UPL;u+=.07){const p=r.courbe.getPointAt(u);if(p.y<16||bumpers.some(b=>Math.hypot(p.x+200-b.x,p.z+370-b.y)<34))continue;
     for(const ox of [-LW-1,LW+1]){const q=pt(u,ox,-7);const c=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.8,q.y,8),chromeR);c.position.set(q.x,q.y/2,q.z);scene.add(c)}}
   // entrée : arche dorée + lèvre métallique
   const a=new THREE.Mesh(new THREE.TorusGeometry(LW+4,2.4,10,28,Math.PI),orM);const p0=r.courbe.getPointAt(0);a.position.set(p0.x,0,p0.z);scene.add(a);
@@ -539,16 +542,16 @@ const fleches={},colonnes={};
 for(const [n,f] of Object.entries(FLECHES)){const s=(f.s||1)*11;fleches[n]=insertForme(f.x,f.y,s,SHOTCOL[n],'fleche',f.a);
   if(COLONNES.includes(n))colonnes[n]=[20,29,38].map(dd=>insertForme(f.x+Math.sin(f.a)*dd,f.y+Math.cos(f.a)*dd+4,3.4,SHOTCOL[n]))}
 function cheminBouclier(g,w,h){g.beginPath();g.moveTo(1,1);g.lineTo(w-1,1);g.lineTo(w-1,h*.55);g.quadraticCurveTo(w-1,h*.85,w/2,h-1);g.quadraticCurveTo(1,h*.85,1,h*.55);g.closePath()}
-planArt('panneau',186,532,.4,110,157,{ordre:1});
-const reliqueM=MODES.map((m,i)=>planArt('relique'+i,RELIQUES[i][0],RELIQUES[i][1],.8,20,25,{ordre:2}));
+planArt('panneau',186,540,.4,88,126,{ordre:1});
+const reliqueM=MODES.map((m,i)=>planArt('relique'+i,RELIQUES[i][0],RELIQUES[i][1],.8,16,20,{ordre:2}));
 const reliqueAncien=()=>MODES.map((m,i)=>insertTex(RELIQUES[i][0],RELIQUES[i][1],22,26,(g,w,h)=>{cheminBouclier(g,w,h);const c=new THREE.Color(m.col);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#'+c.clone().lerp(new THREE.Color(1,1,1),.35).getHexString());gr.addColorStop(1,'#'+c.clone().multiplyScalar(.5).getHexString());
   g.fillStyle=gr;g.fill();g.lineWidth=1.4;g.strokeStyle='#ffe2a0';g.stroke();g.font='12px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.e,w/2,h*.42);g.font='900 3.4px Cinzel,serif';g.fillStyle='#fff';g.fillText(m.c,w/2,h*.78)}));
 const laneI=couloirs.map(c=>planArt('gemme',c,106,.7,14,14,{col:0xffcf6a,ordre:2}));
 const multI=[2,3,4,5].map((n,i)=>insertTex(156+i*20,612,15,12,(g,w,h)=>{g.fillStyle='#ffcf6a';g.fillRect(.5,.5,w-1,h-1);g.fillStyle='#4a1a06';g.font='900 7px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n+'X',w/2,h/2+.5)}));
 const saveI=insertTex(186,674,30,30,(g,w,h)=>{g.beginPath();g.arc(15,15,14,0,6.283);g.fillStyle='#ffcf6a';g.fill();g.strokeStyle='#5a2a08';g.lineWidth=1;g.stroke();g.fillStyle='#4a1a06';g.font='900 5px Cinzel,serif';g.textAlign='center';g.fillText('BILLE',15,14);g.fillText('SAUVÉE',15,20)});
 const lockI=[0,1].map(i=>insertForme(178+i*44,288,4.5,C.rouge));
-const anneauL=[];for(let i=0;i<20;i++){const a=i/20*6.283;anneauL.push(insertForme(276+Math.cos(a)*66,182+Math.sin(a)*66,2.6,C.violet))}
-const lacL=[];for(let i=0;i<16;i++){const a=i/16*6.283;lacL.push(insertForme(190+Math.cos(a-.12)*104,438+Math.sin(a)*66,2.4,C.cyan))}
+const anneauL=[];for(let i=0;i<20;i++){const a=i/20*6.283;anneauL.push(insertForme(136+Math.cos(a)*54,182+Math.sin(a)*54,2.6,C.cyan))}
+const lacL=[];for(let i=0;i<20;i++){const a=i/20*6.283;lacL.push(insertForme(200+Math.cos(a)*96,372+Math.sin(a)*66,2.4,C.or))}
 const ressort=new THREE.Mesh(new THREE.CylinderGeometry(6,6,16,12),chrome);ressort.rotation.x=Math.PI/2;scene.add(ressort);
 
 /* ---------- jouets : montagne, grotte, dragon, taverne ---------- */
@@ -557,8 +560,8 @@ const roche=new THREE.MeshStandardMaterial({color:0x5a3a2a,roughness:.9,metalnes
 // grotte et cercle magique peints par Gemini
 planArt('grotte',200,138,2,80,60,{ordre:3});
 // gros jouet central : tête de dragon gueule ouverte au-dessus du trou de la grotte (elle « avale » la bille)
-const teteArt=planArt('tete',200,148,24,50,80,{ordre:6});
-planArt('cercle',276,182,.4,128,122,{ordre:1,add:1,col:0xb070ff});
+const teteArt=planArt('tete2',200,146,24,62,68,{ordre:6});
+planArt('cercle',136,182,.4,112,108,{ordre:1,add:1,col:0x40b0ff});
 const lumGrotte=new THREE.PointLight(0xff4a10,3000,120,1.6);lumGrotte.position.copy(P(200,190,20));scene.add(lumGrotte);
 const ecaille=new THREE.MeshStandardMaterial({color:0x1f8a46,roughness:.4,metalness:.5,envMap:envTex,envMapIntensity:.6});
 const membrane=new THREE.MeshStandardMaterial({color:0x40c070,roughness:.6,metalness:.1,side:THREE.DoubleSide,emissive:0x0a4a1a});
@@ -652,7 +655,7 @@ function rendu(dt){
     B.jupe.material.emissiveIntensity=.55+.25*Math.sin(t*3+i*2)+u.f*4});
   for(const k in trouM){const allume=k==='grotte'?(G&&(G.lockLit||G.superJP)):(G&&!G.mode);trouM[k].material.color.setHex(0xff6a10).multiplyScalar((allume?.7:.25)+(allume?.5:.1)*Math.sin(t*5))}
   flashL.intensity*=Math.pow(.02,dt);lumRampes(t);
-  slings.forEach((s,i)=>slingM[i].material.color.setHex(s.flash>0?C.blanc:C.or).multiplyScalar(1+s.flash*4));
+  slings.forEach((s,i)=>slingM[i].material.color.setHex(s.flash>0?C.blanc:C.cyan).multiplyScalar(1+s.flash*4));
   anneauL.forEach((m,i)=>setL(m,.3+2.6*Math.pow(Math.max(0,Math.sin(t*(chase?10:4)-i*.7)),4)+flashG*2));
   lacL.forEach((m,i)=>setL(m,.3+2.4*Math.pow(Math.max(0,Math.sin(t*(chase?9:3)+i*.8)),4)+flashG*2,arc?tmp.setHSL((t*.2+i/16)%1,1,.55).getHex():null));
   // dragon
@@ -832,7 +835,7 @@ $('sfx').onclick=()=>{audio();effets=!effets;try{localStorage.setItem('reveil_ef
 /* ================= COMMANDES ================= */
 const touches=new Map(),departs=new Map();
 function majPalettes(){let g=false,dr=false;for(const v of touches.values()){if(v<0)g=true;else dr=true}
-  [[0,g],[1,dr]].forEach(([i,on])=>{const jeu=G&&G.etat==='jeu'&&!G.tilt;if(on&&!fl[i].on&&jeu){son('flip');vib(8);const l=G.lanes;G.lanes=i===0?[l[1],l[2],l[0]]:[l[2],l[0],l[1]]}fl[i].on=on&&!!jeu});fl[2].on=fl[1].on}
+  [[0,g],[1,dr]].forEach(([i,on])=>{const jeu=G&&G.etat==='jeu'&&!G.tilt;if(on&&!fl[i].on&&jeu){son('flip');vib(8);const l=G.lanes;G.lanes=i===0?[l[1],l[2],l[0]]:[l[2],l[0],l[1]]}fl[i].on=on&&!!jeu});fl[2].on=fl[0].on}
 zone.addEventListener('pointerdown',e=>{e.preventDefault();audio();const r=zone.getBoundingClientRect();touches.set('p'+e.pointerId,(e.clientX-r.left)<r.width/2?-1:1);departs.set(e.pointerId,{y:e.clientY,t:performance.now(),ok:false});majPalettes()});
 zone.addEventListener('pointermove',e=>{const dd=departs.get(e.pointerId);if(!dd||dd.ok)return;if(dd.y-e.clientY>45&&performance.now()-dd.t<300){dd.ok=true;secouer()}});
 const lacher=e=>{touches.delete('p'+e.pointerId);departs.delete(e.pointerId);majPalettes()};
@@ -846,7 +849,7 @@ $('listeMissions').innerHTML=MODES.map(m=>`<div><span>${m.e}</span>${m.n.charAt(
 function demarrer(){audio();majSon();$('menu').hidden=true;$('fin').hidden=true;touches.clear();nouvellePartie();majPalettes();voix('Le dragon se réveille ! À vous de jouer !')}
 $('jouer').onclick=demarrer;$('rejouer').onclick=()=>{$('fin').hidden=true;$('menu').hidden=false;G=null};
 $('recMenu').textContent=rec?'Record : '+fr(rec):'';
-window.__flipper={get G(){return G},billes:()=>billes,coup:(n,x,y)=>coup(n,x||200,y||300),demarrer,
+window.__flipper={get G(){return G},billes:()=>billes,sim:n=>{for(let i=0;i<n;i++)for(let k=0;k<SUB;k++)pas(1/60*VITESSE/SUB)},coup:(n,x,y)=>coup(n,x||200,y||300),demarrer,
   trou:k=>{const T=TROUS[k];let b=billes.find(x=>!x.rampe&&!x.tenu);if(!b){b={x:T.x,y:T.y,vx:0,vy:0,r:BR};billes.push(b)}b.tenu=G.t+1.5;b.trou=k;b.x=T.x;b.y=T.y;b.vx=b.vy=0;if(k==='grotte')grotte(b);else taverne(b)}};
 
 /* ================= BOUCLE ================= */
