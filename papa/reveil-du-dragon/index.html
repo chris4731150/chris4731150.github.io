@@ -104,16 +104,19 @@ function seg(x1,y1,x2,y2,o){const s=Object.assign({x1,y1,x2,y2,r:3,e:.45,kind:'m
 const RC=64,HY=18;
 {const N=10,coin=(cx,cy,a0)=>{let px=cx+RC*Math.cos(a0),py=cy+RC*Math.sin(a0);for(let i=1;i<=N;i++){const a=a0+Math.PI/2*i/N,x=cx+RC*Math.cos(a),y=cy+RC*Math.sin(a);seg(px,py,x,y,{arc:1});px=x;py=y}};
  coin(20+RC,HY+RC,Math.PI);seg(20+RC,HY,380-RC,HY,{arc:1});coin(380-RC,HY+RC,-Math.PI/2)}
-seg(20,HY+RC,20,555);seg(20,555,112,630);
+seg(20,HY+RC,20,740);
 seg(380,HY+RC,380,724);seg(352,250,352,724,{grp:1});seg(352,676,380,676);
 seg(380,214,352,248,{kind:'porte',r:2});
-seg(352,555,260,630,{grp:1});
+// couloirs du bas, comme un vrai flipper : à l'extérieur l'OUTLANE (bille perdue), à l'intérieur l'INLANE (retour à la palette)
+// petit toit en haut de l'outlane (la bille qui descend de l'orbite part vers l'inlane), poteau séparateur, guide de l'inlane
+seg(20,462,36,472);seg(50,498,50,560,{r:3});seg(50,560,112,630);
+seg(352,462,336,472,{grp:1});seg(322,498,322,560,{r:3,grp:1});seg(322,560,260,630,{grp:1});
 // orbites
-seg(56,252,56,430);seg(318,236,318,330,{grp:1});
+seg(56,252,56,386);seg(318,236,318,330,{grp:1});
 // couloirs du haut
 for(const x of [94,124,154,184])seg(x,92,x,120,{r:4,kind:'poteau'});
 // lance-pierres
-function sling(m){const X=x=>m?372-x:x;seg(X(60),470,X(60),550,{grp:m?1:0});seg(X(60),550,X(100),575,{grp:m?1:0});return seg(X(60),470,X(100),575,{kind:'sling',e:.3,flash:0})}
+function sling(m){const X=x=>m?372-x:x;seg(X(80),480,X(80),550,{grp:m?1:0});seg(X(80),550,X(106),576,{grp:m?1:0});return seg(X(80),480,X(106),576,{kind:'sling',e:.3,flash:0})}
 const slings=[sling(false),sling(true)];
 // rampes
 seg(72,332,72,368);seg(116,332,116,368);seg(56,300,72,332); // déflecteur : pas de coin entre l'orbite et la rampeseg(72,332,116,332,{kind:'rampe',id:'L',r:2});
@@ -136,14 +139,14 @@ const TROUS={grotte:{x:200,y:184,r:14},taverne:{x:146,y:302,r:13}};
 function flip(px,side){const l=side<0;return{px,py:630,len:60,side,rest:l?.5:Math.PI-.5,up:l?-.45:Math.PI+.45,ang:l?.5:Math.PI-.5,av:0,on:false}}
 const fl=[flip(112,-1),flip(260,1)];
 // 3e palette (haut gauche, au bout du mur de l'orbite), commandée avec la palette gauche
-seg(56,430,62,440,{r:3});
-fl.push({px:64,py:446,len:46,side:-1,rest:.4,up:-.5,ang:.4,av:0,on:false,haut:1});
+seg(56,386,62,396,{r:3});
+fl.push({px:64,py:402,len:46,side:-1,rest:.4,up:-.5,ang:.4,av:0,on:false,haut:1});
 const P=(x,y,z)=>new THREE.Vector3(x-200,z||0,y-370);
 const RAMPES={
-  R:{pts:[[290,296,2],[292,240,24],[298,170,54],[290,96,78],[240,46,90],[160,40,92],[96,56,80],[48,110,66],[36,200,48],[34,300,32],[34,400,24],[38,490,10],[42,524,3],[44,546,0]],sortie:[44,546,0,240]},
-  L:{pts:[[94,336,2],[92,282,18],[86,200,36],[76,140,48],[96,96,56],[160,76,60],[230,80,58],[290,110,54],[326,170,46],[338,282,34],[336,420,18],[334,494,8],[332,524,3],[330,546,0]],sortie:[330,546,0,240]}};
+  R:{pts:[[290,296,2],[292,240,24],[298,170,54],[290,96,78],[240,46,90],[160,40,92],[96,56,80],[48,110,66],[36,200,48],[34,300,32],[34,400,24],[48,470,12],[60,504,4],[65,524,0]],sortie:[65,524,0,240]},
+  L:{pts:[[94,336,2],[92,282,18],[86,200,36],[76,140,48],[96,96,56],[160,76,60],[230,80,58],[290,110,54],[326,170,46],[338,282,34],[336,420,18],[324,470,12],[312,504,4],[307,524,0]],sortie:[307,524,0,240]}};
 for(const k in RAMPES){const r=RAMPES[k];r.courbe=new THREE.CatmullRomCurve3(r.pts.map(p=>P(p[0],p[1],p[2]+9)));r.len=r.courbe.getLength()}
-const FLECHES={orbiteG:{x:38,y:452,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:236,y:262,a:-Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
+const FLECHES={orbiteG:{x:38,y:326,a:0},rampeG:{x:94,y:392,a:0},oeufs:{x:236,y:262,a:-Math.PI/4,s:.75},taverne:{x:146,y:334,a:0},grotte:{x:200,y:282,a:0},rampeD:{x:290,y:354,a:0},orbiteD:{x:335,y:300,a:0,s:.7},ecailles:{x:318,y:372,a:-Math.PI/2,s:.75}};
 const COLONNES=['orbiteG','rampeG','taverne','grotte','rampeD'];
 const RELIQUES=[[171,510],[201,510],[171,538],[201,538],[171,566],[201,566]]; // emplacements du panneau en bois (Gemini)
 
@@ -389,7 +392,7 @@ function texSol(){const k=2,c=document.createElement('canvas');c.width=W*k;c.hei
    const y=468;g.fillStyle='#8a1a10';g.beginPath();g.moveTo(132,y-8);g.quadraticCurveTo(186,y-14,240,y-8);g.lineTo(240,y+5);g.quadraticCurveTo(186,y-1,132,y+5);g.closePath();g.fill();g.strokeStyle='#ffc860';g.lineWidth=.8;g.stroke();
    etiquette(g,'RELIQUES',186,y-2,'#ffe2a0',8)}
   // étiquettes des tirs
-  etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
+  etiquette(g,'ORBITE',38,296,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
   etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,400,'#ffc090',6.5);etiquette(g,'ŒUFS',112,250,'#fff0c0',7,-Math.PI/4);
   etiquette(g,'LE RÉVEIL DU DRAGON',186,410,'#ffe2a0',9.5);
   // tabliers du bas
@@ -415,12 +418,16 @@ function texSolArt(c,g){g.drawImage(imgPlateau,0,0,W,H);
   // couloirs du haut
   g.fillStyle='rgba(6,16,40,.55)';g.fillRect(90,88,98,36);
   // étiquettes des tirs
-  etiquette(g,'ORBITE',38,478,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
+  etiquette(g,'ORBITE',38,296,'#9fd4ff',6.5,-Math.PI/2);etiquette(g,'RAMPE',94,416,'#a8ffb0',7);etiquette(g,'TAVERNE',146,356,'#ffe08a',7);etiquette(g,'GROTTE',200,306,'#ffb08a',7.5);
   etiquette(g,'RAMPE',290,378,'#e0c0ff',7);etiquette(g,'ORBITE',335,276,'#a0f0ff',6);etiquette(g,'ÉCAILLES',300,416,'#ffc090',6.5);etiquette(g,'ŒUFS',262,270,'#fff0c0',7,Math.PI/4);
   // tabliers du bas (translucides)
   const tab=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle='rgba(10,30,80,.45)';g.fill();g.strokeStyle='#ffc860';g.lineWidth=1.5;g.stroke()};
-  tab([[20,560],[106,632],[106,724],[20,724]]);tab([[352,560],[266,632],[266,724],[352,724]]);
-  etiquette(g,'TAVERNE',58,612,'#ffe2a0',5.5);etiquette(g,'= MISSION',58,620,'#ffe2a0',5.5);etiquette(g,'ŒUFS',314,612,'#ffe2a0',5.5);etiquette(g,'= LOCK',314,620,'#ffe2a0',5.5);
+  // outlanes (sombres) et inlanes
+  g.fillStyle='rgba(4,8,20,.72)';g.fillRect(20,470,30,254);g.fillRect(322,470,30,254);
+  g.fillStyle='rgba(10,40,90,.35)';g.beginPath();g.moveTo(50,500);g.lineTo(80,480);g.lineTo(80,550);g.lineTo(112,630);g.lineTo(50,560);g.fill();
+  g.beginPath();g.moveTo(322,500);g.lineTo(292,480);g.lineTo(292,550);g.lineTo(260,630);g.lineTo(322,560);g.fill();
+  tab([[50,562],[110,630],[110,724],[50,724]]);tab([[322,562],[262,630],[262,724],[322,724]]);
+  etiquette(g,'TAVERNE',84,650,'#ffe2a0',5.5);etiquette(g,'= MISSION',84,658,'#ffe2a0',5.5);etiquette(g,'ŒUFS',288,650,'#ffe2a0',5.5);etiquette(g,'= LOCK',288,658,'#ffe2a0',5.5);
   // couloir du lanceur
   g.fillStyle='rgba(26,12,16,.85)';g.fillRect(352,250,28,474);g.fillStyle='rgba(255,180,80,.7)';for(let y=640;y>300;y-=40){g.beginPath();g.moveTo(366,y-8);g.lineTo(372,y);g.lineTo(360,y);g.fill()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -450,9 +457,11 @@ segs.forEach(s=>{if(['mur','porte'].includes(s.kind)){const hh=s.kind==='porte'?
   else if(s.kind==='poteau'){const p=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,18,14),orM);p.position.copy(P(s.x1,(s.y1+s.y2)/2,9));p.scale.z=(s.y2-s.y1+9)/9;scene.add(p)}});
 function extruder(pts,depth,mat){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(-200,depth,-370);const m=new THREE.Mesh(g,mat);scene.add(m);return m}
 const matPlast=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0x3a9be0,transparent:true,opacity:.55,roughness:.2,emissive:0x1a6ad0,emissiveIntensity:.6}));
-extruder([[60,470],[60,550],[100,575]],18,noir);extruder([[312,470],[312,550],[272,575]],18,noir);
+extruder([[80,480],[80,550],[106,576]],18,noir);extruder([[292,480],[292,550],[266,576]],18,noir);
 // plastiques des lance-pierres (Gemini)
-planArt('sling2',80,522,19.5,46,112,{rot:Math.PI,ordre:3});planArt('sling2',292,522,19.5,46,112,{rot:Math.PI,mx:1,ordre:3});
+planArt('sling2',92,530,19.5,34,104,{rot:Math.PI,ordre:3});planArt('sling2',280,530,19.5,34,104,{rot:Math.PI,mx:1,ordre:3});
+// lumières des couloirs du bas : rouge = outlane (danger), bleu = inlane
+const laneBas=[[35,540,C.rouge],[337,540,C.rouge],[65,526,C.cyan],[307,526,C.cyan]].map(([x,y,c])=>insertForme(x,y,3.6,c));
 const slingM=slings.map(s=>boite(s,16,neon(C.cyan,1)));
 // œufs de dragon dorés (Gemini)
 const oeufM=oeufs.map(s=>planArt('oeuf',(s.x1+s.x2)/2,(s.y1+s.y2)/2,10,13,17,{ordre:3}));
@@ -461,7 +470,7 @@ const dropM=drops.map(s=>planArt('cible',(s.x1+s.x2)/2,(s.y1+s.y2)/2,8,18,23,{or
 // cibles debout (Gemini) + leur socle
 const standM=stands.map(s=>{const v=s.x1===s.x2;boite(s,8,noir);return planArt(s.art,(s.x1+s.x2)/2,(s.y1+s.y2)/2,9,13,19,{rot:v?Math.PI/2:0,ordre:3})});
 // poteaux chromés à caoutchouc rouge au bout des guides
-for(const [x,y] of [[56,430],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[20,555],[352,555],[62,440],[60,470],[312,470]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
+for(const [x,y] of [[56,386],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[36,472],[50,498],[336,472],[322,498],[62,396],[80,480],[292,480]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
 const matAnneau=new THREE.MeshBasicMaterial({color:0xffffff});
 function texEmbleme(e){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.9;g.fillText(e,32,35);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 // bumpers modernes en 3D : socle, jupe lumineuse, anneau chromé qui s'abaisse, chapeau Gemini
@@ -657,6 +666,7 @@ function rendu(dt){
   flashL.intensity*=Math.pow(.02,dt);lumRampes(t);
   slings.forEach((s,i)=>slingM[i].material.color.setHex(s.flash>0?C.blanc:C.cyan).multiplyScalar(1+s.flash*4));
   anneauL.forEach((m,i)=>setL(m,.3+2.6*Math.pow(Math.max(0,Math.sin(t*(chase?10:4)-i*.7)),4)+flashG*2));
+  laneBas.forEach((m,i)=>setL(m,i<2?.9+.8*Math.sin(t*6):1.4));
   lacL.forEach((m,i)=>setL(m,.3+2.4*Math.pow(Math.max(0,Math.sin(t*(chase?9:3)+i*.8)),4)+flashG*2,arc?tmp.setHSL((t*.2+i/16)%1,1,.55).getHex():null));
   // dragon
   const eveil=G&&G.etat==='jeu'&&(G.lockLit||G.multi),vit=G&&G.multi?9:eveil?5:2;
@@ -849,7 +859,7 @@ $('listeMissions').innerHTML=MODES.map(m=>`<div><span>${m.e}</span>${m.n.charAt(
 function demarrer(){audio();majSon();$('menu').hidden=true;$('fin').hidden=true;touches.clear();nouvellePartie();majPalettes();voix('Le dragon se réveille ! À vous de jouer !')}
 $('jouer').onclick=demarrer;$('rejouer').onclick=()=>{$('fin').hidden=true;$('menu').hidden=false;G=null};
 $('recMenu').textContent=rec?'Record : '+fr(rec):'';
-window.__flipper={get G(){return G},billes:()=>billes,sim:n=>{for(let i=0;i<n;i++)for(let k=0;k<SUB;k++)pas(1/60*VITESSE/SUB)},coup:(n,x,y)=>coup(n,x||200,y||300),demarrer,
+window.__flipper={get G(){return G},billes:()=>billes,fl:()=>fl,sim:n=>{for(let i=0;i<n;i++)for(let k=0;k<SUB;k++)pas(1/60*VITESSE/SUB)},coup:(n,x,y)=>coup(n,x||200,y||300),demarrer,
   trou:k=>{const T=TROUS[k];let b=billes.find(x=>!x.rampe&&!x.tenu);if(!b){b={x:T.x,y:T.y,vx:0,vy:0,r:BR};billes.push(b)}b.tenu=G.t+1.5;b.trou=k;b.x=T.x;b.y=T.y;b.vx=b.vy=0;if(k==='grotte')grotte(b);else taverne(b)}};
 
 /* ================= BOUCLE ================= */
