@@ -461,10 +461,14 @@ const standM=stands.map(s=>{const v=s.x1===s.x2;boite(s,8,noir);return planArt(s
 for(const [x,y] of [[56,430],[56,252],[318,236],[318,330],[72,368],[116,368],[268,330],[312,330],[176,255],[224,255],[130,284],[162,284],[352,250],[20,555],[352,555],[338,426],[60,470],[312,470]])planArt('poteau',x,y,17.5,13,13,{ordre:4});
 const matAnneau=new THREE.MeshBasicMaterial({color:0xffffff});
 function texEmbleme(e){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='40px serif';g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.9;g.fillText(e,32,35);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+// bumpers modernes en 3D : socle, jupe lumineuse, anneau chromé qui s'abaisse, chapeau Gemini
 const bumpM=bumpers.map(u=>{const g=new THREE.Group();g.position.copy(P(u.x,u.y,0));
-  const corps=new THREE.Mesh(new THREE.CylinderGeometry(u.r-3,u.r,14,32),orM);corps.position.y=7;g.add(corps);
-  const cap=planArt('bumper',0,0,0,(u.r+3)*2,(u.r+3)*2,{parent:g,ordre:4});cap.position.set(0,15,0);
-  scene.add(g);return{g,cap}});
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(u.r+5,u.r+6,2.5,40),noir);base.position.y=1.2;g.add(base);
+  const jupeM=new THREE.MeshStandardMaterial({color:0xff3010,emissive:0xff2a00,emissiveIntensity:.7,transparent:true,opacity:.9,roughness:.2,side:THREE.DoubleSide});
+  const jupe=new THREE.Mesh(new THREE.CylinderGeometry(u.r,u.r+1.5,12,40,1,true),jupeM);jupe.position.y=8;g.add(jupe);
+  const anneau=new THREE.Mesh(new THREE.TorusGeometry(u.r+2,1.8,10,40),chrome);anneau.rotation.x=Math.PI/2;anneau.position.y=10;g.add(anneau);
+  const cap=planArt('bumper2',0,0,0,(u.r+4)*2,(u.r+4)*2,{parent:g,ordre:5});cap.position.set(0,16.5,0);
+  scene.add(g);return{g,cap,jupe,anneau}});
 const flashL=new THREE.PointLight(C.violet,0,160,1.6);scene.add(flashL);
 function flashBumper(u){flashL.position.copy(P(u.x,u.y,30));flashL.intensity=50000}
 // palettes jaunes
@@ -480,25 +484,48 @@ const spinG=new THREE.Group();spinG.position.copy(P(38,380,16));scene.add(spinG)
 const spinPl=new THREE.Mesh(new THREE.PlaneGeometry(32,14),new THREE.MeshBasicMaterial({map:art('spinner'),transparent:true,alphaTest:.04,side:THREE.DoubleSide}));spinPl.rotation.x=-Math.PI/2;spinPl.position.y=-1;spinG.add(spinPl);
 {const bar=new THREE.Mesh(new THREE.CylinderGeometry(1,1,36,8),chrome);bar.rotation.z=Math.PI/2;spinG.add(bar)}
 // trous
-for(const k in TROUS){const T=TROUS[k];planArt('trou',T.x,T.y,1,(T.r+6)*2,(T.r+6)*2,{ordre:2})}
+const trouM={};for(const k in TROUS){const T=TROUS[k];
+  const lueur=planArt('cercle',T.x,T.y,.8,(T.r+16)*2,(T.r+16)*2,{add:1,col:0xff6a10,ordre:2});
+  planArt('scoop',T.x,T.y,1.4,(T.r+10)*2,(T.r+10)*2,{ordre:3});
+  const bord=new THREE.Mesh(new THREE.TorusGeometry(T.r+10,1.6,10,48),orM);bord.rotation.x=Math.PI/2;bord.position.copy(P(T.x,T.y,1.6));scene.add(bord);
+  trouM[k]=lueur}
 // rampes en fil chromé
-['R','L'].forEach(k=>{const r=RAMPES[k],N=120,up=new THREE.Vector3(0,1,0),pts=r.courbe.getSpacedPoints(N);
-  for(const [ox,oy] of [[-10,-1],[10,-1],[-6,-10],[6,-10]]){const arr=pts.map((p,i)=>{const tg=r.courbe.getTangentAt(i/N),lat=new THREE.Vector3().crossVectors(tg,up).normalize();return p.clone().addScaledVector(lat,ox).add(new THREE.Vector3(0,oy,0))});
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr),200,1.1,6),chromeR))}
-  for(let i=8;i<N-4;i+=16){const p=pts[i],tg=r.courbe.getTangentAt(i/N),lat=new THREE.Vector3().crossVectors(tg,up).normalize();
-    const anneau=new THREE.Mesh(new THREE.TorusGeometry(10,.8,6,16,Math.PI),chromeR);anneau.position.copy(p);anneau.position.y-=1;anneau.lookAt(p.clone().add(tg));anneau.rotateZ(Math.PI);scene.add(anneau);
-    if(p.y>18){const c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,p.y-10,6),chromeR);c.position.set(p.x+lat.x*12,(p.y-10)/2,p.z+lat.z*12);scene.add(c)}}
-  const a=new THREE.Mesh(new THREE.TorusGeometry(24,2.2,8,24,Math.PI),orM);a.position.copy(r.courbe.getPointAt(0));a.position.y=0;scene.add(a);
-  // piste de la rampe : plastique coloré translucide + lumières qui défilent (bien visible)
-  const col=k==='R'?SHOTCOL.rampeD:SHOTCOL.rampeG,M=72,pos=[],idx=[]; // piste plastique sur la montée (45 %), puis retour en fil chromé
-  for(let i=0;i<=M;i++){const uu=i/M*.45;const p=r.courbe.getPointAt(uu),tg=r.courbe.getTangentAt(uu),lat=new THREE.Vector3().crossVectors(tg,up).normalize();
-    for(const sgn of [-1,1]){const q=p.clone().addScaledVector(lat,sgn*11);q.y-=2;pos.push(q.x,q.y,q.z)}
-    if(i<M){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}
-  const gP=new THREE.BufferGeometry();gP.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gP.setIndex(idx);gP.computeVertexNormals();
-  const piste=new THREE.Mesh(gP,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,transparent:true,opacity:.55,side:THREE.DoubleSide,roughness:.3,metalness:.1,depthWrite:false}));piste.renderOrder=6;scene.add(piste);
-  r.lum=[];for(let i=0;i<24;i++){const u=.04+i*.92/23,p=r.courbe.getPointAt(u),tg=r.courbe.getTangentAt(u),lat=new THREE.Vector3().crossVectors(tg,up).normalize();
-    for(const sgn of [-1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(1.6,8,6),new THREE.MeshBasicMaterial({color:col}));m.position.copy(p).addScaledVector(lat,sgn*12);m.position.y+=.5;scene.add(m);r.lum.push({m,i,col})}}});
-function lumRampes(t){for(const k in RAMPES){const r=RAMPES[k];const occupe=billes.some(b=>b.rampe&&b.rampe.id===k);
+// rampes modernes : vrai canal en plastique (fond + 2 parois, texture Gemini) sur la montée et le demi-tour, puis retour en fil chromé
+const UPL=.56,LW=12,LH=9;
+['R','L'].forEach(k=>{const r=RAMPES[k],N=140,up=new THREE.Vector3(0,1,0);
+  const col=k==='R'?SHOTCOL.rampeD:SHOTCOL.rampeG;
+  const latA=u=>new THREE.Vector3().crossVectors(r.courbe.getTangentAt(u),up).normalize();
+  const pt=(u,ox,oy)=>r.courbe.getPointAt(u).addScaledVector(latA(u),ox).add(new THREE.Vector3(0,oy,0));
+  // retour en fils chromés
+  const U0=UPL-.02;
+  for(const [ox,oy] of [[-9,-2],[9,-2],[-6,-10],[6,-10]]){const arr=[];for(let i=0;i<=60;i++)arr.push(pt(U0+(1-U0)*i/60,ox,oy));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr),160,1.3,6),chromeR))}
+  for(let u=U0+.03;u<.97;u+=.06){const p=r.courbe.getPointAt(u),tg=r.courbe.getTangentAt(u);
+    const an=new THREE.Mesh(new THREE.TorusGeometry(9.5,.9,6,16,Math.PI),chromeR);an.position.copy(p);an.position.y-=2;an.lookAt(p.clone().add(tg));an.rotateZ(Math.PI);scene.add(an)}
+  // canal en plastique
+  const tex=art(k==='R'?'rampeV':'rampeE');tex.wrapS=THREE.RepeatWrapping;
+  const M=110,pos=[],uv=[],idx=[];let s=0,prev=null;
+  const bande=(fa,fb)=>{const b0=pos.length/3;s=0;prev=null;
+    for(let i=0;i<=M;i++){const u=i/M*UPL,c=r.courbe.getPointAt(u);if(prev)s+=c.distanceTo(prev);prev=c;
+      const A=fa(u),B=fb(u);pos.push(A.x,A.y,A.z,B.x,B.y,B.z);uv.push(s/70,0,s/70,1);
+      if(i<M){const b=b0+i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}}};
+  bande(u=>pt(u,-LW,-7),u=>pt(u,LW,-7));             // fond
+  bande(u=>pt(u,-LW,-7),u=>pt(u,-LW,LH-7));          // paroi gauche
+  bande(u=>pt(u,LW,-7),u=>pt(u,LW,LH-7));            // paroi droite
+  const gP=new THREE.BufferGeometry();gP.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gP.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gP.setIndex(idx);gP.computeVertexNormals();
+  const matR=new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.45,transparent:true,opacity:.86,side:THREE.DoubleSide,roughness:.2,metalness:.1,depthWrite:false});
+  const canal=new THREE.Mesh(gP,matR);canal.renderOrder=6;scene.add(canal);r.matR=matR;
+  // bords chromés en haut des parois
+  for(const ox of [-LW,LW]){const arr=[];for(let i=0;i<=60;i++)arr.push(pt(i/60*UPL,ox,LH-7));scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arr),140,1.4,8),chrome))}
+  // supports chromés
+  for(let u=.08;u<UPL;u+=.07){const p=r.courbe.getPointAt(u);if(p.y<16)continue;
+    for(const ox of [-LW-1,LW+1]){const q=pt(u,ox,-7);const c=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.8,q.y,8),chromeR);c.position.set(q.x,q.y/2,q.z);scene.add(c)}}
+  // entrée : arche dorée + lèvre métallique
+  const a=new THREE.Mesh(new THREE.TorusGeometry(LW+4,2.4,10,28,Math.PI),orM);const p0=r.courbe.getPointAt(0);a.position.set(p0.x,0,p0.z);scene.add(a);
+  // lumières qui défilent sur le haut des parois
+  r.lum=[];for(let i=0;i<26;i++){const u=.03+i*.94/25;
+    for(const sgn of [-1,1]){const m=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,6),new THREE.MeshBasicMaterial({color:col}));m.position.copy(pt(u,sgn*(u<UPL?LW:10),u<UPL?LH-6:-1));scene.add(m);r.lum.push({m,i,col})}}});
+function lumRampes(t){for(const k in RAMPES){const r=RAMPES[k];const occupe=billes.some(b=>b.rampe&&b.rampe.id===k);if(r.matR)r.matR.emissiveIntensity=occupe?.8+.3*Math.sin(t*14):.45;
   for(const L of r.lum){const v=Math.pow(Math.max(0,Math.sin(t*(occupe?18:6)-L.i*.6)),3);L.m.material.color.setHex(L.col).multiplyScalar(.35+v*(occupe?4:2.2))}}}
 // inserts
 // lumières : flèche et pierre en verre peintes par Gemini, teintées par la couleur
@@ -621,7 +648,9 @@ function rendu(dt){
   matAnneau.color.setHex(C.violet).multiplyScalar(1.5);
   for(const m of matPlast)m.emissive.copy(thB);
   fl.forEach((f,i)=>palM[i].rotation.y=-f.ang);
-  bumpers.forEach((u,i)=>{bumpM[i].cap.material.color.setHex(0xffffff).multiplyScalar(1+u.f*2.5);bumpM[i].g.scale.setScalar(1+u.f*.08)});
+  bumpers.forEach((u,i)=>{const B=bumpM[i];B.cap.material.color.setHex(0xffffff).multiplyScalar(1+u.f*1.5);B.anneau.position.y=10-u.f*6;
+    B.jupe.material.emissiveIntensity=.55+.25*Math.sin(t*3+i*2)+u.f*4});
+  for(const k in trouM){const allume=k==='grotte'?(G&&(G.lockLit||G.superJP)):(G&&!G.mode);trouM[k].material.color.setHex(0xff6a10).multiplyScalar((allume?.7:.25)+(allume?.5:.1)*Math.sin(t*5))}
   flashL.intensity*=Math.pow(.02,dt);lumRampes(t);
   slings.forEach((s,i)=>slingM[i].material.color.setHex(s.flash>0?C.blanc:C.or).multiplyScalar(1+s.flash*4));
   anneauL.forEach((m,i)=>setL(m,.3+2.6*Math.pow(Math.max(0,Math.sin(t*(chase?10:4)-i*.7)),4)+flashG*2));
