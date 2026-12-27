@@ -598,6 +598,8 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .client .bonus-gain img{width:16px;height:16px;vertical-align:middle}
 .client .bonus-gain b{font-size:10.5px;letter-spacing:.5px;text-shadow:0 1px 0 #6b33c9;animation:bonusTxt .5s ease-in-out infinite alternate}
 @keyframes bonusTxt{from{transform:scale(1)}to{transform:scale(1.12)}}
+.recharge-h{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px auto 4px;padding:8px 10px;border-radius:12px;background:#fff3d6;border:2px solid #ffb627;text-align:center}
+.recharge-h span{font-size:12px;font-weight:800;color:#8a5a10}.recharge-h b{font-size:18px;color:#c26a00}.recharge-h small{font-size:10.5px;color:#8a6a40}
 </style>
 
 <div class="jeu">
@@ -647,7 +649,11 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=100,E_REGEN=120e3;
+const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=150;
+/* recharge : une fois par heure, selon le niveau du joueur (niv. 1-4 : +5, niv. 5-9 : +10, niv. 10 et plus : +20), jusqu'à 50 */
+const gainHeure=()=>S.niveau>=10?20:S.niveau>=5?10:5;
+/* énergie GRATUITE (niveaux, cadeaux, coffres, réveils, pubs) plafonnée à 150 : au-delà, elle est perdue. Seuls les achats (gemmes, boutique) dépassent le plafond */
+function gagnerEnergie(n){const av=S.energie;if(S.energie<E_PLAFOND)S.energie=Math.min(E_PLAFOND,S.energie+n);if(S.energie-av<n)setTimeout(()=>toast(`⚡ Réserve pleine : ${E_PLAFOND} max en énergie gratuite`),600);return S.energie-av}
 const MOUV_REDUIT=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= Contenu ================= */
@@ -864,7 +870,7 @@ function vibrer(ms){if(!S.vib)return;try{navigator.vibrate&&navigator.vibrate(ms
 
 /* ================= Énergie ================= */
 function majEnergie(){const now=Date.now();if(S.energie>=E_MAX){S.energieT=now;return}
-  while(now-S.energieT>=E_REGEN&&S.energie<E_MAX){S.energie++;S.energieT+=E_REGEN}if(S.energie>=E_MAX)S.energieT=now}
+  while(now-S.energieT>=E_REGEN&&S.energie<E_MAX){S.energie=Math.min(E_MAX,S.energie+gainHeure());S.energieT+=E_REGEN}if(S.energie>=E_MAX)S.energieT=now}
 function depenserEnergie(){if(illimite())return true;if(S.energie<1){modaleEnergie();return false}S.energie--;if(S.energie===E_MAX-1)S.energieT=Date.now();return true}
 
 /* ================= Plateau ================= */
@@ -981,7 +987,7 @@ function utiliserSpecial(i,j){const a=S.grille[i],b=S.grille[j],sp=SPECIAUX[a.k]
   if(sp.k==='ciseaux'){S.grille[js]=obj(cible.c,cible.l);SON.magie();bruit({f:2500,fin:5000,dur:.15,vol:.1,q:2});etincelles(jc,'#7fd8ff');etincelles(js,'#7fd8ff');vibrer(30);choix=js;
     flotter('×2',...centre(js));calculerDemandes();rendrePlateau(js);majFiche();majUI();sauver();return true}
   return false}
-function utiliserReveil(i){S.grille[i]=null;S.energie+=30;SON.achat();toast('+30 ⚡');etincelles(i,'#ffd23f');choix=-1;rendrePlateau();majFiche();majUI();sauver()}
+function utiliserReveil(i){S.grille[i]=null;gagnerEnergie(30);SON.achat();toast('+30 ⚡');etincelles(i,'#ffd23f');choix=-1;rendrePlateau();majFiche();majUI();sauver()}
 
 /* Deux plats au niveau max → Trésor du chef (la recette continue !) */
 function fusionTresor(i,j){const a=S.grille[i];S.grille[i]=null;S.grille[j]={k:'tresor',c:a.c};S.tresors=(S.tresors||0)+1;
@@ -991,7 +997,7 @@ function fusionTresor(i,j){const a=S.grille[i];S.grille[i]=null;S.grille[j]={k:'
 function ouvrirTresor(i){const v=S.grille[i];if(!v||v.k!=='tresor')return;
   const gem=60+Math.floor(Math.random()*41),pie=1000+S.niveau*150,en=100;S.grille[i]=null;
   const bonusObj=['joker','ciseaux','reveil'][Math.floor(Math.random()*3)];
-  S.gemmes+=gem;S.energie+=en;S.baguettes+=3;gagnerPieces(pie);setTimeout(()=>{donnerObjet(bonusObj);donnerObjet(bonusObj)},300);SON.servir();setTimeout(SON.niveau,200);vibrer(60);etincelles(i,'#ffd84a');
+  S.gemmes+=gem;gagnerEnergie(en);S.baguettes+=3;gagnerPieces(pie);setTimeout(()=>{donnerObjet(bonusObj);donnerObjet(bonusObj)},300);SON.servir();setTimeout(SON.niveau,200);vibrer(60);etincelles(i,'#ffd84a');
   ouvrirCoffre({titre:'Trésor du chef !',rec:{g:gem,p:pie,e:en,b:3,[bonusObj]:2},note:'Fusionne encore deux plats au niveau maximum pour un nouveau trésor !'});
   choix=-1;calculerDemandes();rendrePlateau();majFiche();majUI();sauver()}
 function vendre(i){const v=S.grille[i];if(!v||v.k!=='it'||v.b)return;const g=valeurVente(v.l);S.grille[i]=null;gagnerPieces(g);SON.piece();const[x,y]=centre(i);flotter(`+${g} 🪙`,x,y);choix=-1;calculerDemandes();rendrePlateau();majFiche();sauver()}
@@ -1282,7 +1288,7 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
   for(let k=0;k<n;k++){const f=document.createElement('div');f.className='vol';f.textContent=ico;f.style.left=x+(Math.random()-.5)*30+'px';f.style.top=y+(Math.random()-.5)*20+'px';document.body.appendChild(f);
     setTimeout(()=>{f.style.left=t.left+t.width/2+'px';f.style.top=t.top+t.height/2+'px';f.style.opacity=0},40+k*70);setTimeout(()=>{f.remove();if(ico==='🪙')SON.piece()},800+k*70)}}
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
-function monterNiveau(){S.niveau++;setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=50;S.gemmes+=gem;S.energie+=en;
+function monterNiveau(){S.niveau++;setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
   /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
   const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
@@ -1364,9 +1370,9 @@ new MutationObserver(()=>{if(document.querySelector('img.calque:not([data-ok])')
 addEventListener('resize',()=>{clearTimeout(window._tDeco);window._tDeco=setTimeout(()=>{if(S)rendreDecos();placerCalques(true)},200)});
 
 /* ================= Achats / énergie ================= */
-function modaleEnergie(){const prix=20;majEnergie();
-  modale('Plus d’énergie',`<div class="grand">⚡</div><p style="text-align:center">Énergie : <b>${S.energie} / ${E_MAX}</b>${S.energie<E_MAX?`<br>+1 toutes les ${Math.round(E_REGEN/60e3)} min (prochaine dans ${fmtTemps((E_REGEN-(Date.now()-S.energieT))/1000)})`:''}</p>`,
-    [{txt:'Fermer',cls:'sec'},{txt:'Pub → +25 ⚡',fn:()=>pub('+25 énergie',()=>{S.energie+=25;toast('+25 ⚡')})},{txt:`+100 ⚡ · ${prix} 💎`,cls:'violet',off:S.gemmes<prix,fn:()=>{S.gemmes-=prix;S.energie+=100;SON.achat();toast('+100 ⚡')}}])}
+function modaleEnergie(){const prix=40;majEnergie();
+  modale('Plus d’énergie',`<div class="grand">⚡</div><p style="text-align:center">Énergie : <b>${S.energie} / ${E_MAX}</b>${S.energie<E_MAX?`</p><div class="recharge-h"><span>⏳ Prochaine recharge</span><b>+${gainHeure()} ⚡ dans ${fmtTemps((E_REGEN-(Date.now()-S.energieT))/1000)}</b><small>Une recharge par heure : niv. 1-4 : +5 · niv. 5-9 : +10 · niv. 10 et plus : +20</small></div><p style="margin:0">`:''}</p>`,
+    [{txt:'Fermer',cls:'sec'},{txt:'Pub → +25 ⚡',fn:()=>pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')})},{txt:`+100 ⚡ · ${prix} 💎`,cls:'violet',off:S.gemmes<prix,fn:()=>{S.gemmes-=prix;S.energie+=100;SON.achat();toast('+100 ⚡')}}])}
 /* Offre de bienvenue : 48 h après l'installation, une seule fois */
 const OFFRE_DUREE=48*3600e3;
 const offreActive=()=>!S.achats.bienvenue&&S.installe&&Date.now()<S.installe+OFFRE_DUREE;
@@ -1401,7 +1407,7 @@ function pub(titre,fn){if(pubsRestantes()<=0){toast(`Plus de pub aujourd'hui (6 
   let n=5;const iv=setInterval(()=>{n--;const el=$('#pubN');if(!el){clearInterval(iv);return}el.textContent=n;
     if(n<=0){clearInterval(iv);S.pubsJour++;boutons([{txt:'Récupérer',cls:'vert',fn:()=>{fn();sauver();majUI()}}])}},1000)}
 function cadeauGratuit(){const reste=S.cadeauT+4*3600e3-Date.now();if(reste>0){toast(`Prochain cadeau dans ${fmtTemps(reste/1000)}`);return}
-  S.cadeauT=Date.now();const p=30+S.niveau*10;S.energie+=20;gagnerPieces(p);SON.servir();
+  S.cadeauT=Date.now();const p=30+S.niveau*10;gagnerEnergie(20);gagnerPieces(p);SON.servir();
   ouvrirCoffre({titre:'Cadeau gratuit !',rec:{e:20,p},note:'Un nouveau cadeau toutes les 4 h.',ferme:'cadeau',ouvert:'cadeau'});sauver()}
 
 function reglages(){
@@ -1419,7 +1425,7 @@ const jourCle=d=>{d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 const CALENDRIER=[{p:100},{e:30},{g:5},{b:1},{p:300},{e:50},{g:25,b:2}];
 const txtRec=r=>[r.p?`+${fmt(r.p)} 🪙`:'',r.e?`+${r.e} ⚡`:'',r.g?`+${r.g} 💎`:'',r.b?`+${r.b} 🪄`:'',r.joker?`+${r.joker} 🃏`:'',r.ciseaux?`+${r.ciseaux} 🪞`:'',r.reveil?`+${r.reveil} ⏰`:''].filter(Boolean).join(' ');
 const icoRec=r=>r.b&&r.g?'🎁':r.b?'🪄':r.g?'💎':r.e?'⚡':'🪙';
-function donner(r){if(r.p)S.pieces+=r.p;if(r.e)S.energie+=r.e;if(r.g)S.gemmes+=r.g;if(r.b)S.baguettes+=r.b;['joker','ciseaux','reveil'].forEach(k=>{for(let n=0;n<(r[k]||0);n++)donnerObjet(k)})}
+function donner(r){if(r.p)S.pieces+=r.p;if(r.e)gagnerEnergie(r.e);if(r.g)S.gemmes+=r.g;if(r.b)S.baguettes+=r.b;['joker','ciseaux','reveil'].forEach(k=>{for(let n=0;n<(r[k]||0);n++)donnerObjet(k)})}
 const QUETES=[
   {type:'produire',ico:'🧺',n:()=>25+S.niveau*3,txt:n=>`Produis ${n} ingrédients`},
   {type:'fusion',ico:'✨',n:()=>15+S.niveau*2,txt:n=>`Fais ${n} fusions`},
@@ -1648,7 +1654,7 @@ function aReclamer(){return(S.connexion&&!S.connexion.reclame)||SUCCES.some(succ
    window.RappelsAndroid.planifier(json) les programme en notifications locales (Capacitor). */
 function planifierRappels(){const liste=[];const now=Date.now();
   if(S.rappels!==false){majEnergie();
-    if(S.energie<E_MAX){const t=now+(E_MAX-S.energie-1)*E_REGEN+(E_REGEN-(now-S.energieT));liste.push({id:1,quand:t,titre:'Cuisine du Port',texte:'⚡ Ton énergie est pleine : les clients t’attendent !'})}
+    if(S.energie<E_MAX){const t=now+(E_REGEN-(now-S.energieT));liste.push({id:1,quand:t,titre:'Cuisine du Port',texte:`⚡ +${gainHeure()} énergie : tes clients t’attendent !`})}
     const demain=new Date();demain.setDate(demain.getDate()+1);demain.setHours(10,0,0,0);liste.push({id:2,quand:demain.getTime(),titre:'Cuisine du Port',texte:'🎁 Ton cadeau du jour est prêt, ne casse pas ta série !'});
     const cadeau=S.cadeauT+4*3600e3;if(cadeau>now)liste.push({id:3,quand:cadeau,titre:'Cuisine du Port',texte:'🎁 Un cadeau gratuit t’attend dans la boutique !'})}
   try{if(window.RappelsAndroid&&window.RappelsAndroid.planifier)window.RappelsAndroid.planifier(JSON.stringify(liste))}catch(e){}
@@ -1757,7 +1763,7 @@ function construire(){const Pn=$('#panneau');let h='';
       <li class="ligne"><span class="ico">${pic('cadeau','🎁',34)}</span><div class="info"><b>Cadeau gratuit</b><span class="sous" id="cadeauEtat"></span></div><button class="btn vert" data-cadeau="1" id="cadeauBtn">Ouvrir</button></li>
       <li class="ligne"><span class="ico">📺</span><div class="info"><b>Regarder une pub</b><span class="sous" id="pubEtat"></span></div><button class="btn" data-pub="1" id="pubBtn">+25 ⚡</button></li></ul>
       <h2>Énergie</h2><ul class="liste">
-      <li class="ligne"><span class="ico">⚡</span><div class="info"><b>Recharge</b><span class="sous">+100 énergie</span></div><button class="btn violet" data-energie="100" id="e100">20 💎</button></li>
+      <li class="ligne"><span class="ico">⚡</span><div class="info"><b>Recharge</b><span class="sous">+100 énergie</span></div><button class="btn violet" data-energie="100" id="e100">40 💎</button></li>
       <li class="ligne"><span class="ico">♾️</span><div class="info"><b>Énergie illimitée</b><span class="sous">Produis sans compter pendant 30 min</span></div><button class="btn violet" data-illimite="1" id="eInf">45 💎</button></li></ul>
       <h2>Baguettes magiques <small id="stockBag"></small></h2><ul class="liste">
       <li class="ligne"><span class="ico">${pic('baguette','🪄',34)}</span><div class="info"><b>1 baguette</b><span class="sous">Fusionne tout le plateau d'un coup</span></div><button class="btn violet" data-baguette="1" id="bag1">10 💎</button></li>
@@ -1768,7 +1774,7 @@ function construire(){const Pn=$('#panneau');let h='';
     Pn.innerHTML=h;
     majPanneau=()=>{const reste=S.cadeauT+4*3600e3-Date.now();$('#cadeauEtat').textContent=reste>0?`Prochain dans ${fmtTemps(reste/1000)}`:'Disponible !';$('#cadeauBtn').disabled=reste>0;
       const pr=pubsRestantes();$('#pubEtat').textContent=pr>0?`Encore ${pr} aujourd'hui`:'Reviens demain';$('#pubBtn').disabled=pr<=0;
-      $('#e100').disabled=S.gemmes<20;$('#eInf').disabled=S.gemmes<45;
+      $('#e100').disabled=S.gemmes<40;$('#eInf').disabled=S.gemmes<45;
       const ot=$('#offreTemps');if(ot)ot.textContent='Plus que '+fmtTemps((S.installe+OFFRE_DUREE-Date.now())/1000);
       Object.keys(SPECIAUX).forEach(k=>{const b=$('#sp_'+k);if(b)b.disabled=S.gemmes<PRIX_SPECIAL[k]});
       $('#bag1').disabled=S.gemmes<10;$('#bag5').disabled=S.gemmes<40;$('#stockBag').textContent=`tu en as ${S.baguettes}`};
@@ -1779,7 +1785,7 @@ function majUI(){
   majEnergie();const now=Date.now();
   $('#niv').textContent=S.niveau;$('#btnNiveau').style.setProperty('--xp',Math.min(100,S.xp/xpPour(S.niveau)*100)+'%');
   $('#energie').textContent=illimite()?'∞':S.energie;
-  $('#energieT').textContent=illimite()?fmtTemps((S.illimiteFin-now)/1000):S.energie>=E_MAX?'pleine':'+1 · '+fmtTemps((E_REGEN-(now-S.energieT))/1000);
+  $('#energieT').textContent=illimite()?fmtTemps((S.illimiteFin-now)/1000):S.energie>=E_MAX?'pleine':'+'+gainHeure()+' · '+fmtTemps((E_REGEN-(now-S.energieT))/1000);
   $('#pieces').textContent=fmt(S.pieces);$('#gemmes').textContent=S.gemmes;
   rendreClients();majMagie();majTuto();const pret=majMission();
   const pas=(id,on)=>document.querySelector(`[data-onglet="${id}"]`).classList.toggle('pastille',onglet!==id&&on);
@@ -1823,8 +1829,8 @@ function start(data){
     else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.etape!==undefined)actionEtape(+d.etape);else if(d.travail)acheterTravail(d.travail);else if(d.iap)acheterIAP(d.iap);else if(d.cadeau)cadeauGratuit();
-    else if(d.pub)pub('+25 énergie',()=>{S.energie+=25;toast('+25 ⚡')});
-    else if(d.energie){if(S.gemmes>=20){S.gemmes-=20;S.energie+=100;SON.achat();toast('+100 ⚡');sauver()}}
+    else if(d.pub)pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')});
+    else if(d.energie){if(S.gemmes>=40){S.gemmes-=40;S.energie+=100;SON.achat();toast('+100 ⚡');sauver()}}
     else if(d.baguette){const n=+d.baguette,prix=n===5?40:10;if(S.gemmes>=prix){S.gemmes-=prix;S.baguettes+=n;SON.achat();toast(`+${n} 🪄`);sauver()}}
     else if(d.illimite){if(S.gemmes>=45){S.gemmes-=45;S.illimiteFin=Math.max(Date.now(),S.illimiteFin)+1800e3;SON.achat();toast('Énergie illimitée pendant 30 min !');sauver()}}
     majUI()});
