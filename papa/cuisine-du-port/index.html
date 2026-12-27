@@ -629,6 +629,8 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .mix-i>em{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:15px;height:15px;font-size:11px;line-height:15px;font-style:normal}.mix-i>em img.art{width:15px;height:15px}
 .mix-i.ok{border-color:#2fb35c;background:#e6ffec}.mix-i.plan{border-color:#ff9f1c;background:#fff0d6}.mix-i.manque img,.mix-i.manque{opacity:.75}
 .mix-v{font-size:10px;font-weight:800;color:var(--doux);max-width:70px;text-align:center}
+.aide-p{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:#fff6e6;border:2px solid #f0dfc0}.aide-p>span{font-size:28px;flex:none}.aide-p div{display:flex;flex-direction:column;gap:2px}.aide-p small{font-size:12px;color:var(--doux);line-height:1.3}
+button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}
 .recharge-h{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px auto 4px;padding:8px 10px;border-radius:12px;background:#fff3d6;border:2px solid #ffb627;text-align:center}
 .recharge-h span{font-size:12px;font-weight:800;color:#8a5a10}.recharge-h b{font-size:18px;color:#c26a00}.recharge-h small{font-size:10.5px;color:#8a6a40}
 </style>
@@ -637,7 +639,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
   <div class="ress">
     <button class="niveau" id="btnNiveau" aria-label="Niveau"><span id="niv">1</span></button>
     <button class="pilule" id="btnEnergie" aria-label="Énergie"><i>⚡</i><span><span id="energie">100</span><small id="energieT">pleine</small></span><b class="plus">+</b></button>
-    <div class="pilule"><i>🪙</i><span id="pieces">0</span></div>
+    <button class="pilule" id="btnPieces" aria-label="À quoi servent les pièces ?"><i>🪙</i><span id="pieces">0</span></button>
     <button class="pilule" id="btnGemmes" aria-label="Gemmes"><i>💎</i><span id="gemmes">0</span><b class="plus">+</b></button>
     <button class="pilule" id="btnReglages" style="flex:none;padding:4px 6px" aria-label="Réglages"><i>⚙️</i></button>
   </div>
@@ -962,9 +964,9 @@ function fusion(i,j){const a=S.grille[i],b=S.grille[j];const l=a.l+1;S.grille[i]
   let ouvertes=0;if(b.b)ouvertes++;voisins(j).forEach(k=>{const v=S.grille[k];if(v&&v.k==='it'&&v.b){v.b=false;ouvertes++;setTimeout(()=>etincelles(k,'#d9b380'),50)}});
   decouvrir(a.c,l);SON.fusion(l);if(ouvertes)setTimeout(SON.caisse,120);vibrer(14);etincelles(j);
   if(!enMagie&&Math.random()<.04&&l<NMAX&&l>=3&&!S.grille.some(x=>x&&x.k==='bulle')){const k=caseLibreProche(j);if(k>=0){S.grille[k]={k:'bulle',c:a.c,l,fin:Date.now()+60e3};setTimeout(()=>toast('Une bulle bonus est apparue !'),300)}}
-  /* Pièces à chaque fusion : proportionnelles au nombre de combos (fusions enchaînées en moins de 3 s, jusqu'à ×10) */
+  /* Pièces à chaque fusion : proportionnelles au nombre de combos (fusions enchaînées en moins de 3 s, jusqu'à ×5) */
   const now=Date.now();combo=now-derniereFusion<3000?combo+1:1;derniereFusion=now;
-  const mult=Math.min(10,combo),gain=Math.ceil(l*mult/2);gagnerPieces(gain);setTimeout(SON.piece,90);
+  const mult=Math.min(5,combo),gain=Math.ceil(l*mult/4);gagnerPieces(gain);setTimeout(SON.piece,90);
   quete('fusion');quete('niveau',l);quete('combo',combo);if(ouvertes)quete('caisse',ouvertes);
   S.stats.fusions++;S.stats.comboMax=Math.max(S.stats.comboMax||0,combo);remplirTirelire();
   if(a.c==='foire')gagnerTickets(Math.ceil(l/2),j);
@@ -1116,7 +1118,7 @@ function fusionTresor(i,j){const a=S.grille[i];S.grille[i]=null;S.grille[j]={k:'
   if(!S.tresorVu){S.tresorVu=1;fileDecouv.push(['tresor',0]);setTimeout(montrerDecouverte,350)}
   calculerDemandes();rendrePlateau(j);majFiche();majUI();sauver()}
 function ouvrirTresor(i){const v=S.grille[i];if(!v||v.k!=='tresor')return;
-  const gem=60+Math.floor(Math.random()*41),pie=1000+S.niveau*150,en=100;S.grille[i]=null;
+  const gem=60+Math.floor(Math.random()*41),pie=300+S.niveau*50,en=100;S.grille[i]=null;
   const bonusObj=['joker','ciseaux','reveil'][Math.floor(Math.random()*3)];
   S.gemmes+=gem;gagnerEnergie(en);S.baguettes+=3;gagnerPieces(pie);setTimeout(()=>{donnerObjet(bonusObj);donnerObjet(bonusObj)},300);SON.servir();setTimeout(SON.niveau,200);vibrer(60);etincelles(i,'#ffd84a');
   ouvrirCoffre({titre:'Trésor du chef !',rec:{g:gem,p:pie,e:en,b:3,[bonusObj]:2},note:'Fusionne encore deux plats au niveau maximum pour un nouveau trésor !'});
@@ -1247,7 +1249,7 @@ function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
   const b=$('#btnVendre');if(b)b.onclick=()=>vendre(choix)}
 
 /* Amélioration des appareils (5 niveaux) */
-const COUT_AMELIO=[800,2000,4500,9000];
+const COUT_AMELIO=[1500,4000,9000,18000];
 function ameliorer(c){S.amelio=S.amelio||{};const am=S.amelio[c]||0,cout=COUT_AMELIO[am];if(cout===undefined||S.pieces<cout)return;
   S.pieces-=cout;S.amelio[c]=am+1;vibrer(40);if(choix>=0)etincelles(choix,'#a66bff');animerAmelio(c,am,am+1);rendrePlateau();majFiche();majUI();sauver()}
 /* Animation d'amélioration : l'appareil se charge d'énergie, éclair, il réapparaît dans sa nouvelle forme */
@@ -1276,7 +1278,7 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
   else if(prof==='moyen'){req.push({c:tir(),l:R(3,Math.min(mid,lmax))});if(Math.random()<.3)req.push({c:tir(),l:R(2,3)})}
   else{req.push({c:tir(),l:R(Math.max(3,lmax-1),lmax)});req.push({c:tir(),l:R(2,mid)})}
   const pris=new Set(S.clients.filter(Boolean).map(x=>x.nom));const libres=CLIENTS.filter(c=>!pris.has(c[1]));const p=libres[Math.floor(Math.random()*libres.length)];
-  let pieces=req.reduce((t,r)=>t+Math.round(5*Math.pow(2.1,r.l-1)),0),xp=req.reduce((t,r)=>t+r.l*2,0);
+  let pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0),xp=req.reduce((t,r)=>t+r.l*2,0);
   /* client VIP : pressé (10 min) mais paie ×3 */
   const vip=S.niveau>=3&&Math.random()<.15&&!S.clients.some(c=>c&&c.vip);
   if(vip){pieces*=3;xp*=2}
@@ -1288,7 +1290,7 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
     S.bonusVu=1;const b=tirerBonus();req.length=0;
     /* plus dur qu'un client normal mais faisable : un plat entre le milieu et le max, plus un petit plat */
     req.push({c:tir(),l:R(Math.min(mid+1,lmax),lmax)});req.push({c:tir(),l:R(2,Math.min(4,lmax))});
-    pieces=req.reduce((t,r)=>t+Math.round(5*Math.pow(2.1,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
+    pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
   /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
   const mixOk=S.four?MIXTES.filter(mixDispo):[];
@@ -1934,9 +1936,17 @@ function majUI(){
   const pas=(id,on)=>document.querySelector(`[data-onglet="${id}"]`).classList.toggle('pastille',onglet!==id&&on);
   pas('resto',pret);
   pas('boutique',now>=S.cadeauT+4*3600e3);
-  verifierJour();verifierEvent();annoncerSucces();pas('quetes',aReclamer());
+  verifierJour();verifierEvent();annoncerSucces();verifierAidePieces();pas('quetes',aReclamer());
   if(onglet!=='cuisine'){const k=onglet+cleStructure();if(k!==cle){cle=k;construire()}majPanneau()}
 }
+
+function aidePieces(){const tr=TRAVAUX.find(t=>!S.decos[t.id]),gi=S.grille.findIndex(v=>v&&v.k==='gen'&&!CH[v.c].event),cg=gi>=0?COUT_AMELIO[amDe(S.grille[gi].c)]:undefined;
+  modale('À quoi servent les pièces ? 🪙',`<div class="aide-p"><span>🔨</span><div><b>Rénover le port</b><small>Onglet « Rénover » : chaque rénovation embellit le restaurant et fait avancer l’histoire.${tr?`<br>Prochain : <b>${tr.nom}</b> · ${fmt(tr.cout)} 🪙`:''}</small></div></div>
+    <div class="aide-p"><span>⚡</span><div><b>Améliorer les appareils</b><small>Touche un appareil puis « Améliorer » : il donne de meilleurs ingrédients.${cg!==undefined?`<br>Prochaine amélioration : ${fmt(cg)} 🪙`:''}</small></div></div>
+    <p class="note" style="text-align:center;margin:4px 0 0">Tu as <b>${fmt(S.pieces)} 🪙</b>.</p>`,
+    [{txt:'Fermer',cls:'sec'},{txt:'Aller rénover',cls:'vert',fn:()=>changerOnglet('resto')}])}
+function verifierAidePieces(){if(S.aidePieces||!tutoFini()||!$('#modale').hidden)return;
+  if(S.pieces>=1000){S.aidePieces=1;sauver();aidePieces()}}
 /* Bandeau de la mission en cours, au-dessus des clients ; renvoie true si l'étape peut être validée tout de suite */
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
   if(!el){el=document.createElement('button');el.id='mission';el.className='mission-bandeau';sc.appendChild(el);
@@ -1978,6 +1988,7 @@ function start(data){
     else if(d.illimite){if(S.gemmes>=45){S.gemmes-=45;S.illimiteFin=Math.max(Date.now(),S.illimiteFin)+1800e3;SON.achat();toast('Énergie illimitée pendant 30 min !');sauver()}}
     majUI()});
   $('#btnEnergie').onclick=modaleEnergie;
+  $('#btnPieces').onclick=aidePieces;
   $('#btnMagie').onclick=demanderMagie;
   $('#btnGemmes').onclick=()=>changerOnglet('boutique');
   $('#btnReglages').onclick=reglages;
