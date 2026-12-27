@@ -579,6 +579,17 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 @keyframes servirSaute{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .client.pret::before{content:'👇';position:absolute;left:50%;top:-15px;font-size:17px;transform:translateX(-50%);animation:doigtPret .6s ease-in-out infinite alternate;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));z-index:3}
 @keyframes doigtPret{from{transform:translate(-50%,-3px)}to{transform:translate(-50%,2px)}}
+.chaine{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ch-et{position:relative;background:#fff6e6;border-radius:12px;padding:12px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #f0dfc0;min-width:0}
+.ch-et img.art{width:42px;height:42px}
+.ch-et small{font-size:9px;font-weight:800;line-height:1.05;text-align:center;color:var(--doux);overflow-wrap:anywhere}
+.ch-n{position:absolute;top:2px;left:5px;font-size:9px;font-weight:900;color:#b07a3a}
+.ch-et.inconnu img,.ch-et.inconnu>span:not(.ch-n){filter:grayscale(1) brightness(.55);opacity:.6}
+.ch-et.demande{border-color:#2fb35c;background:#e6ffec;box-shadow:0 0 8px rgba(47,179,92,.5)}
+.ch-et em{font-style:normal;font-size:8.5px;font-weight:900;color:#fff;background:#2fb35c;border-radius:6px;padding:0 4px}
+.ch-et em.moi{background:#ffb627}
+.ch-et.ici{border-color:#ffb627}
+#btnFamille{flex:none}
 </style>
 
 <div class="jeu">
@@ -1034,19 +1045,23 @@ function lancerMagie(){if(enMagie||(!magieIll()&&S.baguettes<=0))return;if(!magi
 
 /* Glisser-déposer */
 let drag=null;
-function finDrag(){if(!drag)return null;if(drag.ghost)drag.ghost.remove();P.querySelectorAll('.cible,.source').forEach(e=>e.classList.remove('cible','source'));const d=drag;drag=null;return d}
+function finDrag(){if(!drag)return null;clearTimeout(drag.timer);if(drag.ghost)drag.ghost.remove();P.querySelectorAll('.cible,.source').forEach(e=>e.classList.remove('cible','source'));const d=drag;drag=null;return d}
 P.addEventListener('pointerdown',e=>{if(enMagie)return;const c=e.target.closest('.case');if(!c)return;const i=+c.dataset.i,v=S.grille[i];if(!v)return;e.preventDefault();
-  drag={i,v,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,id:e.pointerId}});
-window.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const v=drag.v;
+  drag={i,v,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,id:e.pointerId};
+  /* appui long sur un appareil ou un ingrédient : on voit toute sa famille (ses futures évolutions) */
+  if(v.k==='gen'||v.k==='it'){const d=drag;d.timer=setTimeout(()=>{if(drag===d&&!d.moved){d.long=true;vibrer(25);montrerChaine(v.c,v.k==='it'?v.l:0)}},450)}});
+window.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||drag.long)return;const v=drag.v;
   if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>7){if(v.k==='bulle'||(v.k==='it'&&v.b))return;drag.moved=true;
     const g=document.createElement('div');g.className='fantome';g.innerHTML=v.k==='gen'?imgGen(v.c):v.k==='it'?imgObj(v.c,v.l):htmlCase(v);document.body.appendChild(g);drag.ghost=g;
     const src=P.children[drag.i].firstChild;src&&src.classList.add('source');
     if(v.k==='it'&&v.l<NMAX)for(let k=0;k<NB;k++){const w=S.grille[k];if(k!==drag.i&&w&&w.k==='it'&&w.c===v.c&&w.l===v.l){const o=P.children[k].firstChild;o&&o.classList.add('cible')}}}
   if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}});
 window.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=finDrag();
+  if(d.long)return;
   if(!d.moved){toucher(d.i);return}
   const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.case');if(!c||S.grille[d.i]!==d.v)return;deplacer(d.i,+c.dataset.i);sauver();majUI()});
 window.addEventListener('pointercancel',finDrag);
+P.addEventListener('contextmenu',e=>e.preventDefault()); /* pas de menu du téléphone pendant l'appui long */
 function toucher(i){const v=S.grille[i];if(!v)return;
   if(v.k==='bulle'){ouvrirBulle(i);return}
   if(v.k==='tresor'){ouvrirTresor(i);return}
@@ -1055,6 +1070,14 @@ function toucher(i){const v=S.grille[i];if(!v)return;
   if(v.k==='gen'){choix=i;produire(i);majFiche();return}
   choix=i;if(v.b){tremble(i);toast('Fusionne un ingrédient identique à côté pour ouvrir la caisse')}
   rendrePlateau();majFiche()}
+
+/* ================= Famille complète d'un appareil (appui long) ================= */
+function montrerChaine(c,lv){const F=CH[c];if(!F)return;const dem=new Set();S.clients.forEach(cl=>cl&&cl.req.forEach(r=>{if(r.c===c)dem.add(r.l)}));
+  let h=`<p class="note" style="text-align:center;margin:0 0 8px">Tout ce que <b>${F.gen[1]}</b> peut donner en fusionnant :</p><div class="chaine">`;
+  for(let l=1;l<=NMAX;l++){const vu=l===1||S.vus[c+':'+l];
+    h+=`<div class="ch-et${vu?'':' inconnu'}${dem.has(l)?' demande':''}${l===lv?' ici':''}"><span class="ch-n">${l}</span>${imgObj(c,l)}<small>${nomObj(c,l)}</small>${dem.has(l)?'<em>Demandé !</em>':l===lv?'<em class="moi">Ici</em>':''}</div>`}
+  h+=`</div><p class="note" style="text-align:center;margin:8px 0 0">${dem.size?'En vert : ce que tes clients attendent de cette famille.':'Aucun client ne demande cette famille pour le moment.'}</p>`;
+  modale(`${F.gen[0]} ${F.nom}`,h,[{txt:'Compris',cls:'vert'}])}
 
 /* ================= Fiche de l'objet sélectionné ================= */
 /* chances de l'appareil selon son amélioration (0 à 4) ; au maximum : bien plus de niveaux 3-5 et un rare jackpot au niveau max */
@@ -1068,6 +1091,7 @@ function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
   if(v.k==='gen'){const g=CH[v.c],am=(S.amelio&&S.amelio[v.c])||0,cout=COUT_AMELIO[am];
     F.innerHTML=`<div class="gros">${imgGen(v.c)}</div><div class="txt"><b>${g.gen[1]}${g.event?'':` · niv. ${am+1}`}</b><span>${g.event?`Fusionne ses friandises pour gagner des tickets 🎟️ (week-end).`:`Produit ${g.it[0][1].toLowerCase()} (−1 ⚡)${descGen(am)}`}</span></div>
       ${g.event||cout===undefined?'':`<button class="btn violet" id="btnAmelio" ${S.pieces<cout?'disabled':''}>Améliorer<small>${fmt(cout)} 🪙</small></button>`}`;
+    F.insertAdjacentHTML('beforeend',`<button class="btn" id="btnFamille" title="Astuce : reste appuyé sur un appareil">🔍<small>Voir tout</small></button>`);$('#btnFamille').onclick=()=>montrerChaine(v.c,0);
     const b=$('#btnAmelio');if(b)b.onclick=()=>ameliorer(v.c);return}
   if(v.k==='bulle'){F.innerHTML=`<div class="gros">🫧</div><div class="txt"><b>Bulle bonus</b><span>Ouvre-la avec des gemmes avant qu'elle éclate.</span></div>`;return}
   if(SPECIAUX[v.k]){F.innerHTML=`<div class="gros">${htmlCase(v).replace('obj special','')}</div><div class="txt"><b>${SPECIAUX[v.k].nom}</b><span>${SPECIAUX[v.k].aide}</span></div>`;return}
