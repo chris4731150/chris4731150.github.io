@@ -261,7 +261,8 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .obj.gen.am3{box-shadow:inset 0 0 0 3px #f2b51c,0 0 10px rgba(255,200,40,.85);background:radial-gradient(circle at 50% 40%,#fffbe6,#ffe08a)}
 .obj.gen.am4{box-shadow:inset 0 0 0 3px #9be7ff,0 0 12px 2px rgba(150,220,255,.95);background:radial-gradient(circle at 50% 40%,#fff,#d9f3ff 55%,#ffe7a8);animation:genDiam 2.4s ease-in-out infinite}
 @keyframes genDiam{50%{box-shadow:inset 0 0 0 3px #ffd6ff,0 0 16px 4px rgba(255,180,255,.9)}}
-.gen-et{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:10px;line-height:1;letter-spacing:-1px;color:#ffc21a;text-shadow:0 0 2px #7a4a00,0 1px 0 #7a4a00;white-space:nowrap;pointer-events:none}
+.gen-et{position:absolute;right:-5px;top:-6px;z-index:2;font-size:12px;font-weight:900;line-height:1;color:#fff;background:linear-gradient(#ffd84a,#f09a00);border:2px solid #fff;border-radius:11px;padding:2px 5px 2px 4px;box-shadow:0 2px 0 #9a5a00,0 0 8px rgba(255,190,40,.9);text-shadow:0 1px 0 #9a5a00;white-space:nowrap;pointer-events:none;animation:genEt 1.8s ease-in-out infinite}
+@keyframes genEt{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .amelio-fx .am-scene{position:relative;height:170px;display:grid;place-items:center}
 .amelio-fx .am-scene .fx-rayons{top:50%;opacity:0;animation:fxTourne 9s linear infinite,cfApparait .4s 1.15s both}
 .amelio-fx .obj.gen{position:absolute;inset:auto;width:120px;height:120px;border-radius:22px;display:grid;place-items:center}
@@ -590,6 +591,13 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .ch-et em.moi{background:#ffb627}
 .ch-et.ici{border-color:#ffb627}
 #btnFamille{flex:none}
+.client.bonus{animation:bonusClign 1s ease-in-out infinite}
+@keyframes bonusClign{0%,100%{box-shadow:0 0 0 2px #c77dff,0 0 8px rgba(199,125,255,.5);background:linear-gradient(160deg,#fff4d6,#ffe1f3 55%,#e8dcff)}50%{box-shadow:0 0 0 4px #ff5fa2,0 0 20px 6px rgba(255,95,162,.85);background:linear-gradient(160deg,#ffe6f6,#ffc8ea 55%,#dccbff)}}
+.client .ruban-bonus{font-size:12px;letter-spacing:.5px;padding:2px 10px}
+.client .bonus-gain{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden;max-width:100%;font-size:10.5px;font-weight:900;line-height:1.1;color:#fff;background:linear-gradient(90deg,#9b5cff,#ff5fa2);border-radius:8px;padding:1px 6px;margin:0;text-align:center;box-shadow:0 1px 0 #6b33c9}
+.client .bonus-gain img{width:16px;height:16px;vertical-align:middle}
+.client .bonus-gain b{font-size:10.5px;letter-spacing:.5px;text-shadow:0 1px 0 #6b33c9;animation:bonusTxt .5s ease-in-out infinite alternate}
+@keyframes bonusTxt{from{transform:scale(1)}to{transform:scale(1.12)}}
 </style>
 
 <div class="jeu">
@@ -770,7 +778,7 @@ const imgObj=(c,l)=>URL_ART[c+':'+l]?`<img class="art" src="${URL_ART[c+':'+l]}"
 const amDe=c=>(S&&S.amelio&&S.amelio[c])||0;
 const cleGen=(c,am)=>(am>=2&&URL_ART['genlux:'+c])?'genlux:'+c:'gen:'+c;
 const imgGen=(c,am)=>{if(am===undefined)am=amDe(c);const k=cleGen(c,am);return URL_ART[k]?`<img class="art" src="${URL_ART[k]}" alt="${CH[c].gen[1]}" draggable="false">`:CH[c].gen[0]};
-const etoilesGen=am=>am?`<span class="gen-et">${'★'.repeat(am)}</span>`:'';
+const etoilesGen=am=>am?`<span class="gen-et">★${am+1}</span>`:'';
 const imgClient=cl=>{const n=CLIENTS.findIndex(c=>c[1]===cl.nom),u=URL_ART['client:'+n];return u?`<img class="art" src="${u}" alt="${cl.nom}" draggable="false">`:cl.av};
 if(URL_ART.scene){document.documentElement.style.setProperty('--fond-scene',`url("${URL_ART.scene}")`);document.documentElement.classList.add('avec-art')}
 const valeurVente=l=>Math.pow(2,l-1);
@@ -904,6 +912,7 @@ function produire(i){const v=S.grille[i];const j=caseLibreProche(i);
   let l=1,acc=0;const jack=!CH[v.c].event&&x<(acc+=c.jack);
   if(jack)l=NMAX;else if(x<(acc+=c[5]))l=5;else if(x<(acc+=c[4]))l=4;else if(x<(acc+=c[3]))l=3;else if(x<(acc+=p2))l=2;
   if(jack)setTimeout(()=>{SON.niveau();vibrer([40,40,90]);etincelles(j,'#ffd84a');setTimeout(()=>etincelles(j,'#fff'),150);banniere('🍀','Coup de chance !',`Ton appareil a produit directement : ${nomObj(v.c,l)} (niv. ${l})`)},250);
+  else if(am>0&&l>=2)setTimeout(()=>{etincelles(j,'#a66bff');etincelles(j,'#ffd84a');vibrer(20);toast(`✨ Bonus de l'appareil ★${am+1} : ${nomObj(v.c,l)} (niv. ${l}) !`)},300);
   S.grille[j]=obj(v.c,l);decouvrir(v.c,l);SON.produire();vibrer(6);tutoEvt('produire');quete('produire');
   /* petit vol de l'objet depuis le générateur */
   const[x0,y0]=centre(i),[x1,y1]=centre(j);const f=document.createElement('div');f.className='vol';f.innerHTML=imgObj(v.c,l);f.style.left=x0+'px';f.style.top=y0+'px';document.body.appendChild(f);
@@ -1171,6 +1180,7 @@ function jeuMystere(){const R=Math.random,cles=Object.keys(LOTS),choisis=[];
     SON.achat();el.classList.add('sort');setTimeout(()=>{el.remove();rendrePlateau();majUI()},320)}}
 function tirerBonus(){let x=Math.random()*BONUS.reduce((t,b)=>t+b.p,0);const b=BONUS.find(b=>(x-=b.p)<0)||BONUS[0];return{k:b.k,n:b.k==='gemmes'?5+Math.floor(Math.random()*11):1}}
 const icoBonus=b=>({gemmes:'💎',joker:pic('joker','🃏',18),ciseaux:pic('ciseaux','🪞',18),reveil:pic('reveil','⏰',18),baguette:pic('baguette','🪄',18),magie10:pic('baguette','🪄',18)+'∞',mystere:'❓',coffre:pic('coffre:1','🧰',20),jackpot:'💰'})[b.k];
+const txtBonusLong=b=>({gemmes:`+${b.n} gemmes`,joker:`+${b.n} joker`,ciseaux:`+${b.n} miroir`,reveil:`+${b.n} réveil`,baguette:`+${b.n} baguette`,magie10:'Baguette illimitée 10 min',mystere:'Jeu mystère à gagner',coffre:'Un coffre cadeau',jackpot:'Pièces ×4'})[b.k]||txtBonus(b);
 const txtBonus=b=>b.k==='coffre'?'Coffre':b.k==='jackpot'?'×4 pièces':b.k==='magie10'?'10 min':b.k==='mystere'?'Mystère':`+${b.n}`;
 /* Petites phrases des clients (arrivée / remerciement), dans l'ordre de CLIENTS */
 const DIALOGUES=[
@@ -1204,7 +1214,7 @@ function calculerDemandes(){demandesIci=new Set();correspondances=S.clients.map(
   return res})}
 function rendreClients(){const Z=$('#clients');let h='';
   S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0);
-    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}${cl.bonus?`<span class="ruban-bonus">🎁 ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':''}">${imgObj(r.c,r.l)}</span>`).join('')}</div></div><span class="nom">${cl.nom}</span><span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
+    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':''}">${imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
   if(Z.innerHTML!==h)Z.innerHTML=h;majCarrousel()}
 /* points + flèches du carrousel de clients (vert = un client prêt à servir caché de ce côté) */
 function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;const n=S.clients.length;

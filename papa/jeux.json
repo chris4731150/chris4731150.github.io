@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "58", "date": "2026-12-27", "changements": ["Appareil amélioré : gros badge doré ★2, ★3… bien visible sur le plateau.", "Quand un appareil amélioré sort un meilleur ingrédient, un message « ✨ Bonus de l'appareil » s'affiche avec des étincelles.", "Client bonus : sa carte clignote en continu et affiche « BONUS » avec ce qu'on gagne (💎 +9, ❓ Mystère, 🧰 Coffre…)."] },
         { "version": "57", "date": "2026-12-27", "changements": ["Reste appuyé sur un appareil (panier, fontaine…) ou sur un ingrédient : tu vois toute sa famille, du niveau 1 au niveau 10. Ce que tes clients demandent est en vert, ce que tu n'as pas encore découvert est en gris.", "Bouton « 🔍 Voir tout » dans la fiche de l'appareil."] },
         { "version": "56", "date": "2026-12-27", "changements": ["Les baguettes magiques deviennent précieuses : plus aucune au début de la partie, et on n'en gagne plus à chaque niveau (seulement au niveau 5 : 1, au niveau 10 : 2, au niveau 15 : 3…).", "Le client qu'on peut servir se voit beaucoup mieux : carte verte qui clignote, une main qui pointe dessus et un gros bouton « Servir ! »."] },
         { "version": "55", "date": "2026-11-24", "changements": ["La baguette magique part tout de suite, sans fenêtre de confirmation."] },
