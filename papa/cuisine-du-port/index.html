@@ -604,6 +604,31 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .src-mini{display:block;width:26px;height:26px;margin:0 auto;font-size:20px;line-height:26px}.src-mini img.art{width:26px;height:26px}
 .case.source-flash{animation:srcFlash .7s ease-in-out 6;z-index:3}
 @keyframes srcFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,182,39,0);transform:scale(1)}50%{box-shadow:0 0 0 4px #ffb627,0 0 18px 6px rgba(255,182,39,.9);transform:scale(1.08)}}
+.obj.four{border-radius:10px;background:radial-gradient(circle at 50% 40%,#fff,#ffd9b0);box-shadow:inset 0 0 0 2px #ff9f1c}
+.four-plus{position:absolute;right:1px;bottom:0;font:900 11px/1 var(--f-titre);color:#fff;background:#ff9f1c;border-radius:6px;padding:1px 4px;filter:none}
+.four-in{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:center;gap:1px;filter:none}.four-in i{width:15px;height:15px;font-size:12px;line-height:15px;background:#fff;border-radius:5px;box-shadow:0 0 0 1px #ff9f1c;display:grid;place-items:center;font-style:normal}.four-in i img.art{width:13px;height:13px}
+.obj.four.cuit>img.art,.obj.four.cuit{animation:fourCuit 1.2s ease-in-out infinite}
+@keyframes fourCuit{50%{filter:drop-shadow(0 0 6px #ff7a00)}}
+.four-t{position:absolute;left:50%;top:-3px;transform:translateX(-50%);font:800 9px/1 var(--f-titre);color:#fff;background:#d35400;border-radius:5px;padding:2px 3px;white-space:nowrap;filter:none}
+.four-barre{position:absolute;left:4px;right:4px;bottom:2px;height:4px;border-radius:3px;background:rgba(0,0,0,.2);filter:none}.four-barre b{display:block;height:100%;border-radius:3px;background:#ffb627}
+.obj.four.pret{background:radial-gradient(circle,#fffbe0,#ffd84a);box-shadow:inset 0 0 0 2px #2fb35c,0 0 10px rgba(47,179,92,.7);animation:servirSaute 1s ease-in-out infinite}
+.four-etat{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font:900 9px/1 var(--f-titre);color:#fff;background:#2fb35c;border-radius:5px;padding:2px 3px;white-space:nowrap;filter:none}
+.obj.plat{border-radius:10px;background:radial-gradient(circle at 50% 40%,#fff,#ffe8c8);box-shadow:inset 0 0 0 2px #ff9f1c}
+.mix-tag{position:absolute;right:0;bottom:-1px;font-size:10px;filter:none}
+.demande.mixte{box-shadow:0 0 0 2px #ff9f1c;border-radius:8px}
+.client.gourmet{box-shadow:0 0 0 3px #ff9f1c,0 0 12px rgba(255,159,28,.6)}
+.gourmet-tag{display:block;font:900 10px/1.3 var(--f-titre);color:#fff;background:linear-gradient(90deg,#ff7a00,#ffb627);border-radius:6px;padding:1px 5px;margin:2px auto 0;white-space:nowrap}
+.mix-cuit{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:8px;border-radius:12px;background:#fff3d6;border:2px solid #ffb627}.mix-cuit div{display:flex;flex-direction:column}
+.mix-l{display:flex;align-items:center;gap:8px;padding:7px;margin:0 0 6px;border-radius:12px;background:#fff6e6;border:2px solid #f0dfc0}
+.mix-l.verrou{opacity:.55;filter:grayscale(.6)}
+.mix-ico{width:40px;height:40px;flex:none;display:grid;place-items:center;font-size:30px}.mix-ico img.art{width:40px;height:40px}
+.mix-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mix-info>b{font-size:13px}.mix-info>small{font-size:10px;color:var(--doux);font-weight:700}
+.mix-ing{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.mix-ing>b{font-size:11px;color:var(--doux)}
+.mix-i{position:relative;width:30px;height:30px;display:grid;place-items:center;font-size:20px;background:#fff;border-radius:8px;border:2px solid #ddd;margin-bottom:9px}.mix-i img.art{width:24px;height:24px}
+.mix-i>i{position:absolute;right:-3px;top:-4px;font:800 8px/1 var(--f-titre);font-style:normal;color:#fff;background:var(--bois);border-radius:4px;padding:1px 2px}
+.mix-i>em{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:15px;height:15px;font-size:11px;line-height:15px;font-style:normal}.mix-i>em img.art{width:15px;height:15px}
+.mix-i.ok{border-color:#2fb35c;background:#e6ffec}.mix-i.plan{border-color:#ff9f1c;background:#fff0d6}.mix-i.manque img,.mix-i.manque{opacity:.75}
+.mix-v{font-size:10px;font-weight:800;color:var(--doux);max-width:70px;text-align:center}
 .recharge-h{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px auto 4px;padding:8px 10px;border-radius:12px;background:#fff3d6;border:2px solid #ffb627;text-align:center}
 .recharge-h span{font-size:12px;font-weight:800;color:#8a5a10}.recharge-h b{font-size:18px;color:#c26a00}.recharge-h small{font-size:10.5px;color:#8a6a40}
 </style>
@@ -886,6 +911,8 @@ function htmlCase(v){
   if(!v)return'';
   if(v.k==='gen'){const am=amDe(v.c);return`<div class="obj gen am${am}">${imgGen(v.c,am)}${etoilesGen(am)}</div>`}
   if(v.k==='bulle')return`<div class="obj bulle">${imgObj(v.c,v.l)}</div>`;
+  if(v.k==='four')return htmlFour(v);
+  if(v.k==='plat')return`<div class="obj plat">${imgMix(v.r)}<span class="mix-tag">🍳</span></div>`;
   if(v.k==='tresor')return`<div class="obj tresor">${URL_ART.tresor?`<img class="art" src="${URL_ART.tresor}" alt="Trésor du chef" draggable="false">`:'🏆'}</div>`;
   if(SPECIAUX[v.k])return`<div class="obj special">${URL_ART[v.k]?`<img class="art" src="${URL_ART[v.k]}" alt="${SPECIAUX[v.k].nom}" draggable="false">`:SPECIAUX[v.k].ico}</div>`;
   if(v.b)return`<div class="obj boite"><b>${imgObj(v.c,v.l)}</b></div>`;
@@ -946,6 +973,7 @@ function fusion(i,j){const a=S.grille[i],b=S.grille[j];const l=a.l+1;S.grille[i]
 let combo=0,derniereFusion=0;
 function deplacer(i,j){if(i===j)return;const a=S.grille[i],b=S.grille[j];if(!a)return;
   if(b&&((a.k==='joker'||a.k==='ciseaux')||((b.k==='joker'||b.k==='ciseaux')&&a.k==='it'))){if(utiliserSpecial(i,j))return}
+  if(b&&a.k==='it'&&b.k==='four'){deposerFour(i,j);return}
   if(b&&a.k==='it'&&b.k==='it'&&a.c===b.c&&a.l===b.l){if(a.l>=NMAX){if(b.b){tremble(j);SON.non();return}fusionTresor(i,j);return}fusion(i,j);return}
   if(b&&(b.k==='bulle'||(b.k==='it'&&b.b))){tremble(j);SON.non();return}
   S.grille[j]=a;S.grille[i]=b;choix=j;SON.pose();calculerDemandes();rendrePlateau();majFiche()}
@@ -995,6 +1023,93 @@ function utiliserSpecial(i,j){const a=S.grille[i],b=S.grille[j],sp=SPECIAUX[a.k]
   return false}
 function utiliserReveil(i){S.grille[i]=null;gagnerEnergie(30);SON.achat();toast('+30 ⚡');etincelles(i,'#ffd23f');choix=-1;rendrePlateau();majFiche();majUI();sauver()}
 
+
+/* ===== Plan de cuisson : plats MIXTES qui demandent des ingrédients de sources différentes =====
+   On glisse les ingrédients dessus (ou bouton « Cuisiner » dans sa fiche), il cuit quelques minutes, puis on touche pour récupérer le plat.
+   Des clients « gourmets » commandent ces plats et paient beaucoup plus. */
+const NIV_FOUR=3;
+const MIXTES=[
+  {id:'sandwich',ico:'🥪',nom:'Sandwich du port',niv:3,t:3,ing:[['pain',3],['legume',2]]},
+  {id:'petitdej',ico:'🥐',nom:'Petit-déjeuner du marin',niv:3,t:5,ing:[['pain',4],['boisson',3]]},
+  {id:'fish',ico:'🐠',nom:'Fish and chips',niv:4,t:6,ing:[['mer',3],['legume',3]]},
+  {id:'pates',ico:'🍝',nom:'Pâtes aux fruits de mer',niv:5,t:10,ing:[['mer',2],['legume',4],['pain',3]]},
+  {id:'brunch',ico:'🍳',nom:'Brunch du port',niv:6,t:12,ing:[['sucre',3],['boisson',4],['pain',4]]},
+  {id:'kebab',ico:'🥙',nom:'Kebab du quai',niv:8,t:10,ing:[['grill',3],['pain',2],['legume',4]]},
+  {id:'menu',ico:'🍟',nom:'Menu du capitaine',niv:9,t:15,ing:[['grill',4],['legume',3],['boisson',5]]},
+  {id:'croque',ico:'🫓',nom:'Croque du chef',niv:1,t:8,ing:[['fromage',3],['pain',3]]},
+  {id:'gaufrefruit',ico:'🫐',nom:'Gaufre aux fruits rouges',niv:1,t:10,ing:[['verger',3],['sucre',4]]}];
+const mixDe=id=>MIXTES.find(m=>m.id===id);
+const mixDispo=m=>S.niveau>=m.niv&&m.ing.every(([c])=>debloquee(c));
+const prixMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+5*Math.pow(2.1,l-1),0)*2.5);
+const xpMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+l*2,0)*1.6);
+const imgMix=id=>{const m=mixDe(id);return m?(URL_ART['mix:'+id]?`<img class="art" src="${URL_ART['mix:'+id]}" alt="${m.nom}" draggable="false">`:m.ico):'❔'};
+const imgFour=()=>URL_ART.four?`<img class="art" src="${URL_ART.four}" alt="Plan de cuisson" draggable="false">`:'🍳';
+const estFour=v=>v&&v.k==='four';
+/* contenu actuel du plan, sous forme « famille:niveau » */
+const clesIng=ing=>ing.map(([c,l])=>c+':'+l);
+function recettesPossibles(dedans,ajout){const tout=dedans.concat(ajout?[ajout]:[]);
+  return MIXTES.filter(mixDispo).filter(m=>{const reste=clesIng(m.ing);return tout.every(x=>{const k=reste.indexOf(x.c+':'+x.l);if(k<0)return false;reste.splice(k,1);return true})})}
+function htmlFour(v){const now=Date.now();
+  if(v.r&&v.fin<=now)return`<div class="obj four pret">${imgMix(v.r)}<span class="four-etat">Prêt !</span></div>`;
+  if(v.r){const m=mixDe(v.r),f=Math.max(0,Math.min(1,1-(v.fin-now)/(m.t*60e3)));return`<div class="obj four cuit">${imgFour()}<span class="four-t">${fmtTemps((v.fin-now)/1000)}</span><i class="four-barre"><b style="width:${f*100}%"></b></i></div>`}
+  const d=v.in||[];return`<div class="obj four">${imgFour()}${d.length?`<span class="four-in">${d.map(x=>`<i>${imgObj(x.c,x.l)}</i>`).join('')}</span>`:'<span class="four-plus">+</span>'}</div>`}
+/* un ingrédient lâché sur le plan de cuisson */
+function deposerFour(i,j){const a=S.grille[i],f=S.grille[j];
+  if(f.r){tremble(j);SON.non();toast(f.fin>Date.now()?'Le plan de cuisson est déjà en train de cuire':'Récupère d’abord le plat qui est prêt !');return}
+  if(a.b){tremble(i);SON.non();return}
+  f.in=f.in||[];const ok=recettesPossibles(f.in,{c:a.c,l:a.l});
+  if(!ok.length){tremble(j);SON.non();toast(f.in.length?'Cet ingrédient ne va pas avec ce qu’il y a déjà sur le plan':'Cet ingrédient ne sert à aucune recette mixte (touche le plan pour voir les recettes)');return}
+  f.in.push({c:a.c,l:a.l});S.grille[i]=null;SON.pose();vibrer(10);etincelles(j,'#ff9f1c');
+  const pile=ok.find(m=>m.ing.length===f.in.length);
+  if(pile)lancerCuisson(j,pile);else{const m=ok[0],man=m.ing.length-f.in.length;toast(`🍳 ${m.nom} : encore ${man} ingrédient${man>1?'s':''}`)}
+  choix=j;calculerDemandes();rendrePlateau(j);majFiche();majUI();sauver()}
+function lancerCuisson(j,m){const f=S.grille[j];f.in=[];f.r=m.id;f.fin=Date.now()+m.t*60e3;SON.magie&&SON.magie();vibrer([15,30,15]);
+  setTimeout(()=>banniere(imgMix(m.id),`Ça cuit : ${m.nom}`,`Prêt dans ${m.t} min · touche le plan pour le récupérer`),200)}
+/* « Cuisiner » depuis la fiche : prend sur le plateau ce qui manque */
+function cuisinerDepuisPlateau(j,id){const f=S.grille[j],m=mixDe(id);if(!f||!m||f.r)return;
+  const reste=clesIng(m.ing),dedans=(f.in||[]).filter(x=>{const k=reste.indexOf(x.c+':'+x.l);if(k<0)return false;reste.splice(k,1);return true});
+  const prises=[];for(const cle of reste){const[c,l]=cle.split(':');const k=S.grille.findIndex((v,q)=>v&&v.k==='it'&&!v.b&&v.c===c&&v.l===+l&&!prises.includes(q));if(k<0){toast('Il manque des ingrédients sur le plateau');return}prises.push(k)}
+  /* ce qui était sur le plan et ne sert pas revient sur le plateau */
+  const inutiles=(f.in||[]).filter(x=>!dedans.includes(x));prises.forEach(k=>{etincelles(k,'#ff9f1c');S.grille[k]=null});
+  inutiles.forEach(x=>{const q=caseLibreProche(j);if(q>=0)S.grille[q]=obj(x.c,x.l)});
+  lancerCuisson(j,m);calculerDemandes();rendrePlateau(j);majFiche();majUI();sauver()}
+function viderFour(j){const f=S.grille[j];if(!f||f.r||!f.in||!f.in.length)return;
+  if(S.grille.filter(v=>!v).length<f.in.length){toast('Plateau trop plein pour reprendre les ingrédients');SON.non();return}
+  f.in.forEach(x=>{const q=caseLibreProche(j);S.grille[q]=obj(x.c,x.l)});f.in=[];SON.pose();calculerDemandes();rendrePlateau();majFiche();sauver()}
+const prixFinir=f=>Math.max(1,Math.ceil((f.fin-Date.now())/120e3));
+function finirFour(j){const f=S.grille[j];if(!f||!f.r||f.fin<=Date.now())return;const p=prixFinir(f);if(S.gemmes<p){toast('Pas assez de gemmes');SON.non();return}
+  S.gemmes-=p;f.fin=Date.now();SON.achat();etincelles(j,'#a66bff');rendrePlateau(j);majFiche();majUI();sauver()}
+function recupererFour(j){const f=S.grille[j],m=mixDe(f.r);const q=caseLibreProche(j);
+  if(q<0){toast('Plateau plein : fais de la place pour sortir le plat');SON.non();tremble(j);return}
+  S.grille[q]={k:'plat',r:f.r};f.r=null;f.fin=0;S.stats.mixtes=(S.stats.mixtes||0)+1;
+  const neufM=!S.vus['mix:'+m.id];S.vus['mix:'+m.id]=1;if(neufM)S.gemmes+=3;
+  SON.niveau();vibrer([20,30,40]);etincelles(q,'#ffd84a');setTimeout(()=>etincelles(q,'#ff9f1c'),120);
+  toast(neufM?`🍳 Nouveau plat mixte : ${m.nom} ! +3 💎`:`🍳 ${m.nom} est prêt !`);
+  choix=q;calculerDemandes();rendrePlateau(q);majFiche();majUI();sauver()}
+function toucherFour(j){const f=S.grille[j];choix=j;if(f.r&&f.fin<=Date.now()){recupererFour(j);return}rendrePlateau();majFiche();recettesFour(j)}
+/* fenêtre des recettes mixtes */
+function recettesFour(j){const f=S.grille[j];if(!estFour(f))return;const now=Date.now();
+  const surPlateau=(c,l,pris)=>S.grille.findIndex((v,q)=>v&&v.k==='it'&&!v.b&&v.c===c&&v.l===l&&!pris.includes(q));
+  let h='';
+  if(f.r){const m=mixDe(f.r);h+=`<div class="mix-cuit"><span class="mix-ico">${imgMix(m.id)}</span><div><b>${m.nom}</b><span>${f.fin>now?'Prêt dans '+fmtTemps((f.fin-now)/1000):'Prêt ! Touche le plan pour le récupérer'}</span></div></div>`}
+  else h+=`<p class="note" style="text-align:center;margin:0 0 8px">Glisse des ingrédients de <b>sources différentes</b> sur le plan de cuisson, ou touche « Cuisiner ».${f.in&&f.in.length?'':''}</p>`;
+  MIXTES.forEach(m=>{const dispo=mixDispo(m),pris=[],dedans=(f.in||[]).slice();
+    const ings=m.ing.map(([c,l])=>{const k=dedans.findIndex(x=>x.c===c&&x.l===l);if(k>=0){dedans.splice(k,1);return{c,l,e:'plan'}}const q=surPlateau(c,l,pris);if(q>=0){pris.push(q);return{c,l,e:'ok'}}return{c,l,e:'manque'}});
+    const tout=ings.every(x=>x.e!=='manque');
+    const verrou=!dispo?(S.niveau<m.niv?`Niveau ${m.niv}`:`Débloque ${m.ing.filter(([c])=>!debloquee(c)).map(([c])=>CH[c].nom).join(', ')}`):'';
+    h+=`<div class="mix-l${dispo?'':' verrou'}"><span class="mix-ico">${dispo||S.vus['mix:'+m.id]?imgMix(m.id):'🔒'}</span><div class="mix-info"><b>${m.nom}</b><small>⏱ ${m.t} min · 🪙 ${fmt(prixMix(m))} chez un gourmet</small>
+      <div class="mix-ing">${ings.map(x=>`<span class="mix-i ${x.e}" title="${nomObj(x.c,x.l)} (${CH[x.c].gen[1]})">${imgObj(x.c,x.l)}<i>${x.l}</i><em>${imgGen(x.c)}</em></span>`).join('<b>+</b>')}</div></div>
+      ${verrou?`<span class="mix-v">🔒 ${verrou}</span>`:`<button class="btn ${tout&&!f.r?'vert':''}" data-mix="${m.id}" ${tout&&!f.r?'':'disabled'}>Cuisiner</button>`}</div>`});
+  h+=`<p class="note" style="text-align:center;margin:8px 0 0">Sous chaque ingrédient : l’appareil qui le fabrique. Vert = déjà sur ton plateau.</p>`;
+  const btns=[{txt:'Fermer',cls:'sec'}];
+  if(f.r&&f.fin>now)btns.push({txt:`Finir · ${prixFinir(f)} 💎`,cls:'violet',off:S.gemmes<prixFinir(f),fn:()=>finirFour(j)});
+  if(!f.r&&f.in&&f.in.length)btns.unshift({txt:'Reprendre',cls:'sec',fn:()=>viderFour(j)});
+  modale('🍳 Plan de cuisson',h,btns);
+  $('#mCorps').querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{$('#modale').hidden=true;cuisinerDepuisPlateau(j,b.dataset.mix)})}
+/* donné au niveau 3 (et aux parties déjà plus avancées) */
+function verifierFour(){if(S.four||S.niveau<NIV_FOUR)return;const j=caseLibreProche(Math.floor(NB/2));if(j<0)return;
+  S.four=1;S.grille[j]={k:'four',in:[],r:null,fin:0};if(P.children.length){rendrePlateau(j);setTimeout(()=>montrerSource(j),400)}
+  setTimeout(()=>{SON.decouverte();modale('Nouveau : le plan de cuisson ! 🍳',`<div class="grand">${imgFour()}</div><p style="text-align:center">Certains plats demandent des ingrédients venant de <b>sources différentes</b>.<br>Exemple : ${imgObj('pain',3)} Baguette + ${imgObj('legume',2)} Laitue = <b>🥪 Sandwich du port</b></p><p class="note" style="text-align:center;margin:0">Glisse les ingrédients sur le plan, attends la cuisson, puis sers les <b>clients gourmets</b> : ils paient beaucoup plus !</p>`,[{txt:'Voir les recettes',cls:'sec',fn:()=>recettesFour(j)},{txt:'Super !',cls:'vert'}])},1200);sauver()}
 /* Deux plats au niveau max → Trésor du chef (la recette continue !) */
 function fusionTresor(i,j){const a=S.grille[i];S.grille[i]=null;S.grille[j]={k:'tresor',c:a.c};S.tresors=(S.tresors||0)+1;
   SON.niveau();vibrer([30,40,60]);etincelles(j,'#ffd84a');setTimeout(()=>etincelles(j),120);choix=j;
@@ -1087,13 +1202,14 @@ function toucher(i){const v=S.grille[i];if(!v)return;
   if(v.k==='bulle'){ouvrirBulle(i);return}
   if(v.k==='tresor'){ouvrirTresor(i);return}
   if(v.k==='reveil'){utiliserReveil(i);return}
+  if(v.k==='four'){toucherFour(i);return}
   if(SPECIAUX[v.k]){choix=i;rendrePlateau();majFiche();toast(SPECIAUX[v.k].aide);return}
   if(v.k==='gen'){choix=i;produire(i);majFiche();return}
   choix=i;if(v.b){tremble(i);toast('Fusionne un ingrédient identique à côté pour ouvrir la caisse')}
   rendrePlateau();majFiche()}
 
 /* ================= Famille complète d'un appareil (appui long) ================= */
-function montrerChaine(c,lv){const F=CH[c];if(!F)return;const dem=new Set();S.clients.forEach(cl=>cl&&cl.req.forEach(r=>{if(r.c===c)dem.add(r.l)}));
+function montrerChaine(c,lv){const F=CH[c];if(!F)return;const dem=new Set();S.clients.forEach(cl=>cl&&cl.req.forEach(r=>{if(!r.m&&r.c===c)dem.add(r.l)}));
   const gj=S.grille.findIndex(x=>x&&x.k==='gen'&&x.c===c);
   let h=lv?`<div class="ch-source"><span class="ch-src-img">${imgGen(c)}</span><div><span>Source de ${nomObj(c,lv)} :</span><b>${F.gen[1]}</b><small>${gj>=0?'Touche « Voir la source » : il va clignoter 👀':'Pas encore sur ton plateau'}</small></div></div>`:'';
   h+=`<p class="note" style="text-align:center;margin:0 0 8px">Tout ce que <b>${F.gen[1]}</b> peut donner en fusionnant :</p><div class="chaine">`;
@@ -1119,6 +1235,9 @@ function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
       ${g.event||cout===undefined?'':`<button class="btn violet" id="btnAmelio" ${S.pieces<cout?'disabled':''}>Améliorer<small>${fmt(cout)} 🪙</small></button>`}`;
     F.insertAdjacentHTML('beforeend',`<button class="btn" id="btnFamille" title="Astuce : reste appuyé sur un appareil">🔍<small>Voir tout</small></button>`);$('#btnFamille').onclick=()=>montrerChaine(v.c,0);
     const b=$('#btnAmelio');if(b)b.onclick=()=>ameliorer(v.c);return}
+  if(v.k==='four'){const now=Date.now();F.innerHTML=`<div class="gros">${imgFour()}</div><div class="txt"><b>Plan de cuisson</b><span>${v.r?(v.fin>now?`Cuisson : ${mixDe(v.r).nom}, prêt dans ${fmtTemps((v.fin-now)/1000)}`:`${mixDe(v.r).nom} est prêt : touche le plan !`):'Glisse des ingrédients de sources différentes dessus pour cuisiner un plat mixte.'}</span></div><button class="btn vert" id="btnRecettesMix">📖<small>Recettes</small></button>`;$('#btnRecettesMix').onclick=()=>recettesFour(choix);return}
+  if(v.k==='plat'){const m=mixDe(v.r);F.innerHTML=`<div class="gros">${imgMix(v.r)}</div><div class="txt"><b>${m.nom}</b><span>Plat mixte : sers-le à un client gourmet 🍳 (🪙 ${fmt(prixMix(m))}).</span></div><button class="btn rouge" id="btnVendre">Vendre<small>+${Math.round(prixMix(m)/5)} 🪙</small></button>`;
+    $('#btnVendre').onclick=()=>{const k=choix,p=Math.round(prixMix(m)/5);S.grille[k]=null;gagnerPieces(p);SON.piece&&SON.piece();flotter(`+${p} 🪙`,...centre(k));choix=-1;calculerDemandes();rendrePlateau();majFiche();majUI();sauver()};return}
   if(v.k==='bulle'){F.innerHTML=`<div class="gros">🫧</div><div class="txt"><b>Bulle bonus</b><span>Ouvre-la avec des gemmes avant qu'elle éclate.</span></div>`;return}
   if(SPECIAUX[v.k]){F.innerHTML=`<div class="gros">${htmlCase(v).replace('obj special','')}</div><div class="txt"><b>${SPECIAUX[v.k].nom}</b><span>${SPECIAUX[v.k].aide}</span></div>`;return}
   if(v.k==='tresor'){F.innerHTML=`<div class="gros">${htmlCase(v).replace('obj tresor','')}</div><div class="txt"><b>Trésor du chef</b><span>Touche-le pour l'ouvrir : gemmes, pièces, énergie et une baguette !</span></div>`;return}
@@ -1171,6 +1290,10 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
     req.push({c:tir(),l:R(Math.min(mid+1,lmax),lmax)});req.push({c:tir(),l:R(2,Math.min(4,lmax))});
     pieces=req.reduce((t,r)=>t+Math.round(5*Math.pow(2.1,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
+  /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
+  const mixOk=S.four?MIXTES.filter(mixDispo):[];
+  if(!vip&&mixOk.length&&Math.random()<.25&&!S.clients.some(c=>c&&c.gourmet)){const m=mixOk[Math.floor(Math.random()*mixOk.length)];
+    return{av:p[0],nom:p[1],req:[{m:m.id}],pieces:prixMix(m),xp:xpMix(m),vip:false,fin:0,gourmet:true,prof:'difficile'}}
   return{av:p[0],nom:p[1],req,pieces,xp,vip,prof,fin:vip?Date.now()+600e3:0}}
 const BONUS=[{k:'gemmes',p:16},{k:'joker',p:10},{k:'ciseaux',p:10},{k:'reveil',p:6},{k:'baguette',p:8},{k:'magie10',p:9},{k:'coffre',p:14},{k:'jackpot',p:7},{k:'mystere',p:22}];
 /* Cadeau mystère : 12 coffres, on les ouvre un par un ; 3 cadeaux identiques = gagné */
@@ -1228,11 +1351,11 @@ function remplirClients(){const avant=S.clients.length;while(S.clients.length<nb
 /* pour chaque client : indices du plateau qui satisfont la commande */
 let correspondances=[];
 function calculerDemandes(){demandesIci=new Set();correspondances=S.clients.map(cl=>{if(!cl)return null;const pris=new Set(),res=[];
-  for(const r of cl.req){let f=-1;for(let k=0;k<NB;k++){const v=S.grille[k];if(!pris.has(k)&&v&&v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l){f=k;break}}res.push(f);if(f>=0){pris.add(f);demandesIci.add(f)}}
+  for(const r of cl.req){let f=-1;for(let k=0;k<NB;k++){const v=S.grille[k];if(!pris.has(k)&&v&&(r.m?v.k==='plat'&&v.r===r.m:v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l)){f=k;break}}res.push(f);if(f>=0){pris.add(f);demandesIci.add(f)}}
   return res})}
 function rendreClients(){const Z=$('#clients');let h='';
   S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0);
-    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':''}">${imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
+    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}${cl.gourmet?' gourmet':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':''}${r.m?' mixte':''}">${r.m?imgMix(r.m):imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:cl.gourmet?`<span class="gourmet-tag"><b>GOURMET</b> 🍳</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
   if(Z.innerHTML!==h)Z.innerHTML=h;majCarrousel()}
 /* points + flèches du carrousel de clients (vert = un client prêt à servir caché de ce côté) */
 function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;const n=S.clients.length;
@@ -1249,6 +1372,12 @@ function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;c
   fg.hidden=!(n>vis&&deb>0);fd.hidden=!(n>vis&&deb+vis<n);fg.classList.toggle('pret',gPret);fd.classList.toggle('pret',dPret)}
 /* Aide : comment fabriquer le plat demandé (appareil à toucher + étapes de fusion) */
 function aideCommande(manque){let h='';
+  const mix=manque.filter(r=>r.m);manque=manque.filter(r=>!r.m);
+  mix.forEach(r=>{const m=mixDe(r.m),fj=S.grille.findIndex(estFour);
+    h+=`<div class="aide-c"><div class="aide-t">${imgMix(m.id)}<span><b>${m.nom}</b> · plat mixte</span></div>
+      <div class="aide-l"><span class="num">1</span><span>Prépare ces ingrédients (chacun vient d’un appareil différent) :</span></div>
+      <div class="aide-ch">${m.ing.map(([c,l])=>`<span class="et">${imgObj(c,l)}<i>${l}</i></span>`).join('<em>+</em>')}</div>
+      <div class="aide-l"><span class="num">2</span><span class="mini">${imgFour()}</span><span>Glisse-les sur le <b>Plan de cuisson</b> (${m.t} min)${fj<0?'<small> (pas sur ton plateau)</small>':''}</span></div></div>`});
   manque.forEach(r=>{const C=CH[r.c],gi=S.grille.findIndex(v=>v&&v.k==='gen'&&v.c===r.c);let best=0;
     S.grille.forEach(v=>{if(v&&v.k==='it'&&v.c===r.c&&!v.b&&v.l<r.l)best=Math.max(best,v.l)});
     const et=[];for(let l=1;l<=r.l;l++)et.push(`<span class="et${l<=best?' ok':''}${l===r.l?' but':''}">${imgObj(r.c,l)}<i>${l}</i></span>`);
@@ -1258,6 +1387,7 @@ function aideCommande(manque){let h='';
       <div class="aide-ch">${et.join('<em>›</em>')}</div>${best?`<p class="note" style="margin:6px 0 0;text-align:center">✔ Tu as déjà le niveau ${best} sur le plateau</p>`:''}</div>`});
   modale('Comment faire ?',h,[{txt:'Fermer',cls:'sec'},{txt:'Montre-moi !',cls:'vert',fn:()=>montrerIndices(manque)}])}
 function montrerIndices(manque){const cases=new Set();
+  if(manque.some(r=>r.m)){const fj=S.grille.findIndex(estFour);if(fj>=0)cases.add(fj);manque=manque.filter(r=>!r.m)}
   manque.forEach(r=>{let best=0;S.grille.forEach(v=>{if(v&&v.k==='it'&&v.c===r.c&&!v.b&&v.l<r.l)best=Math.max(best,v.l)});
     S.grille.forEach((v,i)=>{if(!v)return;if(v.k==='gen'&&v.c===r.c&&!best)cases.add(i);if(v.k==='it'&&v.c===r.c&&!v.b&&best&&v.l===best)cases.add(i)});
     if(best&&S.grille.filter(v=>v&&v.k==='it'&&v.c===r.c&&!v.b&&v.l===best).length<2)S.grille.forEach((v,i)=>{if(v&&v.k==='gen'&&v.c===r.c)cases.add(i)})});
@@ -1300,7 +1430,7 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
   for(let k=0;k<n;k++){const f=document.createElement('div');f.className='vol';f.textContent=ico;f.style.left=x+(Math.random()-.5)*30+'px';f.style.top=y+(Math.random()-.5)*20+'px';document.body.appendChild(f);
     setTimeout(()=>{f.style.left=t.left+t.width/2+'px';f.style.top=t.top+t.height/2+'px';f.style.opacity=0},40+k*70);setTimeout(()=>{f.remove();if(ico==='🪙')SON.piece()},800+k*70)}}
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
-function monterNiveau(){S.niveau++;setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
+function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour,2600);setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
   /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
   const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
@@ -1668,6 +1798,7 @@ function planifierRappels(){const liste=[];const now=Date.now();
   if(S.rappels!==false){majEnergie();
     if(S.energie<E_MAX){const t=now+(E_REGEN-(now-S.energieT));liste.push({id:1,quand:t,titre:'Cuisine du Port',texte:`⚡ +${gainHeure()} énergie : tes clients t’attendent !`})}
     const demain=new Date();demain.setDate(demain.getDate()+1);demain.setHours(10,0,0,0);liste.push({id:2,quand:demain.getTime(),titre:'Cuisine du Port',texte:'🎁 Ton cadeau du jour est prêt, ne casse pas ta série !'});
+    S.grille.forEach(v=>{if(estFour(v)&&v.r&&v.fin>now)liste.push({id:4,quand:v.fin,titre:'Cuisine du Port',texte:`🍳 ${mixDe(v.r).nom} est prêt : un client gourmet l’attend !`})});
     const cadeau=S.cadeauT+4*3600e3;if(cadeau>now)liste.push({id:3,quand:cadeau,titre:'Cuisine du Port',texte:'🎁 Un cadeau gratuit t’attend dans la boutique !'})}
   try{if(window.RappelsAndroid&&window.RappelsAndroid.planifier)window.RappelsAndroid.planifier(JSON.stringify(liste))}catch(e){}
   return liste}
@@ -1856,7 +1987,8 @@ function start(data){
   if(!repris&&!S.tutoFait){const chef=URL_ART['client:7']?`<img class="art" src="${URL_ART['client:7']}" alt="Chef Inès">`:'👩‍🍳';
     modale('Bienvenue au port !',`<div class="grand">${chef}</div><p style="text-align:center">Je suis <b>Chef Inès</b>. Le petit restaurant du port a besoin de toi !<br>Suis ma main, je te montre tout. 👇</p>`,[{txt:"C'est parti !",cls:'vert',fn:()=>{S.tutoFait=true;sauver();majTuto()}}])}
 
-  setInterval(()=>{majUI();placerEnAttente();placerObjetsAttente();
+  setInterval(()=>{majUI();placerEnAttente();placerObjetsAttente();verifierFour();
+    for(let i=0;i<NB;i++){const v=S.grille[i];if(estFour(v)&&v.r){const h=htmlFour(v);const c=P.children[i];if(c&&c.firstChild&&c.firstChild.outerHTML!==h){const pret=v.fin<=Date.now()&&!c.firstChild.classList.contains('pret');c.innerHTML=h;if(pret){etincelles(i,'#ffd84a');toast(`🍳 ${mixDe(v.r).nom} est prêt !`)}if(i===choix)majFiche()}}}
     S.clients.forEach((cl,i)=>{if(cl&&cl.vip&&Date.now()>cl.fin){S.clients[i]=nouveauClient();S.clients[i].vip=false;calculerDemandes();toast(`${cl.nom} (VIP) est reparti, trop pressé…`)}});
     let chg=false;for(let i=0;i<NB;i++){const v=S.grille[i];if(v&&v.k==='bulle'&&Date.now()>v.fin){S.grille[i]=null;chg=true}}if(chg){rendrePlateau();majFiche()}},250);
   setInterval(sauver,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)sauver()});
