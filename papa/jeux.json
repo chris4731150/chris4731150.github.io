@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "56", "date": "2026-12-27", "changements": ["Les baguettes magiques deviennent précieuses : plus aucune au début de la partie, et on n'en gagne plus à chaque niveau (seulement au niveau 5 : 1, au niveau 10 : 2, au niveau 15 : 3…).", "Le client qu'on peut servir se voit beaucoup mieux : carte verte qui clignote, une main qui pointe dessus et un gros bouton « Servir ! »."] },
         { "version": "55", "date": "2026-11-24", "changements": ["La baguette magique part tout de suite, sans fenêtre de confirmation."] },
         { "version": "54", "date": "2026-11-24", "changements": ["Défis, quêtes et médailles : les gains peuvent être multipliés par 4 avec une pub, ou par 2 avec des diamants."], "image": "images/cuisine-du-port_v55.webp" },
         { "version": "53", "date": "2026-11-24", "changements": ["Le bandeau du bas garde toujours la même taille.", "Les images du jeu sont rangées en fichiers séparés (plus léger)."] },

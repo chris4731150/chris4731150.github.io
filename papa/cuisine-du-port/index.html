@@ -573,6 +573,12 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .chantier .bas .gain{font-weight:800;color:#8a5a2b;margin-top:2px;animation:decTitre .45s 2.1s cubic-bezier(.2,1.6,.4,1) both}
 .chantier .bas .btn{display:block;margin:10px auto 0;min-width:150px;animation:decTitre .4s 2.3s cubic-bezier(.2,1.6,.4,1) both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.client.pret{border:3px solid #2fb35c!important;background:linear-gradient(180deg,#eaffef,#c6f5d2)!important;animation:pretBrille 1s ease-in-out infinite!important;z-index:2;transform-origin:50% 100%}
+@keyframes pretBrille{0%,100%{transform:scale(1.03);box-shadow:0 0 0 2px #2fb35c,0 0 10px 2px rgba(47,179,92,.55)}50%{transform:scale(1.09);box-shadow:0 0 0 4px #5be37f,0 0 20px 7px rgba(91,227,127,.85)}}
+.client.pret .servir{inset:auto 2px 2px;font-size:14px;padding:4px 0;background:linear-gradient(#5be37f,#1f9a48);box-shadow:0 2px 0 #11652e,0 0 10px rgba(255,255,255,.8);text-shadow:0 1px 0 #11652e;animation:servirSaute .6s ease-in-out infinite alternate}
+@keyframes servirSaute{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.client.pret::before{content:'👇';position:absolute;left:50%;top:-15px;font-size:17px;transform:translateX(-50%);animation:doigtPret .6s ease-in-out infinite alternate;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));z-index:3}
+@keyframes doigtPret{from{transform:translate(-50%,-3px)}to{transform:translate(-50%,2px)}}
 </style>
 
 <div class="jeu">
@@ -723,7 +729,7 @@ function neuf(){
   const caisses=[[0,'pain',2],[1,'legume',3],[2,'mer',1],[3,'boisson',3],[4,'sucre',2],[5,'pain',1],[6,'legume',2],[7,'boisson',2],[13,'mer',2],[14,'legume',1],[20,'pain',3],[21,'boisson',1],[27,'sucre',1],[8,'legume',2],[12,'boisson',2],[28,'grill',1],[34,'legume',3],[35,'pain',2]];
   caisses.forEach(([i,c,l])=>g[i]=obj(c,l,true));
   return{grille:g,energie:E_MAX,energieT:Date.now(),pieces:0,gemmes:20,niveau:1,xp:0,clients:[],decos:{},vus:{},achats:{},illimiteFin:0,
-    baguettes:3,tuto:0,tirelire:0,amelio:{},stats:{fusions:0,comboMax:0},succes:{},rappels:true,installe:Date.now(),cadeauT:0,pubsJour:0,jourPub:'',son:true,vib:true,tutoFait:false,servis:0,sauve:Date.now()}
+    baguettes:0,tuto:0,tirelire:0,amelio:{},stats:{fusions:0,comboMax:0},succes:{},rappels:true,installe:Date.now(),cadeauT:0,pubsJour:0,jourPub:'',son:true,vib:true,tutoFait:false,servis:0,sauve:Date.now()}
 }
 function charger(){try{const t=localStorage.getItem(CLE);if(t)return Object.assign(neuf(),JSON.parse(t))}catch(e){}return null}
 function sauver(){S.sauve=Date.now();
@@ -1242,11 +1248,13 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
   for(let k=0;k<n;k++){const f=document.createElement('div');f.className='vol';f.textContent=ico;f.style.left=x+(Math.random()-.5)*30+'px';f.style.top=y+(Math.random()-.5)*20+'px';document.body.appendChild(f);
     setTimeout(()=>{f.style.left=t.left+t.width/2+'px';f.style.top=t.top+t.height/2+'px';f.style.opacity=0},40+k*70);setTimeout(()=>{f.remove();if(ico==='🪙')SON.piece()},800+k*70)}}
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
-function monterNiveau(){S.niveau++;setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=50;S.gemmes+=gem;S.energie+=en;S.baguettes++;
+function monterNiveau(){S.niveau++;setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=50;S.gemmes+=gem;S.energie+=en;
+  /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
+  const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
   nouv.forEach(c=>{const j=caseLibreProche(Math.floor(NB/2));if(j>=0){S.grille[j]=gen(c);place+=`<p style="text-align:center">Nouvel appareil : <b>${CH[c].gen[0]} ${CH[c].gen[1]}</b><br>Famille ${CH[c].nom} débloquée !</p>`}else{S.enAttente=(S.enAttente||[]).concat(c);place+=`<p style="text-align:center">Nouvel appareil : ${CH[c].gen[0]} — libère une case pour le recevoir.</p>`}});
   calculerDemandes();rendrePlateau();SON.niveau();vibrer(60);
-  setTimeout(()=>modale(`Niveau ${S.niveau} !`,`<div class="grand">🎉</div><div class="recomp"><span>+${gem} 💎</span><span>+${en} ⚡</span><span>+1 🪄</span></div>${place}<p class="note" style="text-align:center;margin:0">Les clients commandent maintenant des plats jusqu'au niveau ${Math.min(NCMD,2+Math.floor(S.niveau/2))}.</p>`,[{txt:'Super !',cls:'vert'}]),400)}
+  setTimeout(()=>modale(`Niveau ${S.niveau} !`,`<div class="grand">🎉</div><div class="recomp"><span>+${gem} 💎</span><span>+${en} ⚡</span>${bag?`<span>+${bag} 🪄</span>`:''}</div>${place}<p class="note" style="text-align:center;margin:0">Les clients commandent maintenant des plats jusqu'au niveau ${Math.min(NCMD,2+Math.floor(S.niveau/2))}.</p>`,[{txt:'Super !',cls:'vert'}]),400)}
 function placerEnAttente(){if(!S.enAttente||!S.enAttente.length)return;const j=caseLibreProche(Math.floor(NB/2));if(j<0)return;const c=S.enAttente.shift();S.grille[j]=gen(c);rendrePlateau(j);toast(`${CH[c].gen[1]} installé !`)}
 
 /* ================= Rénovation ================= */
