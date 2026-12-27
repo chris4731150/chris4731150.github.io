@@ -691,19 +691,28 @@ const MOUV_REDUIT=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce
 
 /* ================= Contenu ================= */
 const CH={
-  legume:{nom:'Potager',    deb:1,gen:['🧺','Panier du potager'],it:[['🌱','Pousse'],['🥬','Laitue'],['🥒','Concombre'],['🍅','Tomate'],['🥗','Salade composée'],['🍲','Soupe du jour'],['🥘','Paella'],['🫕','Ratatouille'],['🍛','Couscous royal'],['🌟','Festin du potager']]},
-  boisson:{nom:'Boissons',  deb:1,gen:['🚰','Fontaine'],         it:[['💧','Eau fraîche'],['🧃','Jus de fruits'],['☕','Café'],['🍵','Thé'],['🥤','Smoothie'],['🧋','Thé glacé'],['🍹','Cocktail maison'],['🥛','Milk-shake géant'],['🍋','Fontaine de limonade'],['🏆','Bar à jus royal']]},
-  pain:   {nom:'Boulangerie',deb:2,gen:['🏺','Sac de farine'], it:[['🌾','Blé'],['🥯','Bagel'],['🥖','Baguette'],['🥐','Croissant'],['🥧','Tarte'],['🍰','Part de gâteau'],['🎂','Gâteau d’anniversaire'],['🧁','Croquembouche'],['💒','Gâteau de mariage'],['🏰','Château en pâtisserie']]},
-  mer:    {nom:'Pêche',     deb:4,gen:['🎣','Canne à pêche'],    it:[['🐚','Coquillage'],['🦐','Crevette'],['🐟','Poisson'],['🦀','Crabe'],['🦞','Homard'],['🍤','Beignets de crevettes'],['🍣','Plateau de sushis'],['🥣','Bouillabaisse'],['🦞','Homard royal'],['👑','Plateau royal de la mer']]},
-  sucre:  {nom:'Crêperie',  deb:6,gen:['🐔','Poulailler'],       it:[['🥚','Œuf'],['🧈','Beurre'],['🥞','Crêpes'],['🧇','Gaufre'],['🍮','Flan'],['🍨','Coupe glacée'],['🍫','Fondant au chocolat'],['🥞','Tour de crêpes'],['🍫','Fontaine de chocolat'],['🔥','Omelette norvégienne']]},
-  grill:  {nom:'Grill',     deb:8,gen:['🔥','Barbecue'],         it:[['🌭','Saucisse'],['🍗','Pilon de poulet'],['🥩','Steak'],['🍔','Burger'],['🌮','Taco'],['🌯','Wrap'],['🍕','Pizza du chef'],['🍢','Brochettes géantes'],['🥩','Côte de bœuf'],['🍖','Grand festin barbecue']]},
+  legume:{nom:'Potager',    deb:1,gen:['🧺','Panier du potager'],it:[['🌱','Pousse'],['🥬','Laitue'],['🥒','Concombre'],['🍅','Tomate'],['🥗','Salade composée'],['🍲','Soupe du jour'],['🥔','Gratin dauphinois'],['🫕','Ratatouille'],['🍲','Pot-au-feu'],['🌟','Festin du potager']]},
+  boisson:{nom:'Boissons',  deb:1,gen:['🚰','Fontaine'],         it:[['💧','Eau fraîche'],['🧃','Jus de fruits'],['☕','Café'],['🍵','Thé'],['🍸','Diabolo menthe'],['🍋','Citron pressé'],['☕','Chocolat chaud'],['🥛','Chocolat viennois'],['🍋','Fontaine de limonade'],['🏆','Bar à jus royal']]},
+  pain:   {nom:'Boulangerie',deb:2,gen:['🏺','Sac de farine'], it:[['🌾','Blé'],['🍞','Brioche'],['🥖','Baguette'],['🥐','Croissant'],['🥧','Tarte'],['🍰','Part de gâteau'],['🎂','Gâteau d’anniversaire'],['🧁','Croquembouche'],['💒','Gâteau de mariage'],['🏰','Château en pâtisserie']]},
+  mer:    {nom:'Pêche',     deb:4,gen:['🎣','Canne à pêche'],    it:[['🐚','Coquillage'],['🦐','Crevette'],['🐟','Poisson'],['🦀','Crabe'],['🦞','Homard'],['🦪','Moules marinières'],['🐟','Sole meunière'],['🥣','Bouillabaisse'],['🦞','Homard royal'],['👑','Plateau royal de la mer']]},
+  sucre:  {nom:'Crêperie',  deb:6,gen:['🐔','Poulailler'],       it:[['🥚','Œuf'],['🧈','Beurre'],['🥞','Crêpes'],['🧇','Gaufre'],['🍮','Flan'],['🍮','Crème brûlée'],['🍫','Fondant au chocolat'],['🥞','Tour de crêpes'],['🧁','Profiteroles'],['🔥','Omelette norvégienne']]},
+  grill:  {nom:'Grill',     deb:8,gen:['🔥','Barbecue'],         it:[['🌭','Saucisse'],['🍗','Pilon de poulet'],['🥩','Steak'],['🍗','Poulet rôti'],['🥩','Steak-frites'],['🦆','Magret de canard'],['🍲','Bœuf bourguignon'],['🍢','Brochettes géantes'],['🥩','Côte de bœuf'],['🍖','Grand festin barbecue']]},
   /* Gammes bonus : une nouvelle à chaque recette terminée jusqu'au bout */
-  verger: {nom:'Verger',    gamme:1,gen:['🌳','Arbre fruitier'], it:[['🍒','Cerises'],['🍓','Fraise'],['🍑','Pêche'],['🍍','Ananas'],['🍇','Corbeille de fruits'],['🍧','Coupe de sorbets'],['🧁','Pièce montée'],['🥧','Tarte Tatin'],['🍉','Pastèque sculptée'],['🍓','Fontaine de fruits']]},
-  fromage:{nom:'Fromagerie',gamme:2,gen:['🥛','Bidon de lait'],  it:[['🥛','Lait frais'],['🥣','Yaourt'],['🧀','Fromage'],['🥪','Croque-monsieur'],['🥔','Raclette'],['🫕','Fondue'],['🍽️','Plateau de fromages'],['🍕','Pizza quatre fromages'],['🧀','Meule géante'],['🏆','Buffet du fromager']]},
-  asie:   {nom:'Cuisine d’Asie',gamme:3,gen:['🍚','Cuiseur à riz'],it:[['🍚','Bol de riz'],['🍙','Onigiri'],['🍢','Brochette'],['🥟','Raviolis'],['🍜','Ramen'],['🍱','Bento'],['🧺','Panier vapeur royal'],['🍤','Tempura royal'],['🦆','Canard laqué'],['🏮','Banquet impérial']]},
+  verger: {nom:'Verger',    gamme:1,gen:['🌳','Arbre fruitier'], it:[['🍒','Cerises'],['🍓','Fraise'],['🍑','Pêche'],['🍐','Poire'],['🍇','Corbeille de fruits'],['🍧','Coupe de sorbets'],['🧁','Pièce montée'],['🥧','Tarte Tatin'],['🍒','Clafoutis aux cerises'],['🍓','Fontaine de fruits']]},
+  fromage:{nom:'Fromagerie',gamme:2,gen:['🥛','Bidon de lait'],  it:[['🥛','Lait frais'],['🥣','Yaourt'],['🧀','Fromage'],['🥪','Croque-monsieur'],['🥔','Raclette'],['🫕','Fondue'],['🍽️','Plateau de fromages'],['🥔','Tartiflette'],['🧀','Meule géante'],['🏆','Buffet du fromager']]},
+  asie:   {nom:'Bistrot',gamme:3,gen:['🍲','Cocotte du bistrot'],it:[['🥔','Pomme de terre'],['🍟','Frites'],['🥚','Œufs mayonnaise'],['🥧','Quiche lorraine'],['🧅','Soupe à l’oignon'],['🥘','Hachis parmentier'],['🍲','Blanquette de veau'],['🐓','Coq au vin'],['🫘','Cassoulet'],['🍽️','Banquet du bistrot']]},
   /* Événement du week-end (vendredi → dimanche) : chaîne temporaire, rapporte des tickets */
   foire:  {nom:'Fête foraine',event:true,gen:['🎪','Stand forain'],it:[['🌽','Maïs'],['🍿','Pop-corn'],['🍭','Sucette'],['🍎','Pomme d’amour'],['🍥','Barbe à papa'],['🥨','Churros'],['🎉','Festin forain'],['🍦','Glace géante'],['🎂','Gâteau de la foire'],['🎡','Grand banquet forain']]}
 };
+/* ===== Une cuisine par pays : la France utilise les recettes ci-dessus ; chaque nouveau pays remplace noms, émojis et images
+   (images « es:legume:3 », « it:grill:5 »… ; sans image : l'émoji). Ordre du tour du monde : voir PAYS. ===== */
+const CUISINE_PAYS={es:{ch:{legume:{nom:'Huerta',gen:['🧺','Panier de la huerta'],it:[['🌱','Pousse'],['🫑','Poivron'],['🧅','Oignon'],['🍅','Tomate'],['🌶️','Pimientos de Padrón'],['🥣','Gazpacho'],['🍲','Salmorejo'],['🥔','Patatas bravas'],['🍳','Tortilla de patatas'],['🌟','Festin de la huerta']]},boisson:{nom:'Boissons',gen:['🚰','Fontaine'],it:[['💧','Eau fraîche'],['🍊','Jus d’orange de Valence'],['☕','Café con leche'],['🥛','Horchata'],['🍋','Limonade maison'],['🧊','Granizado au citron'],['🍫','Chocolat épais'],['🥤','Batido de fruits'],['🍊','Fontaine de jus d’orange'],['🏆','Bar à jus royal']]},pain:{nom:'Panadería',gen:['🏺','Sac de farine'],it:[['🌾','Blé'],['🍞','Pan de pueblo'],['🍅','Pan con tomate'],['🥐','Ensaïmada'],['🧁','Magdalenas'],['🥧','Tarta de Santiago'],['👑','Roscón de Reyes'],['🍰','Brazo de gitano'],['🧀','Tarta de queso basque'],['🏰','Château de turrón']]},mer:{nom:'Pêche',gen:['🎣','Canne à pêche'],it:[['🐚','Coquillage'],['🦐','Crevette'],['🐟','Sardine'],['🦑','Calamar'],['🦐','Gambas al ajillo'],['🦑','Calamars frits'],['🐙','Pulpo a la gallega'],['🥘','Paella de marisco'],['🍲','Zarzuela de poisson'],['👑','Plateau royal de la mer']]},sucre:{nom:'Dulcería',gen:['🐔','Poulailler'],it:[['🥚','Œuf'],['🥛','Lait'],['🥖','Churros'],['🍮','Crème catalane'],['🍮','Flan'],['🍚','Arroz con leche'],['🍞','Torrijas'],['🧈','Leche frita'],['🍫','Turrón'],['🔥','Fontaine de churros au chocolat']]},grill:{nom:'Asador',gen:['🔥','Barbecue'],it:[['🌭','Chorizo'],['🍗','Pilon de poulet'],['🧆','Albóndigas'],['🍢','Pinchos morunos'],['🍖','Jamón serrano'],['🥟','Croquetas'],['🍗','Poulet à l’ail'],['🐖','Cochinillo rôti'],['🥩','Côte de bœuf'],['🍖','Grand festin asador']]},verger:{nom:'Verger',gen:['🌳','Arbre fruitier'],it:[['🍊','Orange'],['🍋','Citron'],['🟣','Figue'],['🔴','Grenade'],['🧺','Corbeille d’agrumes'],['🍧','Sorbet à l’orange'],['🍈','Melon au jambon'],['🥧','Tarte aux figues'],['🍉','Pastèque'],['🍓','Fontaine de fruits']]},fromage:{nom:'Quesería',gen:['🥛','Bidon de lait'],it:[['🥛','Lait frais'],['🥣','Yaourt'],['🧀','Fromage frais'],['🧀','Manchego'],['🍯','Queso con membrillo'],['🥟','Croquetas au fromage'],['🍽️','Plateau de fromages'],['🍰','Tarta de queso'],['🧀','Meule de manchego'],['🏆','Buffet du fromager']]},asie:{nom:'Bar à tapas',gen:['🫒','Comptoir à tapas'],it:[['🫒','Olive'],['🍞','Pain à l’huile d’olive'],['🍢','Gilda'],['🥖','Pintxo'],['🐟','Boquerones'],['🍳','Huevos rotos'],['🍲','Fabada asturiana'],['🥘','Paella valenciana'],['🍽️','Plateau de tapas'],['🎉','Grande table de tapas']]}},mix:{sandwich:['🥖','Bocadillo'],petitdej:['☕','Desayuno espagnol'],fish:['🥗','Ensalada mixta'],pates:['🥘','Paella mixta'],brunch:['🍫','Merienda de churros'],kebab:['🥖','Bocadillo de calamares'],menu:['🍽️','Menú del día'],croque:['🥪','Sandwich mixto'],gaufrefruit:['🥧','Tarte aux fruits']}},it:{ch:{legume:{nom:'Orto',gen:['🧺','Panier de l’orto'],it:[['🌱','Pousse'],['🌿','Basilic'],['🥒','Courgette'],['🍅','Tomate'],['🥖','Bruschetta'],['🥣','Minestrone'],['🍆','Caponata'],['🍆','Aubergines à la parmesane'],['🍚','Risotto aux légumes'],['🌟','Festin de l’orto']]},boisson:{nom:'Boissons',gen:['🚰','Fontaine'],it:[['💧','Eau fraîche'],['🍊','Jus d’orange sanguine'],['☕','Espresso'],['☕','Cappuccino'],['🍋','Limonade de Sorrente'],['🧊','Granita au citron'],['🍫','Chocolat chaud épais'],['🥤','Frappé au café'],['🍋','Fontaine de limonade'],['🏆','Bar à espresso royal']]},pain:{nom:'Forno',gen:['🏺','Sac de farine'],it:[['🌾','Blé'],['🍞','Focaccia'],['🥖','Grissini'],['🍞','Ciabatta'],['🥐','Cornetto'],['🍞','Panettone'],['⭐','Pandoro'],['🍰','Cassata'],['🧁','Pièce de cannoli'],['🏰','Château de panettone']]},mer:{nom:'Pêche',gen:['🎣','Canne à pêche'],it:[['🐚','Coquillage'],['🦐','Crevette'],['🐟','Anchois'],['🦪','Moules'],['🦑','Calamar'],['🍤','Fritto misto'],['🍝','Spaghetti alle vongole'],['🍚','Risotto aux fruits de mer'],['🍲','Cacciucco'],['👑','Plateau royal de la mer']]},sucre:{nom:'Pasticceria',gen:['🐔','Poulailler'],it:[['🥚','Œuf'],['🧀','Mascarpone'],['🍪','Biscotti'],['🍪','Amaretti'],['🍮','Panna cotta'],['🍨','Gelato'],['🍰','Tiramisù'],['🥐','Cannoli'],['🍰','Zuppa inglese'],['🏆','Grand tiramisù']]},grill:{nom:'Trattoria',gen:['🔥','Four à bois'],it:[['🌭','Saucisse'],['🍙','Arancini'],['🍝','Lasagnes'],['🧆','Polpette'],['🍝','Spaghetti bolognaise'],['🥟','Gnocchi'],['🍖','Saltimbocca'],['🍗','Escalope milanaise'],['🍖','Osso-buco'],['🍽️','Grand festin de la trattoria']]},verger:{nom:'Verger',gen:['🌳','Arbre fruitier'],it:[['🍋','Citron'],['🍊','Orange sanguine'],['🟣','Figue'],['🍇','Raisin'],['🧺','Corbeille de fruits'],['🍧','Sorbet au citron'],['🍓','Macédoine'],['🥧','Crostata'],['🍑','Pêches farcies'],['🍓','Fontaine de fruits']]},fromage:{nom:'Caseificio',gen:['🥛','Bidon de lait'],it:[['🥛','Lait frais'],['🥣','Ricotta'],['🧀','Mozzarella'],['🧀','Parmesan'],['🧀','Burrata'],['🍅','Caprese'],['🍽️','Plateau de fromages'],['🍕','Pizza quatre fromages'],['🧀','Meule de parmesan'],['🏆','Buffet du fromager']]},asie:{nom:'Pizzeria',gen:['🍕','Four à pizza'],it:[['🌾','Farine'],['🫓','Pâte à pizza'],['🍅','Sauce tomate'],['🍕','Pizza margherita'],['🥟','Calzone'],['🍕','Pizza reine'],['🍕','Pizza quatre saisons'],['🍕','Pizza al taglio'],['🍕','Pizza géante'],['🎉','Banquet de la pizzeria']]}},mix:{sandwich:['🥪','Panino'],petitdej:['☕','Colazione italienne'],fish:['🥗','Insalata di mare'],pates:['🍝','Spaghetti allo scoglio'],brunch:['🍰','Merenda'],kebab:['🫓','Piadina'],menu:['🍽️','Menu della nonna'],croque:['🥪','Toast al formaggio'],gaufrefruit:['🥧','Crostata ai frutti']}}};
+const CH_FR=JSON.parse(JSON.stringify(CH));
+function appliquerPays(id){const P=CUISINE_PAYS[id];
+  for(const c in CH){const b=CH_FR[c],o=P&&P.ch[c];CH[c].nom=o?o.nom:b.nom;CH[c].gen=(o?o.gen:b.gen).slice();CH[c].it=(o?o.it:b.it).map(x=>x.slice())}
+  /* images : celles du pays, sinon (pays étranger) on retire l'image française pour afficher l'émoji */
+  if(id&&id!=='fr')for(const c in CH){for(let l=1;l<=NMAX;l++){const k=c+':'+l;URL_ART[k]=URL_ART[id+':'+k]||''}['gen:','genlux:'].forEach(g=>{URL_ART[g+c]=URL_ART[id+':'+g+c]||''})}
+  return P}
 const ORDRE=Object.keys(CH).filter(c=>!CH[c].event);
 const CLIENTS=[['👵','Mamie Rose'],['🧔','Marco'],['👩‍🦰','Léa'],['👨‍🦳','Albert'],['🧑‍🎤','Zoé'],['👮','Agent Paul'],['🧑‍✈️','Capitaine Yann'],['👩‍🍳','Chef Inès'],['🧒','Petit Tom'],['👱‍♀️','Chloé'],['🧑‍🦱','Karim'],['👴','Papy Jo'],['👩‍🎨','Margot'],['🧑‍🔧','Bastien'],['👸','Princesse Lou']];
 /* Rénovation : chapitres → travaux (emoji placé dans la scène) */
@@ -1033,13 +1042,15 @@ const NIV_FOUR=3;
 const MIXTES=[
   {id:'sandwich',ico:'🥪',nom:'Sandwich du port',niv:3,t:3,ing:[['pain',3],['legume',2]]},
   {id:'petitdej',ico:'🥐',nom:'Petit-déjeuner du marin',niv:3,t:5,ing:[['pain',4],['boisson',3]]},
-  {id:'fish',ico:'🐠',nom:'Fish and chips',niv:4,t:6,ing:[['mer',3],['legume',3]]},
-  {id:'pates',ico:'🍝',nom:'Pâtes aux fruits de mer',niv:5,t:10,ing:[['mer',2],['legume',4],['pain',3]]},
-  {id:'brunch',ico:'🍳',nom:'Brunch du port',niv:6,t:12,ing:[['sucre',3],['boisson',4],['pain',4]]},
-  {id:'kebab',ico:'🥙',nom:'Kebab du quai',niv:8,t:10,ing:[['grill',3],['pain',2],['legume',4]]},
-  {id:'menu',ico:'🍟',nom:'Menu du capitaine',niv:9,t:15,ing:[['grill',4],['legume',3],['boisson',5]]},
+  {id:'fish',ico:'🥗',nom:'Salade niçoise',niv:4,t:6,ing:[['mer',3],['legume',3]]},
+  {id:'pates',ico:'🍜',nom:'Soupe de poisson et croûtons',niv:5,t:10,ing:[['mer',2],['legume',4],['pain',3]]},
+  {id:'brunch',ico:'🍳',nom:'Goûter breton',niv:6,t:12,ing:[['sucre',3],['boisson',4],['pain',4]]},
+  {id:'kebab',ico:'🥙',nom:'Pan-bagnat',niv:8,t:10,ing:[['mer',3],['pain',2],['legume',4]]},
+  {id:'menu',ico:'🍽️',nom:'Menu du capitaine',niv:9,t:15,ing:[['grill',4],['legume',3],['boisson',5]]},
   {id:'croque',ico:'🫓',nom:'Croque du chef',niv:1,t:8,ing:[['fromage',3],['pain',3]]},
   {id:'gaufrefruit',ico:'🫐',nom:'Gaufre aux fruits rouges',niv:1,t:10,ing:[['verger',3],['sucre',4]]}];
+const MIXTES_FR=MIXTES.map(m=>({ico:m.ico,nom:m.nom}));
+function appliquerPaysMix(id){const P=CUISINE_PAYS[id];MIXTES.forEach((m,k)=>{const o=P&&P.mix[m.id];m.ico=o?o[0]:MIXTES_FR[k].ico;m.nom=o?o[1]:MIXTES_FR[k].nom})}
 const mixDe=id=>MIXTES.find(m=>m.id===id);
 const mixDispo=m=>S.niveau>=m.niv&&m.ing.every(([c])=>debloquee(c));
 const prixMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+5*Math.pow(2.1,l-1),0)*2.5);
@@ -1757,14 +1768,15 @@ function actionEtape(k){const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
 /* ================= Tour du monde : carte et parcours des restaurants ================= */
 const PAYS=[
   {id:'fr',nom:'France',drapeau:'🇫🇷',plat:'🥐',resto:'Cuisine du Port',desc:'Ton premier restaurant, sur le port.',x:45.5,y:20.5},
+  {id:'es',nom:'Espagne',drapeau:'🇪🇸',plat:'🥘',resto:'La Bodega',desc:'Tapas, tortilla, paella et churros.',x:41,y:27},
   {id:'it',nom:'Italie',drapeau:'🇮🇹',plat:'🍝',resto:'La Trattoria',desc:'Pâtes fraîches, pizzas au feu de bois et glaces.',x:52.5,y:25},
-  {id:'ma',nom:'Maroc',drapeau:'🇲🇦',plat:'🫖',resto:'Le Riad des épices',desc:'Tajines, couscous et thé à la menthe.',x:43,y:33},
+  {id:'ma',nom:'Maroc',drapeau:'🇲🇦',plat:'🫖',resto:'Le Riad des épices',desc:'Tajines, couscous et thé à la menthe.',x:43.5,y:36},
   {id:'in',nom:'Inde',drapeau:'🇮🇳',plat:'🍛',resto:'Le Palais du curry',desc:'Currys, naans et desserts parfumés.',x:69.5,y:39},
   {id:'jp',nom:'Japon',drapeau:'🇯🇵',plat:'🍣',resto:'L’Izakaya',desc:'Sushis, ramens et mochis.',x:86,y:27.5},
   {id:'us',nom:'États-Unis',drapeau:'🇺🇸',plat:'🍔',resto:'Le Diner',desc:'Burgers, pancakes et milk-shakes.',x:22,y:27},
   {id:'mx',nom:'Mexique',drapeau:'🇲🇽',plat:'🌮',resto:'La Taqueria',desc:'Tacos, guacamole et churros.',x:18.5,y:39},
   {id:'br',nom:'Brésil',drapeau:'🇧🇷',plat:'🥩',resto:'La Churrascaria',desc:'Grillades, fruits exotiques et brigadeiros.',x:32,y:56}];
-const paysActuel=()=>0; /* seul le restaurant de France existe pour l’instant */
+const paysActuel=()=>Math.max(0,Math.min(PAYS.length-1,(S&&S.pays)||0)); /* seul le restaurant de France est ouvert pour l’instant */
 function ouvrirCarte(){const pa=paysActuel(),fini=CHAPITRES.filter(c=>c.travaux.every(t=>S.decos[t.id])).length;SON.pose&&SON.pose();
   /* tracé du parcours : segments entre pays ; Japon → États-Unis passe par le bord de la carte (Pacifique) */
   let seg='';for(let k=0;k<PAYS.length-1;k++){const a=PAYS[k],b=PAYS[k+1],cl=k<pa?'fait':'';
@@ -1970,6 +1982,7 @@ function changerOnglet(o){onglet=o;document.querySelectorAll('[data-onglet]').fo
 function start(data){
   const repris=!!(data&&data.S);S=repris?data.S:(charger()||neuf());
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
+  {const id=PAYS[paysActuel()].id;appliquerPays(id);appliquerPaysMix(id)}
   S.clients=S.clients.map(c=>c||null);if(S.clients.some(c=>!c))S.clients=S.clients.filter(Boolean);remplirClients();
   for(let i=0;i<NB;i++){const v=S.grille[i];if(v&&v.k==='it'&&!v.b)S.vus[v.c+':'+v.l]=1}
   verifierGammes(true);
