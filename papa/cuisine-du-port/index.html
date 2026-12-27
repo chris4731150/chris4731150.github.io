@@ -598,6 +598,12 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .client .bonus-gain img{width:16px;height:16px;vertical-align:middle}
 .client .bonus-gain b{font-size:10.5px;letter-spacing:.5px;text-shadow:0 1px 0 #6b33c9;animation:bonusTxt .5s ease-in-out infinite alternate}
 @keyframes bonusTxt{from{transform:scale(1)}to{transform:scale(1.12)}}
+.ch-source{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,#fff3d6,#ffe6b0);border:2px solid #ffb627}
+.ch-src-img{width:54px;height:54px;display:grid;place-items:center;font-size:38px;flex:none}.ch-src-img img.art{width:54px;height:54px}
+.ch-source div{display:flex;flex-direction:column;line-height:1.15}.ch-source span{font-size:11px;font-weight:800;color:#8a5a10}.ch-source b{font-size:16px;color:#5a3a00}.ch-source small{font-size:10.5px;color:#8a6a40}
+.src-mini{display:block;width:26px;height:26px;margin:0 auto;font-size:20px;line-height:26px}.src-mini img.art{width:26px;height:26px}
+.case.source-flash{animation:srcFlash .7s ease-in-out 6;z-index:3}
+@keyframes srcFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,182,39,0);transform:scale(1)}50%{box-shadow:0 0 0 4px #ffb627,0 0 18px 6px rgba(255,182,39,.9);transform:scale(1.08)}}
 .recharge-h{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px auto 4px;padding:8px 10px;border-radius:12px;background:#fff3d6;border:2px solid #ffb627;text-align:center}
 .recharge-h span{font-size:12px;font-weight:800;color:#8a5a10}.recharge-h b{font-size:18px;color:#c26a00}.recharge-h small{font-size:10.5px;color:#8a6a40}
 </style>
@@ -1088,11 +1094,16 @@ function toucher(i){const v=S.grille[i];if(!v)return;
 
 /* ================= Famille complète d'un appareil (appui long) ================= */
 function montrerChaine(c,lv){const F=CH[c];if(!F)return;const dem=new Set();S.clients.forEach(cl=>cl&&cl.req.forEach(r=>{if(r.c===c)dem.add(r.l)}));
-  let h=`<p class="note" style="text-align:center;margin:0 0 8px">Tout ce que <b>${F.gen[1]}</b> peut donner en fusionnant :</p><div class="chaine">`;
+  const gj=S.grille.findIndex(x=>x&&x.k==='gen'&&x.c===c);
+  let h=lv?`<div class="ch-source"><span class="ch-src-img">${imgGen(c)}</span><div><span>Source de ${nomObj(c,lv)} :</span><b>${F.gen[1]}</b><small>${gj>=0?'Touche « Voir la source » : il va clignoter 👀':'Pas encore sur ton plateau'}</small></div></div>`:'';
+  h+=`<p class="note" style="text-align:center;margin:0 0 8px">Tout ce que <b>${F.gen[1]}</b> peut donner en fusionnant :</p><div class="chaine">`;
   for(let l=1;l<=NMAX;l++){const vu=l===1||S.vus[c+':'+l];
     h+=`<div class="ch-et${vu?'':' inconnu'}${dem.has(l)?' demande':''}${l===lv?' ici':''}"><span class="ch-n">${l}</span>${imgObj(c,l)}<small>${nomObj(c,l)}</small>${dem.has(l)?'<em>Demandé !</em>':l===lv?'<em class="moi">Ici</em>':''}</div>`}
   h+=`</div><p class="note" style="text-align:center;margin:8px 0 0">${dem.size?'En vert : ce que tes clients attendent de cette famille.':'Aucun client ne demande cette famille pour le moment.'}</p>`;
-  modale(`${F.gen[0]} ${F.nom}`,h,[{txt:'Compris',cls:'vert'}])}
+  modale(`${F.gen[0]} ${F.nom}`,h,[{txt:lv&&gj>=0?'Voir la source':'Compris',cls:'vert',fn:lv&&gj>=0?()=>montrerSource(gj):undefined}])}
+/* fait clignoter l'appareil source sur le plateau quelques secondes */
+function montrerSource(j){const el=document.querySelectorAll('#plateau .case')[j];if(!el)return;el.classList.remove('source-flash');void el.offsetWidth;el.classList.add('source-flash');
+  clearTimeout(el._srcT);el._srcT=setTimeout(()=>el.classList.remove('source-flash'),4200)}
 
 /* ================= Fiche de l'objet sélectionné ================= */
 /* chances de l'appareil selon son amélioration (0 à 4) ; au maximum : bien plus de niveaux 3-5 et un rare jackpot au niveau max */
@@ -1112,7 +1123,8 @@ function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
   if(SPECIAUX[v.k]){F.innerHTML=`<div class="gros">${htmlCase(v).replace('obj special','')}</div><div class="txt"><b>${SPECIAUX[v.k].nom}</b><span>${SPECIAUX[v.k].aide}</span></div>`;return}
   if(v.k==='tresor'){F.innerHTML=`<div class="gros">${htmlCase(v).replace('obj tresor','')}</div><div class="txt"><b>Trésor du chef</b><span>Touche-le pour l'ouvrir : gemmes, pièces, énergie et une baguette !</span></div>`;return}
   const suiv=v.l<NMAX?`Fusionne pour obtenir ${icoObj(v.c,v.l+1)} ${nomObj(v.c,v.l+1)}.`:'Niveau max ! Fusionne-en deux pour un 🏆 Trésor du chef.';
-  F.innerHTML=`<div class="gros">${imgObj(v.c,v.l)}</div><div class="txt"><b>${nomObj(v.c,v.l)} (niv. ${v.l})</b><span>${v.b?'Dans une caisse : fusionne à côté pour l\'ouvrir.':suiv}</span></div>${v.b?'':`<button class="btn rouge" id="btnVendre">Vendre<small>+${valeurVente(v.l)} 🪙</small></button>`}`;
+  F.innerHTML=`<div class="gros">${imgObj(v.c,v.l)}</div><div class="txt"><b>${nomObj(v.c,v.l)} (niv. ${v.l})</b><span>${v.b?'Dans une caisse : fusionne à côté pour l\'ouvrir.':suiv}</span></div><button class="btn" id="btnSource" title="Astuce : reste appuyé sur un ingrédient"><span class="src-mini">${imgGen(v.c)}</span><small>Source</small></button>${v.b?'':`<button class="btn rouge" id="btnVendre">Vendre<small>+${valeurVente(v.l)} 🪙</small></button>`}`;
+  $('#btnSource').onclick=()=>montrerChaine(v.c,v.l);
   const b=$('#btnVendre');if(b)b.onclick=()=>vendre(choix)}
 
 /* Amélioration des appareils (5 niveaux) */

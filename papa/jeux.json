@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "60", "date": "2026-12-27", "changements": ["Quand on touche un ingrédient, un bouton « Source » montre l'appareil qui le fabrique (appui long sur l'ingrédient aussi).", "La fenêtre affiche l'appareil source en haut, puis toute la famille ; « Voir la source » le fait clignoter sur le plateau."] },
         { "version": "59", "date": "2026-12-27", "changements": ["Énergie limitée à 50 : quand elle est vide, elle revient toutes les heures (+5 du niveau 1 au 4, +10 du niveau 5 au 9, +20 dès le niveau 10), avec un compte à rebours.", "Moins d'énergie offerte : +20 par niveau gagné, et les cadeaux ne font plus dépasser 150.", "Recharge en gemmes : 40 💎."] },
         { "version": "58", "date": "2026-12-27", "changements": ["Appareil amélioré : gros badge doré ★2, ★3… bien visible sur le plateau.", "Quand un appareil amélioré sort un meilleur ingrédient, un message « ✨ Bonus de l'appareil » s'affiche avec des étincelles.", "Client bonus : sa carte clignote en continu et affiche « BONUS » avec ce qu'on gagne (💎 +9, ❓ Mystère, 🧰 Coffre…)."] },
         { "version": "57", "date": "2026-12-27", "changements": ["Reste appuyé sur un appareil (panier, fontaine…) ou sur un ingrédient : tu vois toute sa famille, du niveau 1 au niveau 10. Ce que tes clients demandent est en vert, ce que tu n'as pas encore découvert est en gris.", "Bouton « 🔍 Voir tout » dans la fiche de l'appareil."] },
