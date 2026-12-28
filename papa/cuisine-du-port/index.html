@@ -681,6 +681,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 
 <script src="art.js"></script>
 <script src="art_png.js"></script>
+<script src="calques_pays.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -726,7 +727,27 @@ function appliquerPays(id){const P=CUISINE_PAYS[id];preparerArt();
 const ORDRE=Object.keys(CH).filter(c=>!CH[c].event);
 const CLIENTS=[['👵','Mamie Rose'],['🧔','Marco'],['👩‍🦰','Léa'],['👨‍🦳','Albert'],['🧑‍🎤','Zoé'],['👮','Agent Paul'],['🧑‍✈️','Capitaine Yann'],['👩‍🍳','Chef Inès'],['🧒','Petit Tom'],['👱‍♀️','Chloé'],['🧑‍🦱','Karim'],['👴','Papy Jo'],['👩‍🎨','Margot'],['🧑‍🔧','Bastien'],['👸','Princesse Lou']];
 /* Rénovation : chapitres → travaux (emoji placé dans la scène) */
-const CHAPITRES=[
+/* ================= Restaurants par pays =================
+   Le pays en cours est lu dans la sauvegarde au chargement : changer de pays = sauvegarder puis recharger la page. */
+const PAYS_IDS=['fr','es','it','ma','in','jp','us','mx','br'];
+const RESTOS={
+  es:{resto:'La Bodega',lieux:[
+    ['La plaza','🌞',[['Ardoise des tapas','🪧'],['Tables en fer forgé','🪑'],['Grands parasols','⛱️'],['Pots de géraniums','🌺'],['Guirlande de lumières','💡'],['Enseigne La Bodega','🍴']]],
+    ['La salle de tapas','🫒',[['Comptoir à tapas','🫒'],['Jambons suspendus','🍖'],['Mur d’azulejos','🟦'],['Tabourets hauts','🪑'],['Guitare espagnole','🎸'],['Éventails décoratifs','🪭']]],
+    ['La cuisine','🔥',[['Grande poêle à paella','🥘'],['Tresses d’ail et piments','🌶️'],['Étagère à épices','🧂'],['Jarres d’huile d’olive','🏺'],['Fourneau à charbon','🔥'],['Machine à churros','🥨']]],
+    ['Le chiringuito','🏖️',[['Paillote du chiringuito','🛖'],['Transats','🏖️'],['Parasols de paille','⛱️'],['Glacière à boissons','🧊'],['Filet de volley','🏐'],['Barque de pêcheur','🚣']]],
+    ['Le patio andalou','🌿',[['Fontaine en mosaïque','⛲'],['Orangers en pots','🍊'],['Pots bleus fleuris','🪴'],['Bougainvillier','🌸'],['Banc en azulejos','🪑'],['Lanternes mauresques','🏮']]],
+    ['Le marché couvert','🎪',[['Étal de jambons','🍖'],['Étal de fruits','🍊'],['Stand de churros','🥨'],['Étal de fromages','🧀'],['Fanions de fête','🎉'],['Scène de flamenco','💃']]]]},
+  it:{resto:'La Trattoria',lieux:[
+    ['La piazza','⛲',[['Ardoise du menu','🪧'],['Tables à nappes à carreaux','🪑'],['Parasols','⛱️'],['Scooter garé','🛵'],['Guirlande de lumières','💡'],['Enseigne Trattoria','🍴']]],
+    ['La salle','🍝',[['Tables nappées','🍽️'],['Lustre en verre','🕯️'],['Comptoir à espresso','☕'],['Vitrine à gelato','🍨'],['Salamis suspendus','🧄'],['Fresque de Venise','🖼️']]],
+    ['La cuisine','🔥',[['Four à bois','🍕'],['Machine à pâtes','🍝'],['Bocaux de tomates','🍅'],['Meules de parmesan','🧀'],['Casseroles en cuivre','🍳'],['Pots de basilic','🌿']]],
+    ['La plage','🏖️',[['Cabines de plage','🏖️'],['Parasols rayés','⛱️'],['Kiosque à gelato','🍦'],['Barque colorée','🚣'],['Transats','🪑'],['Bar à citronnade','🍋']]],
+    ['Le jardin aux citrons','🍋',[['Citronniers','🍋'],['Pergola de vigne','🍇'],['Potager de tomates','🍅'],['Fontaine en pierre','⛲'],['Statue antique','🗿'],['Table sous la pergola','🍽️']]],
+    ['Le marché','🎪',[['Étal de pâtes fraîches','🍝'],['Étal de légumes','🥬'],['Stand de pizza','🍕'],['Étal de fromages','🧀'],['Guirlandes de fête','🎉'],['Fontaine de la place','⛲']]]]}};
+const PAYS_IDX=(()=>{try{const v=+(JSON.parse(localStorage.getItem(CLE))||{}).pays||0;return v>0&&RESTOS[PAYS_IDS[v]]?v:0}catch(e){return 0}})();
+const PAYS_ID=PAYS_IDS[PAYS_IDX],PRE=PAYS_IDX?PAYS_ID+'_':'';
+const CHAPITRES_FR=[
   {nom:'La terrasse',bonus:30,zone:0,travaux:[
     {id:'t1',nom:'Ardoise du menu',   ico:'🪧',cout:120},
     {id:'t2',nom:'Tables de bistrot', ico:'🪑',cout:250},
@@ -771,9 +792,12 @@ const CHAPITRES=[
     {id:'d6',nom:'Fontaine de la cheffe',ico:'⛲',cout:9900}]}
 ];
 /* travaux plus chers : ×3 au début, puis de plus en plus (il faut économiser) */
-CHAPITRES.forEach((ch,ci)=>ch.travaux.forEach((tr,n)=>{tr.cout=Math.round(tr.cout*(3+ci*.4+n*.1)/50)*50}));
+CHAPITRES_FR.forEach((ch,ci)=>ch.travaux.forEach((tr,n)=>{tr.cout=Math.round(tr.cout*(3+ci*.4+n*.1)/50)*50}));
+/* autres pays : mêmes paliers de prix que la France, de plus en plus chers à chaque pays */
+const CHAPITRES=!PAYS_IDX?CHAPITRES_FR:RESTOS[PAYS_ID].lieux.map((L,ci)=>({nom:L[0],bonus:CHAPITRES_FR[ci].bonus+PAYS_IDX*50,zone:ci,
+  travaux:L[2].map(([nom,ico],n)=>({id:PRE+'tpfbcd'[ci]+(n+1),nom,ico,cout:Math.round(CHAPITRES_FR[ci].travaux[n].cout*(1+PAYS_IDX*.3)/50)*50}))}));
 CHAPITRES.forEach(c=>c.travaux.forEach(t=>{t.x=50;t.y=60;t.t=30}));
-const ZONES=[{nom:'La terrasse',ico:'🌿',fond:'zone:0'},{nom:'La salle',ico:'🍽️',fond:'zone:1'},{nom:'La cuisine',ico:'🔥',fond:'zone:2'},
+const ZONES=PAYS_IDX?RESTOS[PAYS_ID].lieux.map((L,k)=>({nom:L[0],ico:L[1],fond:PAYS_ID+':zone:'+k})):[{nom:'La terrasse',ico:'🌿',fond:'zone:0'},{nom:'La salle',ico:'🍽️',fond:'zone:1'},{nom:'La cuisine',ico:'🔥',fond:'zone:2'},
   {nom:'La plage',ico:'🏖️',fond:'zone:3'},{nom:'Le jardin',ico:'🥕',fond:'zone:4'},{nom:'Le marché',ico:'🎪',fond:'zone:5'}];
 const TRAVAUX=CHAPITRES.flatMap(c=>c.travaux);
 /* Décorations rares : une par semaine de connexion complète (jour 7 récupéré) */
@@ -1528,6 +1552,7 @@ TRAVAUX.concat(RARES,EXCLUS).forEach(t=>{const p=POSE[t.id];if(!p)return;const[t
 /* Calques « studio » : objets peints par Gemini directement dans le décor (même lumière, même perspective).
    Position en % de l'image du décor : x, y, largeur, hauteur. Placés au pixel près sur le fond (background-size:cover). */
 const CALQUES={"t1": [59.15, 43.6, 17.42, 44.05, 0], "t2": [8.18, 54.39, 91.64, 40.1, 1], "t3": [6.5, 13.84, 87.37, 82.14, 2], "t4": [24.05, 51.64, 52.49, 30.06, 3], "t5": [0.19, 0.45, 99.62, 16.96, 4], "t6": [41.1, 7.29, 17.8, 20.54, 5], "p1": [0.19, 58.78, 92.05, 40.77, 6], "p2": [26.33, 5.21, 50.76, 91.67, 7], "p3": [10.92, 36.76, 29.29, 54.17, 8], "p4": [74.43, 45.98, 22.95, 47.32, 9], "p5": [38.7, 33.78, 25.63, 42.26, 10], "p6": [5.11, 20.39, 88.01, 50.52, 11], "f1": [23.67, 15.03, 19.44, 47.02, 12], "f2": [59.15, 19.2, 32.95, 42.56, 13], "f3": [28.63, 42.41, 53.12, 56.85, 14], "f4": [78.35, 19.2, 21.46, 80.36, 15], "f5": [39.58, 33.18, 19.92, 45.54, 16], "f6": [0.19, 17.11, 29.17, 82.44, 17], "b1": [4.86, 28.72, 31.82, 66.37, 18], "b2": [51.48, 25.45, 35.7, 68.75, 19], "b3": [32.01, 28.42, 41.13, 63.39, 20], "b5": [42.14, 16.52, 27.97, 50.89, 21], "b6": [60.16, 32.59, 35.61, 62.72, 22], "b4": [75.22, 34.97, 19.89, 64.58, 23], "c1": [28.09, 47.47, 50.63, 47.02, 24], "c2": [62.82, 22.84, 34.6, 53.2, 25], "c3": [7.42, 39.43, 28.5, 51.79, 26], "c4": [57.92, 41.29, 31.38, 33.26, 27], "c5": [22.32, 27.83, 20.01, 35.94, 28], "c6": [54.86, 0.45, 44.95, 99.11, 29], "d1": [4.14, 27.31, 38.45, 63.62, 30], "d2": [47.7, 26.64, 38.1, 63.69, 31], "d3": [40.12, 28.72, 19.38, 47.62, 32], "d6": [32.01, 38.84, 33.93, 60.71, 33], "d4": [69.51, 56.1, 25.0, 43.45, 34], "d5": [0.19, 0.45, 99.08, 31.55, 35]};
+Object.assign(CALQUES,window.CALQUES_PAYS||{});
 TRAVAUX.forEach(t=>{const c=CALQUES[t.id];if(c&&URL_ART['calque:'+t.id]){t.calque=c;t.x=c[0]+c[2]/2;t.y=c[1]+c[3]*.62}});
 const htmlCalque=(t,cls='')=>t.calque?`<img class="calque${cls}" data-c="${t.calque.slice(0,4).join(',')}" src="${URL_ART['calque:'+t.id]}" alt="${t.nom}" draggable="false" style="z-index:${Math.round(t.calque[1]+t.calque[3])}">`:'';
 function placerCalques(tous){document.querySelectorAll(tous?'img.calque':'img.calque:not([data-ok])').forEach(im=>{const P=im.offsetParent;if(!P)return;
@@ -1724,15 +1749,15 @@ const ETAPES=(()=>{const L=[];CHAPITRES.forEach((ch,ci)=>{L.push({k:'lieu',ci});
   /* 5 missions entre deux achats ; chaque mission = 1 à 3 objectifs à remplir EN MÊME TEMPS, objectifs qui grandissent */
   const types=['servir','produire','niveau','fusion','pieces','difficile','bonus'];
   ch.travaux.forEach((t,n)=>{L.push({k:'trav',t,ci});
-    if(n<ch.travaux.length-1)for(let j=0;j<5;j++){const f=1+n*.25+ci*.4,dur=n>=3?1:0,niv=Math.min(8,4+ci+dur);
-      const nb=ci===0&&n===0?(j<2?1:2):(j%3===2||n>=3?3:2),parts=[];
+    if(n<ch.travaux.length-1)for(let j=0;j<5;j++){const cE=ci+PAYS_IDX*2,f=1+n*.25+cE*.4,dur=n>=3?1:0,niv=Math.min(8,4+Math.min(ci+PAYS_IDX,4)+dur);
+      const nb=!PAYS_IDX&&ci===0&&n===0?(j<2?1:2):(j%3===2||n>=3?3:2),parts=[];
       for(let s=(j*3+n*2+ci)%7,g=0;parts.length<nb&&g<14;s++,g++){const type=types[s%7];
-        if(parts.some(p=>p.type===type)||(type==='difficile'&&ci===0&&n<2))continue;
-        const obj={servir:Math.round((5+ci*2)*f),produire:Math.round((25+ci*10)*f),niveau:1+dur,fusion:Math.round((20+ci*8)*f),
-          pieces:Math.round((400+ci*300)*f/50)*50,difficile:1+dur+(ci>>1),bonus:1+(ci>>1)}[type];
+        if(parts.some(p=>p.type===type)||(type==='difficile'&&!PAYS_IDX&&ci===0&&n<2))continue;
+        const obj={servir:Math.round((5+cE*2)*f),produire:Math.round((25+cE*10)*f),niveau:1+dur,fusion:Math.round((20+cE*8)*f),
+          pieces:Math.round((400+cE*300)*f/50)*50,difficile:Math.min(4,1+dur+(cE>>1)),bonus:Math.min(3,1+(cE>>1))}[type];
         parts.push({type,obj,niv})}
-      L.push({k:'defi',id:`m${ci}_${n}_${j}`,ci,parts})}});
-  L.push({k:'coffre',id:'c'+ci,ci})});return L})();
+      L.push({k:'defi',id:`${PRE}m${ci}_${n}_${j}`,ci,parts})}});
+  L.push({k:'coffre',id:PRE+'c'+ci,ci})});return L})();
 const etapeFaite=e=>e.k==='lieu'||(e.k==='trav'?!!S.decos[e.t.id]:!!(S.etapes&&S.etapes[e.id]));
 const etapeActuelle=()=>ETAPES.findIndex(e=>!etapeFaite(e));
 const valDefi=(type,e)=>{const C=S.cumul||{};return type==='niveau'?(C['niv'+(e?e.niv:4)]||0):type==='fusion'?(C.fusion||0):(C[type]||0)};
@@ -1767,9 +1792,17 @@ function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92;let row=0
   const ic=cur<0?pts.length-1:ETAPES.slice(0,cur).filter(e=>e.k!=='lieu').length;
   let d2='';if(ic>0){d2=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<=ic;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d2+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}}
   const tot=row*H;const nb=ETAPES.filter(e=>e.k!=='lieu'),faits=nb.filter(etapeFaite).length;
-  return`<h2 style="margin-top:12px">${PAYS[0].plat} Parcours de France <small>${faits} / ${nb.length}</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
+  return`<h2 style="margin-top:12px">${PAYS[PAYS_IDX].plat} Parcours : ${PAYS[PAYS_IDX].nom} <small>${faits} / ${nb.length}</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
     <div class="parcours" style="height:${tot}px"><svg viewBox="0 0 100 ${tot}" preserveAspectRatio="none" style="height:${tot}px"><path class="pc-ch" d="${d}"/>${d2?`<path class="pc-ch fait" d="${d2}"/>`:''}</svg>${h}</div>
-    ${cur<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Tout le restaurant est rénové ! Bientôt l’Italie 🍝</p>':''}`}
+    ${cur<0?htmlFinPays():''}`}
+/* fin du restaurant : départ vers le pays suivant (si son restaurant existe) */
+const paysSuivant=()=>{const k=PAYS_IDX+1;return PAYS[k]&&RESTOS[PAYS[k].id]?k:-1};
+function htmlFinPays(){const k=paysSuivant();
+  return k<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Tout le restaurant est rénové ! La suite du tour du monde arrive bientôt ✈️</p>'
+    :`<p class="vide" style="text-align:center;font-weight:800;padding:12px 12px 4px">Tout le restaurant est rénové, bravo !</p><button class="btn vert" data-voyage="${k}" style="display:block;margin:0 auto 14px;font-size:17px">✈️ Partir : ${PAYS[k].drapeau} ${PAYS[k].nom}</button>`}
+function voyager(k){const p=PAYS[k];if(!p||k!==paysSuivant())return;
+  modale(`${p.drapeau} Direction ${p.nom} !`,`<div class="grand">✈️</div><p style="text-align:center">Ton nouveau restaurant : <b>${p.resto}</b>.<br>${p.desc}</p><p class="note" style="text-align:center;margin:0">Tes ingrédients, tes appareils et ton niveau te suivent. Les recettes deviennent celles du pays !</p>`,
+    [{txt:'Plus tard'},{txt:'On part !',cls:'vert',fn:()=>{S.pays=k;sauver();SON.niveau&&SON.niveau();setTimeout(()=>location.reload(),300)}}])}
 function actionEtape(k){const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
   if(k!==cur){toast(etapeFaite(e)?'Étape déjà terminée ✔':'Termine d’abord l’étape où se trouve la cheffe');SON.non();return}
   S.etapes=S.etapes||{};
@@ -1788,7 +1821,7 @@ const PAYS=[
   {id:'us',nom:'États-Unis',drapeau:'🇺🇸',plat:'🍔',resto:'Le Diner',desc:'Burgers, pancakes et milk-shakes.',x:22,y:27},
   {id:'mx',nom:'Mexique',drapeau:'🇲🇽',plat:'🌮',resto:'La Taqueria',desc:'Tacos, guacamole et churros.',x:18.5,y:39},
   {id:'br',nom:'Brésil',drapeau:'🇧🇷',plat:'🥩',resto:'La Churrascaria',desc:'Grillades, fruits exotiques et brigadeiros.',x:32,y:56}];
-const paysActuel=()=>Math.max(0,Math.min(PAYS.length-1,(S&&S.pays)||0)); /* seul le restaurant de France est ouvert pour l’instant */
+const paysActuel=()=>PAYS_IDX; /* pays lu au chargement (voir RESTOS) */
 function ouvrirCarte(){const pa=paysActuel(),fini=CHAPITRES.filter(c=>c.travaux.every(t=>S.decos[t.id])).length;SON.pose&&SON.pose();
   /* tracé du parcours : segments entre pays ; Japon → États-Unis passe par le bord de la carte (Pacifique) */
   let seg='';for(let k=0;k<PAYS.length-1;k++){const a=PAYS[k],b=PAYS[k+1],cl=k<pa?'fait':'';
@@ -1806,7 +1839,9 @@ function ouvrirCarte(){const pa=paysActuel(),fini=CHAPITRES.filter(c=>c.travaux.
     el.querySelector('.cm-info').innerHTML=`<div class="cm-drap">${p.plat}</div><div><b>${p.resto}</b> <span class="sous">· ${p.drapeau} ${p.nom}</span><br><span class="sous">${p.desc}</span><br>${
       st==='actuel'?`<span class="cm-etat ok">En cours : ${fini}/6 lieux rénovés</span><div class="barre"><i style="width:${fini/6*100}%"></i></div>`:
       st==='fait'?'<span class="cm-etat ok">✔ Restaurant terminé</span>':
-      k===pa+1?'<span class="cm-etat">🔒 S’ouvre quand ton restaurant actuel est entièrement rénové</span>':'<span class="cm-etat">🔒 Prochaine étape du voyage… bientôt !</span>'}</div>`};
+      k===paysSuivant()&&etapeActuelle()<0?`<button class="btn vert cm-voyage" style="margin-top:6px">✈️ Partir : ${p.nom}</button>`:
+      k===pa+1?'<span class="cm-etat">🔒 S’ouvre quand ton restaurant actuel est entièrement rénové</span>':'<span class="cm-etat">🔒 Prochaine étape du voyage… bientôt !</span>'}</div>`;
+    const bv=el.querySelector('.cm-voyage');if(bv)bv.onclick=()=>{el.remove();voyager(k)}};
   info(pa);
   el.querySelectorAll('.pin').forEach(b=>b.onclick=()=>{info(+b.dataset.pays);SON.pose&&SON.pose()});
   el.querySelector('.cm-x').onclick=()=>{el.classList.add('sort');setTimeout(()=>el.remove(),250)};
@@ -1891,7 +1926,7 @@ function construire(){const Pn=$('#panneau');let h='';
   if(onglet==='resto'){const ci=chapitreActuel(),za=zoneActuelle();if(zoneVue===null||zoneVue>za)zoneVue=za;
     /* aperçu du lieu + boutons pour revoir les lieux déjà débloqués */
     const u=URL_ART[ZONES[zoneVue].fond];
-    h+=`<button class="btn carte-btn" data-carte="1">🌍 Tour du monde du chef <small>${PAYS[0].plat} ${CHAPITRES.filter(c=>c.travaux.every(t=>S.decos[t.id])).length}/6</small></button>`;
+    h+=`<button class="btn carte-btn" data-carte="1">🌍 Tour du monde du chef <small>${PAYS[PAYS_IDX].plat} ${CHAPITRES.filter(c=>c.travaux.every(t=>S.decos[t.id])).length}/6</small></button>`;
     h+=`${za>0?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ZONES.slice(0,za+1).map((z,k)=>`<button class="btn ${k===zoneVue?'vert':''}" data-zone="${k}" style="flex:1 1 30%;padding:6px 4px;font-size:13px">${z.ico} ${z.nom}</button>`).join('')}</div>`:''}
       <div class="apercu"${u?` style="background-image:url('${u}')"`:''}>${htmlDecos(false,zoneVue)}</div>`;
     h+=htmlParcours();Pn.innerHTML=h;
@@ -2012,7 +2047,7 @@ function start(data){
   $('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(b)servir(+b.dataset.client)});
   $('#onglets').addEventListener('click',e=>{const b=e.target.closest('[data-onglet]');if(b)changerOnglet(b.dataset.onglet)});
   $('#panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
-    if(d.carte)ouvrirCarte();else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
+    if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
     else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.livre){livrePays=d.livre;cle=''}
