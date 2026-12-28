@@ -1749,7 +1749,7 @@ const ETAPES=(()=>{const L=[];CHAPITRES.forEach((ch,ci)=>{L.push({k:'lieu',ci});
   /* 5 missions entre deux achats ; chaque mission = 1 à 3 objectifs à remplir EN MÊME TEMPS, objectifs qui grandissent */
   const types=['servir','produire','niveau','fusion','pieces','difficile','bonus'];
   ch.travaux.forEach((t,n)=>{L.push({k:'trav',t,ci});
-    if(n<ch.travaux.length-1)for(let j=0;j<5;j++){const cE=ci+PAYS_IDX*2,f=1+n*.25+cE*.4,dur=n>=3?1:0,niv=Math.min(8,4+Math.min(ci+PAYS_IDX,4)+dur);
+    if(n<ch.travaux.length-1)for(let j=0;j<5;j++){const cE=ci+PAYS_IDX,f=1+n*.25+cE*.4,dur=n>=3?1:0,niv=Math.min(8,4+Math.min(ci+PAYS_IDX,4)+dur);
       const nb=!PAYS_IDX&&ci===0&&n===0?(j<2?1:2):(j%3===2||n>=3?3:2),parts=[];
       for(let s=(j*3+n*2+ci)%7,g=0;parts.length<nb&&g<14;s++,g++){const type=types[s%7];
         if(parts.some(p=>p.type===type)||(type==='difficile'&&!PAYS_IDX&&ci===0&&n<2))continue;
