@@ -43,6 +43,8 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "90", "date": "2026-12-29", "changements": ["Fenêtre « Quoi de neuf ? » : les joueurs déjà avancés voient les nouveautés à l’ouverture du jeu."] },
+        { "version": "89", "date": "2026-12-29", "changements": ["Roue de la chance : après chaque nouvel aliment, on lance une roue pour gagner un cadeau au hasard ; plus l’aliment est difficile, plus les cadeaux sont gros.", "Une fenêtre d’aide explique le double-toucher : il sert la commande entièrement (1 plat) ou à moitié (2 plats)."] },
         { "version": "88", "date": "2026-12-29", "changements": ["Commande en 2 plats : touche 2 fois un aliment entouré de vert pour l’envoyer tout de suite au client (il affiche ✔ « déjà reçu »)."] },
         { "version": "87", "date": "2026-12-29", "changements": ["Quand une recette se débloque, grande animation « Recette réussie ! » avec confettis avant d’ouvrir la fiche."] },
         { "version": "86", "date": "2026-12-29", "changements": ["Dès qu’on a assez de pièces, la recette suivante se découvre toute seule (plus besoin de toucher « Découvrir ! »)."] },
