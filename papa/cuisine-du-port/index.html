@@ -147,7 +147,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .onglets button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0;border-radius:14px;font-size:11.5px;font-weight:900;color:var(--blanc);position:relative;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .onglets button i{font-style:normal;font-size:22px;text-shadow:none}
 .onglets button.on{background:rgba(255,255,255,.95);color:var(--bois-fonce);text-shadow:none}
-.pastille::after{content:"!";position:absolute;top:0;right:18%;width:16px;height:16px;border-radius:50%;background:var(--rouge);color:var(--blanc);font-size:11px;display:grid;place-items:center}
+.pastille::after{content:attr(data-n);position:absolute;top:0;right:18%;width:16px;height:16px;border-radius:50%;background:var(--rouge);color:var(--blanc);font-size:11px;display:grid;place-items:center}
 
 /* Effets */
 .flot{position:fixed;pointer-events:none;font-family:var(--f-titre);font-weight:700;font-size:18px;color:var(--blanc);text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 4px rgba(0,0,0,.25);transform:translate(-50%,-50%);animation:monte 1s ease-out forwards;z-index:30;white-space:nowrap}
@@ -201,10 +201,11 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .carnet-tete{display:flex;align-items:center;gap:8px;margin:4px 0}.carnet-tete>div{flex:1;text-align:center}
 .carnet-tete b{display:block;font-family:var(--f-titre);font-size:20px}.carnet-tete small{font-weight:800;color:#8a6a45}.carnet-tete .btn{padding:8px 14px}
 .carnet{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tout-recup{width:100%;margin:0 0 10px;font-size:17px;padding:12px}
 .chap-futur{background:#fff3d6;border-radius:12px;padding:8px 10px;margin:4px 0 6px;text-align:center;font-size:13px;font-weight:700}
 .carte-fr{position:relative;width:100%;max-width:420px;aspect-ratio:1/1;margin:0 auto}.carte-fr svg{position:absolute;inset:0;width:100%;height:100%}.carte-fr path{fill:#e9f5e1;stroke:#7fb26a;stroke-width:1;stroke-linejoin:round}
 .tampon{position:absolute;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:3px dashed #b9b1a3;background:#fffdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:0;cursor:pointer;filter:grayscale(1);opacity:.75}
-.tampon span{font-size:22px;line-height:1}.tampon small{font-size:10px;font-weight:900;color:#7a6a55}.tampon.encours{filter:none;opacity:1;border-color:#f2a541}
+.tampon span{font-size:22px;line-height:1}.tampon em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font-style:normal;font-size:10px;font-weight:900;color:#4a3a28;background:rgba(255,253,248,.85);border-radius:6px;padding:0 4px}.tampon.ok em{transform:translateX(-50%) rotate(12deg)}.tampon small{font-size:10px;font-weight:900;color:#7a6a55}.tampon.encours{filter:none;opacity:1;border-color:#f2a541}
 .tampon.ok{filter:none;opacity:1;border:3px solid #d7263d;background:#ffe9ec;transform:translate(-50%,-50%) rotate(-12deg);box-shadow:0 0 0 3px #fff inset}.tampon.ok small{color:#d7263d;font-size:13px}
 .mk-record{margin:8px auto 0;background:#fff3c4;border-radius:12px;padding:8px 10px;text-align:center;font-weight:800;font-size:16px}.mk-record small{display:block;font-weight:700;font-size:12px;opacity:.75}.mk-record.egal{background:#e6f2ff}
 .mk-pal.mk-nouv{background:#ffe08a;border-radius:10px;padding:4px 8px}
@@ -272,7 +273,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .fete .fx-mult .btn{margin:0;min-width:0;flex:1;max-width:150px;padding-left:8px;padding-right:8px;font-size:15px}
 .fete .fx-pub{background:linear-gradient(#ffb43d,#f08a12);color:#fff;box-shadow:0 4px 0 #b9600a}
 .fete .fx-mult .btn b{font-size:18px}.fete .fx-mult .btn[disabled]{filter:grayscale(1);opacity:.5}
-.fete .fx-mult+.fx-ok{min-width:0;padding:6px 18px;font-size:14px;background:#d9c7a6;box-shadow:0 3px 0 #b49c74;color:#5b3a17}
+.fete .fx-mult+.fx-ok{min-width:0;padding:9px 26px;font-size:16px;margin-top:10px}
 .fx-recomp span.fx-x{animation:fxGros .6s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes fxGros{0%{transform:scale(1)}40%{transform:scale(1.5);background:#fff3b0}100%{transform:scale(1.12);background:#fff3b0}}
 .fx-badge{position:absolute;z-index:3;top:46%;left:50%;transform:translate(-50%,-50%);font-family:var(--f-titre);font-size:64px;color:#ffcf2e;text-shadow:0 4px 0 #c45a00,0 0 18px rgba(255,200,0,.8);pointer-events:none;animation:fxBadge 1.3s both}
@@ -744,7 +745,10 @@ const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e
 /* recharge : une fois par heure, +10 à tous les niveaux, jusqu'à 50 */
 const gainHeure=()=>10;
 /* énergie GRATUITE (niveaux, cadeaux, coffres, réveils, pubs) plafonnée à 150 : au-delà, elle est perdue. Seuls les achats (gemmes, boutique) dépassent le plafond */
-function gagnerEnergie(n){const av=S.energie;if(S.energie<E_PLAFOND)S.energie=Math.min(E_PLAFOND,S.energie+n);if(S.energie-av<n)setTimeout(()=>toast(`⚡ Réserve pleine : ${E_PLAFOND} max en énergie gratuite`),600);return S.energie-av}
+const RESERVE_MAX=150;
+function gagnerEnergie(n){const av=S.energie;if(S.energie<E_PLAFOND)S.energie=Math.min(E_PLAFOND,S.energie+n);const reste=n-(S.energie-av);
+  if(reste>0){const r0=S.reserveE||0;S.reserveE=Math.min(RESERVE_MAX,r0+reste);const mis=S.reserveE-r0;setTimeout(()=>toast(mis>0?`⚡ +${mis} mis en réserve (${S.reserveE} ⚡) : ils reviennent dès que ton énergie baisse`:`⚡ Réserve pleine (${RESERVE_MAX} max)`),600)}return S.energie-av}
+function viderReserve(){if(!S.reserveE||S.energie>=E_PLAFOND)return;const k=Math.min(S.reserveE,E_PLAFOND-S.energie);S.energie+=k;S.reserveE-=k}
 const MOUV_REDUIT=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= Contenu ================= */
@@ -1023,7 +1027,7 @@ function vibrer(ms){if(!S.vib)return;try{navigator.vibrate&&navigator.vibrate(ms
 /* ================= Énergie ================= */
 function majEnergie(){const now=Date.now();if(S.energie>=E_MAX){S.energieT=now;return}
   while(now-S.energieT>=E_REGEN&&S.energie<E_MAX){S.energie=Math.min(E_MAX,S.energie+gainHeure());S.energieT+=E_REGEN}if(S.energie>=E_MAX)S.energieT=now}
-function depenserEnergie(){if(illimite())return true;if(S.energie<1){modaleEnergie();return false}S.energie--;if(S.energie===E_MAX-1)S.energieT=Date.now();return true}
+function depenserEnergie(){if(illimite())return true;viderReserve();if(S.energie<1){modaleEnergie();return false}S.energie--;if(S.energie===E_MAX-1)S.energieT=Date.now();return true}
 
 /* ================= Plateau ================= */
 const P=$('#plateau');let choix=-1;
@@ -1393,7 +1397,9 @@ function animerAmelio(c,av,ap){const R=(a,b)=>a+Math.random()*(b-a),g=CH[c];
   el.querySelector('.btn').onclick=fermer;setTimeout(()=>{el.onclick=e=>{if(e.target===el)fermer()}},1800)}
 
 /* ================= Clients et commandes ================= */
-function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCMD,2+Math.floor(S.niveau/2));
+/* un appareil est-il posé sur le plateau ? (sinon ses plats ne sont pas commandés) */
+const genSur=c=>S.grille.some(v=>v&&v.k==='gen'&&v.c===c);
+function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U=U1.length?U1:U0;const lmax=Math.min(NCMD,2+Math.floor(S.niveau/2));
   /* 3 profils : facile (50 %) = 1 petit plat ; moyen (33 %) = plat du milieu, parfois 2 ; difficile (17 %) = 2 plats dont un proche du max.
      Les niveaux 9-10 sont des chefs-d'œuvre (livre + trésor), jamais commandés. Le prix suit la difficulté. */
   const x=Math.random(),prof=S.niveau<3?'facile':x<.5?'facile':x<.83?'moyen':'difficile',mid=Math.max(3,Math.round((2+lmax)/2)),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1418,7 +1424,7 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
     pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
   /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
-  const mixD=S.four?MIXTES.filter(mixDispo):[],mixV=mixD.filter(m=>m.ing.every(([c,l])=>S.vus[c+':'+l])),mixOk=mixV.length?mixV:mixD.slice().sort((a,b)=>a.ing.reduce((t,x)=>t+x[1],0)-b.ing.reduce((t,x)=>t+x[1],0)).slice(0,1);
+  const mixD=S.four?MIXTES.filter(mixDispo).filter(m=>m.ing.every(([c])=>genSur(c))):[],mixV=mixD.filter(m=>m.ing.every(([c,l])=>S.vus[c+':'+l])),mixOk=mixV.length?mixV:mixD.slice().sort((a,b)=>a.ing.reduce((t,x)=>t+x[1],0)-b.ing.reduce((t,x)=>t+x[1],0)).slice(0,1);
   if(!vip&&mixOk.length&&Math.random()<.25&&!S.clients.some(c=>c&&c.gourmet)){const m=mixOk[Math.floor(Math.random()*mixOk.length)];
     return{av:p[0],nom:p[1],req:[{m:m.id}],pieces:prixMix(m),xp:xpMix(m),vip:false,fin:0,gourmet:true,prof:'difficile'}}
   return{av:p[0],nom:p[1],req,pieces,xp,vip,prof,fin:vip?Date.now()+600e3:0}}
@@ -1511,7 +1517,7 @@ function aideCommande(manque){let h='';
     S.grille.forEach(v=>{if(v&&v.k==='it'&&v.c===r.c&&!v.b&&v.l<r.l)best=Math.max(best,v.l)});
     const et=[];for(let l=1;l<=r.l;l++)et.push(`<span class="et${l<=best?' ok':''}${l===r.l?' but':''}">${imgObj(r.c,l)}<i>${l}</i></span>`);
     h+=`<div class="aide-c"><div class="aide-t">${imgObj(r.c,r.l)}<span><b>${nomObj(r.c,r.l)}</b> · niveau ${r.l}</span></div>
-      <div class="aide-l"><span class="num">1</span><span class="mini">${imgGen(r.c)}</span><span>Touche <b>${C.gen[1]}</b>${gi<0?'<small> (pas encore sur ton plateau)</small>':''}</span></div>
+      <div class="aide-l"><span class="num">1</span><span class="mini">${imgGen(r.c)}</span><span>Touche <b>${C.gen[1]}</b>${gi<0?`<small> (pas encore sur ton plateau${(S.enAttente||[]).includes(r.c)?' : libère une case, il s’installera tout seul':''})</small>`:''}</span></div>
       <div class="aide-l"><span class="num">2</span><span>Fusionne 2 objets identiques, jusqu’au niveau ${r.l} :</span></div>
       <div class="aide-ch">${et.join('<em>›</em>')}</div>${best?`<p class="note" style="margin:6px 0 0;text-align:center">✔ Tu as déjà le niveau ${best} sur le plateau</p>`:''}</div>`});
   modale('Comment faire ?',h,[{txt:'Fermer',cls:'sec'},{txt:'Montre-moi !',cls:'vert',fn:()=>montrerIndices(manque)}])}
@@ -1561,7 +1567,7 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
 function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour,2600);setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
   /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
-  const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;if(S.niveau%5===0){S.marche=(S.marche||0)+1;setTimeout(attendreMarche,5000)}
+  const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;if(S.niveau%5===0)S.marche=(S.marche||0)+1;
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
   nouv.forEach(c=>{const j=caseLibreProche(Math.floor(NB/2));if(j>=0){S.grille[j]=gen(c);place+=`<p style="text-align:center">Nouvel appareil : <b>${CH[c].gen[0]} ${CH[c].gen[1]}</b><br>Famille ${CH[c].nom} débloquée !</p>`}else{S.enAttente=(S.enAttente||[]).concat(c);place+=`<p style="text-align:center">Nouvel appareil : ${CH[c].gen[0]} — libère une case pour le recevoir.</p>`}});
   calculerDemandes();rendrePlateau();SON.niveau();vibrer(60);
@@ -1622,11 +1628,11 @@ function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
     tp.textContent=Math.max(0,Math.ceil(reste/1000));
     if(reste<=0){fini=true;terminer();return}requestAnimationFrame(boucle)}
   function terminer(){objs.forEach(o=>o.d.remove());
-    const f=1+S.niveau/5,rec0=S.stats.marche||0,record=score>rec0&&rec0>0,egal=score===rec0&&score>0,rec={p:Math.round(score*8*f/10)*10,g:(score>=10?Math.floor(score/6):0)+(record?10:0),e:Math.min(30,score)};if(score>=25)rec.joker=1;
+    const f=1+S.niveau/5,rec0=S.stats.marche||0,record=score>rec0&&rec0>0,egal=score===rec0&&score>0,rec={p:Math.round(score*5*(1+S.niveau/10)/10)*10,g:(score>=10?Math.floor(score/6):0)+(record?10:0),e:Math.min(15,Math.ceil(score/2))};if(score>=25)rec.joker=1;
     Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});
     setTimeout(()=>{el.remove();if(score>0){donner(rec);const cx=innerWidth/2,cy=innerHeight/2;if(rec.p)volerVers('🪙',cx,cy,'#pieces',8);if(rec.g)setTimeout(()=>volerVers('💎',cx,cy,'#gemmes',6),250);if(rec.e)setTimeout(()=>volerVers('⚡',cx,cy,'#energie',5),450)}S.stats.marche=Math.max(rec0,score);sauver();majUI();SON.niveau&&SON.niveau();
       const pro=score<10?`Encore <b>${10-score}</b> points pour gagner des 💎 la prochaine fois !`:score<25?`Encore <b>${25-score}</b> points pour le 🃏 joker !`:'Score parfait de chef !';
-      modale(score>=25?'🏆 Champion du marché !':score>=10?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b></p>${record?`<div class="mk-record">🎉 Nouveau record ! <b>+10 💎</b><small>ancien record : ${rec0}</small></div>`:egal?`<div class="mk-record egal">🤝 Record égalé ! Encore 1 point la prochaine fois</div>`:''}${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">${pro}</p>`,[{txt:'Super !',cls:'vert'}])},500)}
+      modale(score>=25?'🏆 Champion du marché !':score>=10?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b></p>${record?`<div class="mk-record">🎉 Nouveau record ! <small>dont <b>+10 💎</b> de bonus record (ancien record : ${rec0})</small></div>`:egal?`<div class="mk-record egal">🤝 Record égalé ! Encore 1 point la prochaine fois</div>`:''}${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">${pro}</p>`,[{txt:'Super !',cls:'vert'}])},500)}
 }
 /* ================= Mini-jeu : Quiz du chef (1 fois par jour, sur les vraies recettes découvertes) ================= */
 const quizDispo=()=>TRAVAUX.some(t=>S.decos[t.id])&&S.quizJour!==jourCle();
@@ -1677,6 +1683,7 @@ const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" a
 const DIFF=['','Facile','Moyen','Avancé'];
 /* carte de France à tamponner : un tampon par région terminée, cadeaux à 3 / 6 / 9 / 13 tampons */
 const POS_CARTE={quo:[30,47],bzh:[11,33],nor:[33,19],nrd:[54,6],par:[50,25],als:[86,24],bgn:[69,41],lyo:[80,59],auv:[52,60],pro:[73,81],azu:[93,88],sdo:[31,74],bsq:[20,91]};
+const NOM_CARTE={quo:'Chez toi',bzh:'Bretagne',nor:'Normandie',nrd:'Nord',par:'Paris',als:'Alsace',bgn:'Bourgogne',lyo:'Lyon · Alpes',auv:'Auvergne',pro:'Provence',azu:'Côte d’Azur',sdo:'Sud-Ouest',bsq:'Pays basque'};
 const PALIERS_CARTE=[[3,50],[6,100],[9,150],[13,300]];
 const chapFini=ch=>ch.travaux.every(t=>S.decos[t.id]),nbTampons=()=>CHAPITRES.filter(chapFini).length;
 function verifierCarte(){S.carteP=S.carteP||0;const n=nbTampons();PALIERS_CARTE.forEach(([k,g],i)=>{if(n>=k&&S.carteP<=i){S.carteP=i+1;S.gemmes+=g;sauver();majUI();
@@ -1684,7 +1691,7 @@ function verifierCarte(){S.carteP=S.carteP||0;const n=nbTampons();PALIERS_CARTE.
 function htmlCarteFrance(){if(PAYS_IDX)return'';const n=nbTampons(),pal=PALIERS_CARTE.find(([k])=>n<k);
   return`<h2>🗺️ Ma carte de France <small>${n} / ${CHAPITRES.length} tampons</small></h2><div class="carte-fr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 30 L30 16 L52 2 L66 12 L90 18 L86 44 L94 66 L88 80 L70 84 L58 96 L34 94 L22 96 L26 74 L22 52 L6 40 Z" /><path d="M93 82 L97 88 L94 96 L91 90 Z"/></svg>
     ${CHAPITRES.map((ch,i)=>{const c=CHAPITRES_FR_IDS[i],p=POS_CARTE[c]||[50,50],nf=ch.travaux.filter(t=>S.decos[t.id]).length,ok=nf===ch.travaux.length;
-      return`<button class="tampon${ok?' ok':nf?' encours':''}" data-chap="${i}" style="left:${p[0]}%;top:${p[1]}%" title="${ch.nom}"><span>${ch.ico}</span><small>${ok?'✔':nf+'/'+ch.travaux.length}</small></button>`}).join('')}</div>
+      return`<button class="tampon${ok?' ok':nf?' encours':''}" data-chap="${i}" data-defile="1" style="left:${p[0]}%;top:${p[1]}%" title="${ch.nom}"><span>${ch.ico}</span><small>${ok?'✔':nf+'/'+ch.travaux.length}</small><em>${NOM_CARTE[c]||ch.nom}</em></button>`}).join('')}</div>
     <p class="note" style="text-align:center;margin:4px 0 10px">Termine une région pour la tamponner${pal?` · <b>${pal[0]} tampons</b> = <b>+${pal[1]} 💎</b>`:' · carte complète, bravo grand chef ! 🏆'}</p>`}
 /* recette du jour : une des recettes déjà découvertes, la même toute la journée ; +15 💎 si on la cuisine ce jour-là */
 const recetteDuJour=()=>{let L=TRAVAUX.filter(t=>S.decos[t.id]);if(L.length<2)return null;L=L.slice(0,-1);const j=jourCle();let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]};
@@ -1918,8 +1925,9 @@ function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Mat
     el.querySelectorAll('.fx-recomp span').forEach((s,k)=>{const c=chips[k];if(!c)return;s.innerHTML=`${c[0]} ${c[1]}`;s.classList.remove('fx-x');void s.offsetWidth;s.classList.add('fx-x')});
     const b=document.createElement('div');b.className='fx-badge';b.textContent=`×${m} !`;el.querySelector('.fx-carte').appendChild(b);
     if(S.son){SON.niveau();for(let k=0;k<5;k++)setTimeout(()=>SON.piece(),150+k*90)}vibrer(80);sauver();majUI()};
-  if(gemOk)el.querySelector('.fx-gem').onclick=ev=>{ev.stopPropagation();if(S.gemmes<cout){toast('Pas assez de 💎');return}S.gemmes-=cout;appliquer(MULT_GEM)};
-  el.querySelector('.fx-pub').onclick=ev=>{ev.stopPropagation();if(pubsRestantes()<=0){toast(`Plus de pub aujourd'hui`);return}
+  const tropTot=()=>Date.now()-t0<2200;/* les boutons apparaissent en animation : pas de clic par accident */
+  if(gemOk)el.querySelector('.fx-gem').onclick=ev=>{ev.stopPropagation();if(tropTot())return;if(S.gemmes<cout){toast('Pas assez de 💎');return}S.gemmes-=cout;appliquer(MULT_GEM)};
+  el.querySelector('.fx-pub').onclick=ev=>{ev.stopPropagation();if(tropTot())return;if(pubsRestantes()<=0){toast(`Plus de pub aujourd'hui`);return}
     el.style.visibility='hidden';pub(`gains ×${MULT_PUB}`,()=>{el.style.visibility='';appliquer(MULT_PUB)});
     /* pub fermée sans la regarder jusqu'au bout → on réaffiche la carte */
     const iv=setInterval(()=>{if(el.style.visibility===''||!el.isConnected){clearInterval(iv);return}if(!$('#pubN')){clearInterval(iv);el.style.visibility=''}},400)}}
@@ -1979,7 +1987,7 @@ function annoncerMission(){if(!tutoFini()||!$('#modale').hidden||document.queryS
     modale('🎯 Nouvelle mission !',`<div class="ms">${e.rn?`<p class="ms-rn">Pour avancer vers <b>${e.rn}</b></p>`:''}${e.parts.map(p=>`<div class="ms-obj"><span class="ms-ico">${icoPart(p)}</span><div><b>${txtPart(p)}</b><small>${aidePart(p)}</small></div></div>`).join('')}
       ${e.parts.length>1?'<p class="ms-note">Les objectifs avancent tous en même temps.</p>':''}<div class="recomp"><span>Récompense : ${txtRec(r)}</span></div><p class="ms-note">Ta progression s’affiche en haut de l’écran 👆</p></div>`,[{txt:'C’est parti !',cls:'vert'}])}
   else modale('📖 Prochaine recette !',`<div class="ms"><div class="ms-obj"><span class="ms-ico">${imgRec(e.t,44)}</span><div><b>${e.t.nom}</b><small>Il te faut <b>${fmt(e.t.cout)} 🪙</b> pour la découvrir. Sers des clients pour gagner des pièces, puis touche le bandeau en haut.</small></div></div></div>`,[{txt:'C’est parti !',cls:'vert'}])}
-const recDefi=e=>({g:e.parts.length+(e.ci>>1),e:8*e.parts.length+e.ci*2});
+const recDefi=e=>({g:2+e.parts.length+(e.ci>>1),p:Math.round((20+10*e.parts.length)*(1+e.ci*.3)/10)*10,e:8*e.parts.length+e.ci*2});
 /* progression d'un objectif : compté à partir du moment où la mission devient la mission en cours */
 function baseDefi(e){S.etapesBase=S.etapesBase||{};let chg=false;e.parts.forEach((p,i)=>{const c=e.id+'_'+i;if(S.etapesBase[c]===undefined){S.etapesBase[c]=valDefi(p.type,p);chg=true}});return chg}
 const progPart=(e,i)=>{const p=e.parts[i];return Math.max(0,Math.min(p.obj,valDefi(p.type,p)-((S.etapesBase||{})[e.id+'_'+i]||0)))};
@@ -2020,7 +2028,9 @@ function actionEtape(k){const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
   S.etapes=S.etapes||{};
   if(e.k==='trav'){if(S.pieces<e.t.cout){toast(`Il te faut ${fmt(e.t.cout)} 🪙 : sers des clients pour gagner des pièces`);SON.non();return}acheterTravail(e.t.id);return}
   if(e.k==='defi'){if(!defiFini(e)){modale('Mission en cours',`<div class="grand">${icoDefi(e)}</div><p style="text-align:center;line-height:1.7">${detailDefi(e)}</p><p class="vide" style="text-align:center">Tous les objectifs en même temps, continue !</p>`,[{txt:'OK',cls:'vert'}]);return}
-    S.etapes[e.id]=1;const r=recDefi(e);donner(r);SON.niveau();celebrer({titre:e.rn?'Étape réussie !':'Défi réussi !',ico:icoDefi(e),nom:e.rn||txtDefi(e),rec:r,petit:true});sauver();cle='';majUI();return}
+    S.etapes[e.id]=1;const r=recDefi(e);donner(r);SON.niveau();celebrer({titre:e.rn?'Étape réussie !':'Défi réussi !',ico:icoDefi(e),nom:e.rn||txtDefi(e),rec:r,petit:true});sauver();cle='';majUI();
+    /* récompense de mission : le marché s'ouvre si une partie est disponible */
+    marcheDuJour();if(S.marche>0)setTimeout(attendreMarche,1500);return}
   if(e.k==='coffre'){S.etapes[e.id]=1;const r=recCoffre(e.ci);donner(r);ouvrirCoffre({titre:`Coffre : ${CHAPITRES[e.ci].nom}`,rec:r,note:'Toutes les recettes de la région sont découvertes, bravo !'});sauver();cle='';majUI()}}
 /* ================= Tour du monde : carte et parcours des restaurants ================= */
 const PAYS=[
@@ -2063,6 +2073,12 @@ let succesAnnonces=null;
 function annoncerSucces(){if(!succesAnnonces){succesAnnonces=new Set(SUCCES.filter(succesPret).map(s=>s.id+palierS(s)));return}
   SUCCES.forEach(s=>{const kk=s.id+palierS(s);if(succesPret(s)&&!succesAnnonces.has(kk)){succesAnnonces.add(kk);banniere(s.ico,`Médaille à récupérer : ${nomS(s,palierS(s))}`,'Récupère ta récompense dans Quêtes');SON.achat()}})}
 const finJour=()=>{const d=new Date();d.setHours(24,0,0,0);return(d-Date.now())/1000};
+function nbAReclamer(){let n=0;if(S.connexion&&!S.connexion.reclame)n++;n+=SUCCES.filter(succesPret).length;if(S.quetes){n+=S.quetes.liste.filter(q=>!q.pris&&q.prog>=q.obj).length;if(!S.quetes.coffre&&S.quetes.liste.every(q=>q.pris))n++}return n}
+/* récupère d'un coup toutes les quêtes et médailles prêtes, une seule fête (avec ×4 pub possible sur le total) */
+function toutRecuperer(){const tot={},add=r=>{for(const k in r)if(typeof r[k]==='number')tot[k]=(tot[k]||0)+r[k]};let n=0;
+  if(S.quetes)S.quetes.liste.forEach(q=>{if(!q.pris&&q.prog>=q.obj){q.pris=true;add(q.rec);n++}});
+  S.succesN=S.succesN||{};SUCCES_DEF.forEach(d=>{let g=0;while(succesPret(d)&&g++<20){const k=palierS(d);S.succesN[d.id]=k+1;add(recS(d,k));n++}});
+  if(!n)return;donner(tot);SON.niveau();vibrer(60);celebrer({titre:'Tout récupéré !',ico:'🎁',nom:`${n} récompense${n>1?'s':''}`,rec:tot});sauver();cle='';majUI()}
 function aReclamer(){return(S.connexion&&!S.connexion.reclame)||SUCCES.some(succesPret)||(S.quetes&&(S.quetes.liste.some(q=>!q.pris&&q.prog>=q.obj)||(!S.quetes.coffre&&S.quetes.liste.every(q=>q.pris))))}
 
 /* ================= Rappels =================
@@ -2153,6 +2169,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="barre" style="margin-top:6px;height:10px"><i style="width:${Math.min(100,E.tickets/max*100)}%;background:#ff5d73"></i></div>
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
+    {const nq=(S.quetes?S.quetes.liste.filter(q=>!q.pris&&q.prog>=q.obj).length:0)+SUCCES_DEF.filter(succesPret).length;if(nq>=2)h+=`<button class="btn vert tout-recup" data-toutrecup="1">🎁 Tout récupérer (${nq})</button>`}
     if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 18 💎 + 80 🪙</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
     marcheDuJour();if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · niveau ${palMarche()}${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:''}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
@@ -2226,10 +2243,10 @@ function majUI(){
   $('#energieT').textContent=illimite()?fmtTemps((S.illimiteFin-now)/1000):S.energie>=E_MAX?'pleine':'+'+gainHeure()+' · '+fmtTemps((E_REGEN-(now-S.energieT))/1000);
   $('#pieces').textContent=fmt(S.pieces);$('#gemmes').textContent=S.gemmes;
   rendreClients();majMagie();majTuto();const pret=majMission();
-  const pas=(id,on)=>document.querySelector(`[data-onglet="${id}"]`).classList.toggle('pastille',onglet!==id&&on);
+  const pas=(id,on,n)=>{const b=document.querySelector(`[data-onglet="${id}"]`);b.classList.toggle('pastille',onglet!==id&&on);b.dataset.n=n>1?n:'!'};
   pas('resto',pret);
   pas('boutique',now>=S.cadeauT+4*3600e3);
-  verifierJour();verifierEvent();annoncerSucces();verifierAidePieces();pas('quetes',aReclamer());
+  verifierJour();verifierEvent();annoncerSucces();verifierAidePieces();pas('quetes',aReclamer(),nbAReclamer());
   if(onglet!=='cuisine'){const k=onglet+cleStructure();if(k!==cle){cle=k;construire()}majPanneau()}
 }
 
@@ -2266,16 +2283,18 @@ function start(data){
   {const id=PAYS[paysActuel()].id;appliquerPays(id);appliquerPaysMix(id)}
   S.clients=S.clients.map(c=>c||null);if(S.clients.some(c=>!c))S.clients=S.clients.filter(Boolean);remplirClients();
   for(let i=0;i<NB;i++){const v=S.grille[i];if(v&&v.k==='it'&&!v.b)S.vus[v.c+':'+v.l]=1}
-  verifierGammes(true);verifierBonus(false);if(S.marcheInit===undefined){S.marcheInit=1;if(S.niveau>=5)S.marche=(S.marche||0)+1}if(marcheDuJour())setTimeout(attendreMarche,9000)
+  verifierGammes(true);verifierBonus(false);if(S.marcheInit===undefined){S.marcheInit=1;if(S.niveau>=5)S.marche=(S.marche||0)+1}marcheDuJour();/* la partie du jour est proposée après la prochaine mission réussie, pas au lancement */
+  /* clients qui demandaient un plat impossible (appareil absent du plateau) : remplacés */
+  if(S.clients)S.clients=S.clients.map(cl=>cl&&cl.req&&cl.req.some(r=>r.c&&!genSur(r.c))?nouveauClient():cl);
   construirePlateau();calculerDemandes();rendrePlateau();rendreDecos();majFiche();
 
   $('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(b)servir(+b.dataset.client)});
   $('#onglets').addEventListener('click',e=>{const b=e.target.closest('[data-onglet]');if(b)changerOnglet(b.dataset.onglet)});
   $('#panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
     if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
-    else if(d.marche)jouerMarche();else if(d.quiz)jouerQuiz();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
+    else if(d.marche)jouerMarche();else if(d.quiz)jouerQuiz();else if(d.toutrecup)toutRecuperer();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
-    else if(d.chap!==undefined){chapVue=+d.chap;cle=''}
+    else if(d.chap!==undefined){chapVue=+d.chap;cle='';if(d.defile)setTimeout(()=>{const t=document.querySelector('.carnet-tete');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},120)}
     else if(d.recette)montrerRecette(d.recette);else if(d.verrou)recetteVerrou(d.verrou);
     else if(d.livre){livrePays=d.livre;cle=''}
     else if(d.etape!==undefined)actionEtape(+d.etape);else if(d.travail)acheterTravail(d.travail);else if(d.iap)acheterIAP(d.iap);else if(d.cadeau)cadeauGratuit();
