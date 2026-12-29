@@ -170,11 +170,19 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .ico-txt{display:inline-block;width:34px;height:34px;vertical-align:middle}.ico-txt img.art,.ico-txt svg{width:100%;height:100%}
 .marche{position:fixed;inset:0;z-index:70;background:linear-gradient(#bfe6ff,#fff1d6 70%,#e9c58f);touch-action:none;overflow:hidden;user-select:none}
 .marche.aie{background:linear-gradient(#ffc9c9,#fff1d6 70%,#e9c58f)}
-.mk-haut{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-family:var(--f-titre);font-size:20px;color:#5b3a17;background:rgba(255,255,255,.6);z-index:2}
+.mk-haut{z-index:4;position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-family:var(--f-titre);font-size:20px;color:#5b3a17;background:rgba(255,255,255,.6);z-index:2}
 .mk-score::before{content:'⭐ '}.mk-temps::before{content:'⏱ '}.mk-temps::after{content:' s'}
+.mk-terrain{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);overflow:hidden}
 .mk-zone{position:absolute;inset:0}
+.mk-regles{position:absolute;inset:60px 16px auto;z-index:3;background:var(--creme);border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px;align-items:center}.mk-regles>b{font-family:var(--f-titre);font-size:22px}.mk-regles p{margin:0}
+.mk-ex{display:flex;gap:6px;justify-content:center}.mk-ex span{width:44px;height:44px;display:grid;place-items:center;font-size:32px}.mk-ex img.art{width:100%;height:100%}
+.mk-pal{font-size:13px;color:#7a5a36;font-weight:800}
+.mk-dec{font-family:var(--f-titre);font-size:90px;color:#e3a01b;text-shadow:0 4px 0 #a8773f;animation:pinPulse .7s ease-in-out}
+.mk-ico{width:52px;height:52px;flex:none;display:grid;place-items:center}.mk-ico img.art{width:100%;height:100%;object-fit:contain}
 .mk-obj{position:absolute;top:0;width:52px;height:52px;display:grid;place-items:center;font-size:40px;pointer-events:none}.mk-obj img.art{width:100%;height:100%}
 .mk-panier{position:absolute;bottom:40px;width:96px;height:96px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.mk-panier img.art{width:100%;height:100%}
+.drap{display:inline-block;width:1.25em;height:.85em;vertical-align:-.05em;border-radius:2px;background:linear-gradient(90deg,#1f3d99 33.3%,#fff 33.3% 66.6%,#e0283a 66.6%);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.boite{overflow-x:hidden}
 .frec{max-height:58vh;overflow:auto;text-align:left;font-size:14.5px;line-height:1.45;padding-right:4px}
 .frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
 .frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
@@ -1422,7 +1430,7 @@ function jeuMystere(){const R=Math.random,cles=Object.keys(LOTS).filter(bonusOk)
   el.querySelector('.my-btn').onclick=()=>{if(!fini)return;const r=el.querySelector('.my-gain').getBoundingClientRect(),L=LOTS[gagne];
     const cible={gemmes:'#gemmes',gros:'#gemmes',pieces:'#pieces',energie:'#energie',baguette:'#btnMagie',magie10:'#btnMagie'}[gagne];if(cible)volerVers(L.ico==='♾️'?'🪄':L.ico,r.left+r.width/2,r.top,cible,6);
     SON.achat();el.classList.add('sort');setTimeout(()=>{el.remove();rendrePlateau();majUI()},320)}}
-function tirerBonus(){const BO=BONUS.filter(b=>bonusOk(b.k)&&(b.k!=='mystere'||Date.now()-(S.mystereT||0)>12*60e3));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];if(b.k==='mystere')S.mystereT=Date.now();return{k:b.k,n:b.k==='gemmes'?3+Math.floor(Math.random()*6):1}}
+function tirerBonus(){const debut=Date.now()-(S.installe||0)<600e3;const BO=BONUS.filter(b=>bonusOk(b.k)&&!(debut&&(b.k==='mystere'||b.k==='jackpot'))&&(b.k!=='mystere'||Date.now()-(S.mystereT||0)>12*60e3));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];if(b.k==='mystere')S.mystereT=Date.now();return{k:b.k,n:b.k==='gemmes'?3+Math.floor(Math.random()*6):1}}
 const icoBonus=b=>({gemmes:'💎',joker:pic('joker','🃏',18),ciseaux:pic('ciseaux','🪞',18),reveil:pic('reveil','⏰',18),baguette:pic('baguette','🪄',18),magie10:pic('baguette','🪄',18)+'∞',mystere:'❓',coffre:pic('coffre:1','🧰',20),jackpot:'💰'})[b.k];
 const txtBonusLong=b=>({gemmes:`+${b.n} gemmes`,joker:`+${b.n} joker`,ciseaux:`+${b.n} miroir`,reveil:`+${b.n} réveil`,baguette:`+${b.n} baguette`,magie10:'Baguette illimitée 10 min',mystere:'Jeu mystère à gagner',coffre:'Un coffre cadeau',jackpot:'Pièces ×4'})[b.k]||txtBonus(b);
 const txtBonus=b=>b.k==='coffre'?'Coffre':b.k==='jackpot'?'×4 pièces':b.k==='magie10'?'10 min':b.k==='mystere'?'Mystère':`+${b.n}`;
@@ -1564,47 +1572,54 @@ function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||document.
   modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center">Déplace le panier avec ton doigt et attrape un maximum d’<b>ingrédients</b> en 30 secondes.<br>Évite les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
     [{txt:'Plus tard',cls:'sec',fn:()=>toast('Ta partie t’attend dans l’onglet Quêtes 🧺')},{txt:'Jouer !',cls:'vert',fn:jouerMarche}])}
 function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
-  const fam=ORDRE.filter(debloquee),el=document.createElement('div');el.className='marche';
-  el.innerHTML=`<div class="mk-haut"><b>🧺 Le marché</b><span class="mk-score">0</span><span class="mk-temps">30</span></div><div class="mk-zone"></div><div class="mk-panier">${imgGen('legume')}</div>`;
-  document.body.appendChild(el);const zone=el.querySelector('.mk-zone'),pan=el.querySelector('.mk-panier'),sc=el.querySelector('.mk-score'),tp=el.querySelector('.mk-temps');
-  let score=0,attr=0,px=innerWidth/2,fin=Date.now()+30000,der=performance.now(),prochain=0,fini=false;const objs=[];
-  const bouge=x=>{px=Math.max(40,Math.min(innerWidth-40,x));pan.style.left=px+'px'};bouge(px);
+  /* seulement des ingrédients que le joueur connaît déjà */
+  const fam=ORDRE.filter(debloquee),conn=[];fam.forEach(c=>{for(let l=1;l<=4;l++)if(S.vus[c+':'+l])conn.push([c,l])});if(conn.length<3)fam.forEach(c=>conn.push([c,1],[c,2]));
+  const el=document.createElement('div');el.className='marche';
+  el.innerHTML=`<div class="mk-terrain"><div class="mk-haut"><b>🧺 Le marché</b><span class="mk-score">0</span><span class="mk-temps">30</span></div><div class="mk-zone"></div><div class="mk-panier">${imgGen('legume')}</div>
+    <div class="mk-regles"><b>🧺 Le marché</b><p>Déplace le panier et attrape les <b>ingrédients</b> :</p><div class="mk-ex">${conn.slice(0,4).map(([c,l])=>`<span>${imgObj(c,l)}</span>`).join('')}</div><p>Évite les intrus : <b>−2 points</b></p><div class="mk-ex">${INTRUS.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>
+    <p class="mk-pal">⭐ 1 point = des pièces · <b>10</b> = 💎 en plus · <b>25</b> = 🃏 joker</p><button class="btn vert mk-go">C’est parti !</button></div></div>`;
+  document.body.appendChild(el);const T=el.querySelector('.mk-terrain'),zone=el.querySelector('.mk-zone'),pan=el.querySelector('.mk-panier'),sc=el.querySelector('.mk-score'),tp=el.querySelector('.mk-temps');
+  let score=0,attr=0,px=0,fin=0,der=0,prochain=0,fini=false;const objs=[];const L=()=>T.clientWidth,ox=()=>T.getBoundingClientRect().left;
+  const bouge=x=>{px=Math.max(40,Math.min(L()-40,x-ox()));pan.style.left=px+'px'};px=L()/2;pan.style.left=px+'px';
   el.addEventListener('pointermove',e=>bouge(e.clientX));el.addEventListener('pointerdown',e=>bouge(e.clientX));
   el.addEventListener('touchmove',e=>{if(e.touches[0])bouge(e.touches[0].clientX);e.preventDefault()},{passive:false});
-  function lancer(t){const bon=Math.random()<.74,d=document.createElement('div');d.className='mk-obj'+(bon?'':' intrus');
-    if(bon){const c=fam[Math.floor(Math.random()*fam.length)],l=1+Math.floor(Math.random()*3);d.innerHTML=imgObj(c,l)}else d.textContent=INTRUS[Math.floor(Math.random()*INTRUS.length)];
-    const o={d,bon,x:30+Math.random()*(innerWidth-60),y:-50,v:(150+Math.random()*90)*(1+(30000-(fin-Date.now()))/30000*.9)};d.style.left=o.x+'px';zone.appendChild(d);objs.push(o)}
+  el.querySelector('.mk-go').onclick=ev=>{ev.stopPropagation();const r=el.querySelector('.mk-regles');let n=3;r.innerHTML=`<div class="mk-dec">${n}</div>`;
+    const tic=setInterval(()=>{n--;if(n>0){r.innerHTML=`<div class="mk-dec">${n}</div>`;return}clearInterval(tic);r.remove();fin=Date.now()+30000;der=performance.now();requestAnimationFrame(boucle)},700)};
+  function lancer(){const bon=Math.random()<.74,d=document.createElement('div');d.className='mk-obj'+(bon?'':' intrus');
+    if(bon){const[c,l]=conn[Math.floor(Math.random()*conn.length)];d.innerHTML=imgObj(c,l)}else d.textContent=INTRUS[Math.floor(Math.random()*INTRUS.length)];
+    const o={d,bon,x:30+Math.random()*(L()-60),y:-50,v:(150+Math.random()*90)*(1+(30000-(fin-Date.now()))/30000*.9)};d.style.left=o.x+'px';zone.appendChild(d);objs.push(o)}
   function boucle(t){if(fini)return;const dt=Math.min(.05,(t-der)/1000);der=t;const reste=fin-Date.now();
-    if(t>prochain){lancer(t);prochain=t+Math.max(280,650-(30000-reste)/30000*370)}
-    const pr=pan.getBoundingClientRect();
+    if(t>prochain){lancer();prochain=t+Math.max(280,650-(30000-reste)/30000*370)}
+    const pt=pan.offsetTop;
     for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.y+=o.v*dt;o.d.style.transform=`translate(-50%,${o.y}px)`;
-      if(o.y>pr.top-30&&o.y<pr.top+20&&Math.abs(o.x-px)<52){o.d.remove();objs.splice(i,1);
-        if(o.bon){score++;attr++;SON.piece&&SON.piece();flotter('+1',o.x,pr.top-20)}else{score=Math.max(0,score-2);vibrer([40]);el.classList.add('aie');setTimeout(()=>el.classList.remove('aie'),250);flotter('−2',o.x,pr.top-20)}
+      if(o.y>pt-30&&o.y<pt+20&&Math.abs(o.x-px)<52){o.d.remove();objs.splice(i,1);const r=T.getBoundingClientRect();
+        if(o.bon){score++;attr++;SON.piece&&SON.piece();flotter('+1',r.left+o.x,r.top+pt-20)}else{score=Math.max(0,score-2);vibrer([40]);el.classList.add('aie');setTimeout(()=>el.classList.remove('aie'),250);flotter('−2',r.left+o.x,r.top+pt-20)}
         sc.textContent=score;continue}
-      if(o.y>innerHeight+40){o.d.remove();objs.splice(i,1)}}
+      if(o.y>T.clientHeight+40){o.d.remove();objs.splice(i,1)}}
     tp.textContent=Math.max(0,Math.ceil(reste/1000));
     if(reste<=0){fini=true;terminer();return}requestAnimationFrame(boucle)}
   function terminer(){objs.forEach(o=>o.d.remove());
-    const f=1+S.niveau/5,rec={p:Math.round(score*8*f/10)*10,g:Math.floor(score/6),e:Math.min(30,score)};if(score>=25)rec.joker=1;
+    const f=1+S.niveau/5,rec={p:Math.round(score*8*f/10)*10,g:score>=10?Math.floor(score/6):0,e:Math.min(30,score)};if(score>=25)rec.joker=1;
     Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});
-    setTimeout(()=>{el.remove();if(score>0)donner(rec);S.stats.marche=Math.max(S.stats.marche||0,score);sauver();majUI();SON.niveau&&SON.niveau();
-      modale(score>=25?'🏆 Champion du marché !':score>=12?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b>${S.stats.marche===score&&score>0?' · 🎉 record !':''}</p>${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:'<p class="note" style="text-align:center">Aucun gain cette fois… tu feras mieux au prochain marché !</p>'}`,[{txt:'Super !',cls:'vert'}])},500)}
-  requestAnimationFrame(boucle)}
+    setTimeout(()=>{el.remove();if(score>0)donner(rec);const rec0=S.stats.marche||0;S.stats.marche=Math.max(rec0,score);sauver();majUI();SON.niveau&&SON.niveau();
+      const pro=score<10?`Encore <b>${10-score}</b> points pour gagner des 💎 la prochaine fois !`:score<25?`Encore <b>${25-score}</b> points pour le 🃏 joker !`:'Score parfait de chef !';
+      modale(score>=25?'🏆 Champion du marché !':score>=10?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b>${score>rec0&&rec0>0?' · 🎉 record !':''}</p>${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">${pro}</p>`,[{txt:'Super !',cls:'vert'}])},500)}
+}
 /* fiche d'une vraie recette (débloquée) */
 const PHOTO_RF=window.PHOTOS_RF||{},photoRec=t=>PHOTO_RF[t.id];
 const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" alt="${t.nom}" loading="lazy" style="width:${px}px;height:${px}px" draggable="false">`:URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
 const DIFF=['','Facile','Moyen','Avancé'];
 /* recette du jour : une des recettes déjà découvertes, la même toute la journée ; +15 💎 si on la cuisine ce jour-là */
-const recetteDuJour=()=>{const L=TRAVAUX.filter(t=>S.decos[t.id]);if(!L.length)return null;const j=jourCle();let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]};
+const recetteDuJour=()=>{let L=TRAVAUX.filter(t=>S.decos[t.id]);if(L.length<2)return null;L=L.slice(0,-1);const j=jourCle();let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]};
 function montrerRecette(id,nouveau,suite){const t=TRAVAUX.find(x=>x.id===id);if(!t||!t.rec||!S.decos[id])return;const r=t.rec,ch=CHAPITRES.find(c=>c.travaux.includes(t));S.cuisinees=S.cuisinees||{};
   const fait=!!S.cuisinees[id],fin=()=>{suite&&suite()},rdj=recetteDuJour(),duJour=rdj&&rdj.id===id&&S.rdjFait!==jourCle(),premiere=nouveau&&TRAVAUX.filter(x=>S.decos[x.id]).length===1;
   if(premiere){SON.niveau&&SON.niveau();vibrer&&vibrer([30,60,30])}
-  modale(premiere?'🎉 Ta toute première vraie recette !':nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${premiere?`<div class="f-nouveau f-premiere">📖 <b>Ajoutée à ton livre de recettes !</b><br>Tu peux la cuisiner en vrai chez toi. ${TRAVAUX.length-1} autres recettes t’attendent dans toute la France 🇫🇷</div>`:nouveau?`<div class="f-nouveau">📖 Elle est rangée dans l’onglet Recettes : tu peux la cuisiner en vrai chez toi !</div>`:''}${duJour?`<div class="f-nouveau">⭐ <b>Recette du jour</b> : cuisine-la aujourd’hui et gagne <b>15 💎</b> !</div>`:''}
+  modale(premiere?'🎉 Ta toute première vraie recette !':nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${premiere?`<div class="f-nouveau f-premiere">📖 <b>Ajoutée à ton livre de recettes !</b><br>Tu peux la cuisiner en vrai chez toi. ${TRAVAUX.length-1} autres recettes t’attendent dans toute la France <span class="drap"></span></div>`:nouveau?`<div class="f-nouveau">📖 Elle est rangée dans l’onglet Recettes : tu peux la cuisiner en vrai chez toi !</div>`:''}${duJour?`<div class="f-nouveau">⭐ <b>Recette du jour</b> : cuisine-la aujourd’hui et gagne <b>15 💎</b> !</div>`:''}
     ${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="${t.nom}">${photoRec(t).a?`<figcaption>Photo : ${photoRec(t).a} · ${photoRec(t).l}</figcaption>`:''}</figure><div class="f-tete"><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`:`<div class="f-tete"><span class="f-img">${imgRec(t,84)}</span><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`}
     <p class="f-infos">⏱️ ${r.t}<br>👥 Pour 4 personnes · ${'⭐'.repeat(r.d)} ${DIFF[r.d]}${fait?' · ✅ Déjà cuisinée':''}</p>
     <h4>🛒 Ingrédients</h4><ul>${r.g.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>👩‍🍳 Préparation</h4><ol>${r.e.map(x=>`<li>${x}</li>`).join('')}</ol>${r.a?`<p class="f-astuce">💡 ${r.a}</p>`:''}</div>`,
-    [{txt:'Fermer',cls:'sec',fn:fin},duJour?{txt:'Je l’ai cuisinée aujourd’hui ! +15 💎',cls:'vert',fn:()=>{S.cuisinees[id]=1;S.rdjFait=jourCle();S.gemmes+=15;sauver();toast('Bravo chef ! +15 💎');cle='';majUI();fin()}}:{txt:fait?'✅ Cuisinée':'Je l’ai cuisinée !',cls:'vert',off:fait,fn:()=>{S.cuisinees[id]=1;S.gemmes+=5;sauver();toast('Bravo chef ! +5 💎');cle='';majUI();fin()}}])}
+    [{txt:'Fermer',cls:'sec',fn:fin},duJour?{txt:'Cuisinée ! +15 💎',cls:'vert',fn:()=>{S.cuisinees[id]=1;S.rdjFait=jourCle();S.gemmes+=15;sauver();toast('Bravo chef ! +15 💎');cle='';majUI();fin()}}:{txt:fait?'✅ Cuisinée':'Je l’ai cuisinée !',cls:'vert',off:fait,fn:()=>{S.cuisinees[id]=1;S.gemmes+=5;sauver();toast('Bravo chef ! +5 💎');cle='';majUI();fin()}}])}
 /* grosse animation de chantier : zoom sur l'emplacement, poussière + marteau, la déco tombe avec rebond */
 function animerTravaux(t,suite){const z=zoneDe(t),u=URL_ART[ZONES[z].fond],k=2.1,R=(a,b)=>a+Math.random()*(b-a);
   const autres=TRAVAUX.filter(x=>zoneDe(x)===z).filter(x=>S.decos[x.id]&&x.id!==t.id)
@@ -1899,13 +1914,13 @@ function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92,ciC=cur<0
   const ic=cur<0?pts.length-1:ETAPES.slice(0,cur).filter(e=>e.k!=='lieu'&&e.ci===ciC).length;
   let d2='';if(ic>0){d2=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<=ic;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d2+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}}
   const tot=row*H;const nb=ETAPES.filter(e=>e.k!=='lieu'),faits=nb.filter(etapeFaite).length;
-  return`<h2 style="margin-top:12px">🇫🇷 Tour de France <small>📖 ${TRAVAUX.filter(t=>S.decos[t.id]).length} / ${TRAVAUX.length} recettes</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
+  return`<h2 style="margin-top:12px"><span class="drap"></span> Tour de France <small>📖 ${TRAVAUX.filter(t=>S.decos[t.id]).length} / ${TRAVAUX.length} recettes</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
     <div class="parcours" style="height:${tot}px"><svg viewBox="0 0 100 ${tot}" preserveAspectRatio="none" style="height:${tot}px"><path class="pc-ch" d="${d}"/>${d2?`<path class="pc-ch fait" d="${d2}"/>`:''}</svg>${h}</div>
     ${cur<0?htmlFinPays():''}`}
 /* fin du restaurant : départ vers le pays suivant (si son restaurant existe) */
 const paysSuivant=()=>-1;
 function htmlFinPays(){const k=paysSuivant();
-  return k<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Bravo, tu as découvert toutes les recettes du tour de France ! De nouvelles régions arrivent bientôt 🇫🇷</p>'
+  return k<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Bravo, tu as découvert toutes les recettes du tour de France ! De nouvelles régions arrivent bientôt <span class="drap"></span></p>'
     :`<p class="vide" style="text-align:center;font-weight:800;padding:12px 12px 4px">Tout le restaurant est rénové, bravo !</p><button class="btn vert" data-voyage="${k}" style="display:block;margin:0 auto 14px;font-size:17px">✈️ Partir : ${PAYS[k].drapeau} ${PAYS[k].nom}</button>`}
 function voyager(k){const p=PAYS[k];if(!p||k!==paysSuivant())return;
   modale(`${p.drapeau} Direction ${p.nom} !`,`<div class="grand">✈️</div><p style="text-align:center">Ton nouveau restaurant : <b>${p.resto}</b>.<br>${p.desc}</p><p class="note" style="text-align:center;margin:0">Tes ingrédients, tes appareils et ton niveau te suivent. Les recettes deviennent celles du pays !</p>`,
@@ -2048,7 +2063,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="barre" style="margin-top:6px;height:10px"><i style="width:${Math.min(100,E.tickets/max*100)}%;background:#ff5d73"></i></div>
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
-    if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span style="width:52px;flex:none">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · attrape les ingrédients</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
+    if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · attrape les ingrédients</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
       ${C.reclame?`<p class="note" style="text-align:center">Reviens demain pour le jour ${C.serie%7+1} !</p>`:`<button class="btn vert" data-connexion="1" style="width:100%;margin:4px 0 2px">Récupérer le cadeau du jour</button>`}
       <h2 style="margin-top:14px">Quêtes du jour <small id="qTemps"></small></h2><ul class="liste">`;
@@ -2076,7 +2091,7 @@ function construire(){const Pn=$('#panneau');let h='';
     const ci=chapitreActuel(),cmax=ci<0?CHAPITRES.length-1:ci;if(chapVue===null||chapVue>cmax||chapVue<0)chapVue=cmax;
     const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length,cur=etapeActuelle(),ec=ETAPES[cur];
     {const rj=recetteDuJour();if(rj){const ok=S.rdjFait===jourCle();h+=`<button class="rdj" data-recette="${rj.id}">${photoRec(rj)?`<img src="${photoRec(rj).f}" alt="">`:`<span class="rdj-e">${rj.ico}</span>`}<div><small>⭐ RECETTE DU JOUR</small><b>${rj.nom}</b><small>${ok?'✅ Cuisinée aujourd’hui, bravo !':'Cuisine-la aujourd’hui : +15 💎'}</small></div></button>`}}
-    h+=`<h2>🇫🇷 Mes vraies recettes <small>à cuisiner chez toi</small></h2><div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · chapitre ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
+    h+=`<h2><span class="drap"></span> Mes vraies recettes <small>à cuisiner chez toi</small></h2><div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · chapitre ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
       <p class="note" style="text-align:center;margin:2px 0 8px">${ch.intro||''}</p>
       <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:(ec&&ec.k==='trav'&&ec.t===t?`<button class="rc prochain" data-etape="${cur}"><span class="rc-v">📖</span><small>${t.nom}</small><em class="rc-prix${S.pieces>=t.cout?' ok':''}">${fmt(t.cout)} 🪙</em></button>`:`<button class="rc verr" data-verrou="${t.id}">${photoRec(t)?`<img class="photo-rf flou" src="${photoRec(t).f}" alt="" style="width:40px;height:40px">`:'<span class="rc-v">🔒</span>'}<small>${t.nom}</small></button>`)).join('')}</div>
       <p class="note" style="text-align:center;margin:6px 0 0">📖 ${nc} vraie${nc>1?'s':''} recette${nc>1?'s':''} dans ton livre sur ${TRAVAUX.length}</p>`;
