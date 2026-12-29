@@ -685,6 +685,14 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .roue-btn{flex:none;position:relative;width:52px;border-radius:14px;background:linear-gradient(180deg,#ff8fa3,#e0435f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #9c1f36;padding:3px 2px;animation:brilleMagie 1.6s ease-in-out infinite}
 .roue-btn span{font-size:24px;line-height:1}.roue-btn small{font-size:9.5px;font-weight:900}
 .roue-btn b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--or);color:var(--encre);font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.chrono-defi{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;background:#2b1b3d;color:#fff;font-weight:900;font-size:15px;padding:5px 14px;border-radius:20px;box-shadow:0 3px 0 rgba(0,0,0,.3);pointer-events:none}
+.chrono-defi.urgent{background:#c22745;animation:brilleMagie 1s ease-in-out infinite}
+.album-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-weight:800;font-size:13px}.album-nav .btn{padding:4px 12px}
+.album-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:52vh;overflow:auto}
+.carte-a{background:#e9e1d4;border-radius:10px;padding:5px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.6}
+.carte-a.ok{opacity:1;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}.carte-a.r2{box-shadow:0 0 0 2px #3ec1d3}.carte-a.r3{box-shadow:0 0 0 2px #ffb627,0 0 10px rgba(255,182,39,.6)}
+.ca-img{width:64px;height:64px;display:grid;place-items:center;font-size:30px;overflow:hidden;border-radius:8px}.ca-img img{width:100%;height:100%;object-fit:cover}
+.carte-a b{font-size:10px;line-height:1.1}.carte-a i{font-style:normal;font-size:10px;color:#b5651d}
 .roue-chances{font-size:10px;font-weight:800;opacity:.6;margin-top:8px;line-height:1.4}
 .roue-go{display:block;margin:0 auto;font-size:18px;padding:10px 24px}
 .demande.mixte{box-shadow:0 0 0 2px #ff9f1c;border-radius:8px}
@@ -762,7 +770,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='97';
+const VERSION_JEU='98';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -775,6 +783,8 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['94',3,'🎯','Missions de fin de jeu beaucoup plus courtes (objectifs plafonnés)'],
   ['96',1,'🎡','Une roue de la chance à chaque montée de niveau'],
   ['97',1,'🎡','Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 min, les autres t’attendent sur le bouton 🎡'],
+  ['98',1,'⏱️','Défi du jour (onglet Quêtes) : sers des clients contre la montre pour gagner un coffre'],
+  ['98',2,'📇','Album de cartes : chaque recette découverte est une carte ; une page complète = un gros cadeau'],
   ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
@@ -2299,6 +2309,9 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
     {const nq=nbRecup();if(nq>=2)h+=`<button class="btn vert tout-recup" data-toutrecup="1">🎁 Tout récupérer (${nq})</button>`}
+    if(defiJDispo()){const D=S.defiJ&&S.defiJ.jour===jourCle()?S.defiJ:null,n=nbDefiJ(),ch=CHAPITRES[Math.max(0,chapitreActuel())]||CHAPITRES[0];
+      h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">⏱️</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Défi du jour : ${ch.ico} ${ch.nom}</b><br><span class="note">${D&&D.etat===1?`En cours : ${Math.max(0,S.servis-D.base)} / ${D.n} clients`:`Sers ${n} clients en 5 minutes · un coffre à gagner`}</span></div><button class="btn vert" data-defij="1">${D&&D.etat===1?'Voir':'Jouer'}</button></div>`}
+    h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">📇</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Album de cartes</b><br><span class="note">${nbCartes()} / ${TRAVAUX.length} cartes${pagesAReclamer()?` · <b>${pagesAReclamer()} cadeau${pagesAReclamer()>1?'x':''} à récupérer !</b>`:' · une page complète = un gros cadeau'}</span></div><button class="btn ${pagesAReclamer()?'vert':''}" data-album="1">Ouvrir</button></div>`;
     if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 9 💎 + 80 🪙</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
     marcheDuJour();if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · niveau ${palMarche()}${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:''}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
@@ -2397,6 +2410,29 @@ function feteRecette(t,suite){if(MOUV_REDUIT){suite();return}const el=document.c
   el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">Recette réussie !</div><div class="item">${imgRec(t,150)}</div><div class="nom">${t.nom}</div><div class="gem">−${fmt(t.cout)} 🪙 · 📖 ajoutée à ton livre</div></div>`;
   document.body.appendChild(el);SON.niveau();setTimeout(()=>SON.decouverte&&SON.decouverte(),300);vibrer([30,40,30,40,80]);
   let fait=false;const fin=()=>{if(fait)return;fait=true;el.remove();suite()};el.onclick=fin;setTimeout(fin,2600)}
+/* ===== Défi du jour : sers N clients en 5 minutes → coffre ===== */
+const nbDefiJ=()=>5+Math.min(7,Math.floor(S.niveau/3));
+const defiJDispo=()=>tutoFini()&&S.niveau>=3&&!(S.defiJ&&S.defiJ.jour===jourCle()&&S.defiJ.etat>=2);
+let ivDefiJ=null;
+function lancerDefiJ(){const D=S.defiJ;if(D&&D.jour===jourCle()&&D.etat===1){changerOnglet('cuisine');return}
+  modale('⏱️ Défi du jour',`<div class="grand">⏱️</div><p style="text-align:center">Sers <b>${nbDefiJ()} clients</b> en <b>5 minutes</b> !<br>Réussi : un <b>coffre</b> rempli de cadeaux.</p><p class="note" style="text-align:center;margin:0">Un seul essai par jour. Prépare ton plateau avant de commencer !</p>`,
+    [{txt:'Plus tard',cls:'sec'},{txt:'C’est parti !',cls:'vert',fn:()=>{S.defiJ={jour:jourCle(),etat:1,debut:Date.now(),base:S.servis,n:nbDefiJ()};sauver();changerOnglet('cuisine');suivreDefiJ()}}])}
+function suivreDefiJ(){clearInterval(ivDefiJ);let c=$('#chronoDefi');if(!c){c=document.createElement('div');c.id='chronoDefi';c.className='chrono-defi';document.body.appendChild(c)}
+  const tick=()=>{const D=S.defiJ;if(!D||D.etat!==1){c.remove();clearInterval(ivDefiJ);return}const fait=S.servis-D.base,reste=D.debut+300e3-Date.now();
+    if(fait>=D.n){D.etat=2;sauver();c.remove();clearInterval(ivDefiJ);const r={p:100+S.niveau*40,e:20,g:5,b:1};donner(r);SON.niveau();ouvrirCoffre({titre:'Défi du jour réussi !',rec:r,note:`${D.n} clients servis à temps, bravo chef !`});majUI();return}
+    if(reste<=0){D.etat=3;sauver();c.remove();clearInterval(ivDefiJ);SON.non&&SON.non();modale('⏱️ Temps écoulé !',`<p style="text-align:center">Tu as servi <b>${fait} / ${D.n}</b> clients.<br>Nouveau défi demain !</p>`,[{txt:'OK',cls:'vert'}]);return}
+    c.innerHTML=`⏱️ ${fmtTemps(reste/1000)} · 🍽️ ${fait}/${D.n}`;c.classList.toggle('urgent',reste<60e3)};tick();ivDefiJ=setInterval(tick,500)}
+/* ===== Album de cartes : une carte par recette découverte ; page (région) complète = cadeau ===== */
+const nbCartes=()=>TRAVAUX.filter(t=>S.decos[t.id]).length;
+const pagesAReclamer=()=>CHAPITRES.filter((ch,ci)=>chapFini(ch)&&!(S.albumP||{})[ci]).length;
+const recPage=ci=>({p:500*(ci+1),b:2,joker:1});
+function ouvrirAlbum(ci){ci=Math.max(0,Math.min(CHAPITRES.length-1,ci));const ch=CHAPITRES[ci],L=ch.travaux,fini=chapFini(ch),pris=(S.albumP||{})[ci];
+  const prix=L.map(t=>t.cout).sort((a,b)=>a-b),rare=t=>{const k=prix.indexOf(t.cout)/L.length;return k<.4?'★':k<.8?'★★':'★★★'};
+  const cartes=L.map(t=>S.decos[t.id]?`<div class="carte-a ok r${rare(t).length}"><div class="ca-img">${imgRec(t,64)}</div><b>${t.nom}</b><i>${rare(t)}</i></div>`:`<div class="carte-a"><div class="ca-img">❓</div><b>???</b><i>${rare(t)}</i></div>`).join('');
+  modale(`📇 Album · ${ch.ico} ${ch.nom}`,`<div class="album-nav"><button class="btn sec" data-ap="${ci-1}" ${ci?'':'disabled'}>◀</button><span>${L.filter(t=>S.decos[t.id]).length} / ${L.length} cartes · page ${ci+1}/${CHAPITRES.length}</span><button class="btn sec" data-ap="${ci+1}" ${ci<CHAPITRES.length-1?'':'disabled'}>▶</button></div><div class="album-grille">${cartes}</div>
+    <p class="note" style="text-align:center;margin:8px 0 0">${pris?'✅ Cadeau de la page déjà récupéré':fini?'🎁 Page complète : récupère ton cadeau !':`Page complète = <b>${txtRec(recPage(ci))}</b>`}</p>`,
+    fini&&!pris?[{txt:'Fermer',cls:'sec'},{txt:'🎁 Récupérer le cadeau',cls:'vert',fn:()=>{S.albumP=S.albumP||{};S.albumP[ci]=1;const r=recPage(ci);donner(r);sauver();SON.niveau();celebrer({titre:'Page complète !',ico:'📇',nom:`${ch.ico} ${ch.nom}`,rec:r});majUI()}}]:[{txt:'Fermer',cls:'vert'}]);
+  $('#mCorps').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>ouvrirAlbum(+b.dataset.ap))}
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
   if(!el){el=document.createElement('button');el.id='mission';el.className='mission-bandeau';sc.appendChild(el);
     el.onclick=()=>{const c=etapeActuelle(),e=ETAPES[c];if(!e)return;
@@ -2438,7 +2474,7 @@ function start(data){
   $('#onglets').addEventListener('click',e=>{const b=e.target.closest('[data-onglet]');if(b)changerOnglet(b.dataset.onglet)});
   $('#panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
     if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
-    else if(d.marche)jouerMarche();else if(d.quiz)jouerQuiz();else if(d.toutrecup)toutRecuperer();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
+    else if(d.marche)jouerMarche();else if(d.quiz)jouerQuiz();else if(d.defij)lancerDefiJ();else if(d.album){const pa=CHAPITRES.findIndex((ch,ci)=>chapFini(ch)&&!(S.albumP||{})[ci]);ouvrirAlbum(pa>=0?pa:Math.max(0,chapitreActuel()))}else if(d.toutrecup)toutRecuperer();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.chap!==undefined){chapVue=+d.chap;cle='';if(d.defile)setTimeout(()=>{const t=document.querySelector('.carnet-tete');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},120)}
     else if(d.recette)montrerRecette(d.recette);else if(d.verrou)recetteVerrou(d.verrou);
@@ -2451,7 +2487,7 @@ function start(data){
     majUI()});
   $('#btnEnergie').onclick=modaleEnergie;
   $('#btnPieces').onclick=aidePieces;
-  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,700);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;$('#btnRoue').onclick=roueReserve;
+  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,700);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;$('#btnRoue').onclick=roueReserve;if(S.defiJ&&S.defiJ.etat===1)setTimeout(suivreDefiJ,500);
   $('#btnGemmes').onclick=()=>changerOnglet('boutique');
   $('#btnReglages').onclick=reglages;
   $('#btnNiveau').onclick=()=>modale(`Niveau ${S.niveau}`,`<p style="text-align:center">Expérience : <b>${S.xp} / ${xpPour(S.niveau)} ⭐</b></p><div class="barre"><i style="width:${S.xp/xpPour(S.niveau)*100}%"></i></div><p class="note" style="text-align:center;margin:0">Sers des clients et découvre des recettes pour gagner des étoiles. Prochain appareil : ${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau)||{nom:'tout est débloqué'}).nom}${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau))?' au niveau '+ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau).deb:''}.</p>`,[{txt:'OK',cls:'vert'}]);

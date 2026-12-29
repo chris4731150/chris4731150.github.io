@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "98", "date": "2026-12-30", "changements": ["Défi du jour (onglet Quêtes, dès le niveau 3) : sers des clients en 5 minutes pour gagner un coffre.", "Album de cartes : chaque recette découverte devient une carte (★ à ★★★) ; une région complète donne un cadeau."] },
         { "version": "97", "date": "2026-12-30", "changements": ["Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 minutes ; les autres s’ajoutent au bouton rose 🎡 ×N, à lancer quand on veut (la plus grosse d’abord)."] },
         { "version": "96", "date": "2026-12-30", "changements": ["Roue de la chance à chaque montée de niveau.", "Clients habitués : après 5 services un client devient habitué ❤️ (+20 % de pourboire), après 15 il devient ami 💖 (+40 %).", "Le miroir et le joker ne marchent plus sur les plats les plus précieux (faille corrigée) ; le cadeau d’énergie marche aussi en ×2/×5/×10.", "Le bouton + de l’énergie propose l’énergie illimitée ; pas de fenêtre automatique pendant qu’on joue ; textes du bandeau et de la carte corrigés."] },
         { "version": "95", "date": "2026-12-29", "changements": ["Le bandeau de mission dit en mots ce qu’il faut faire (ex. « 🎁 0/1 client bonus ») ; la roue et les fêtes ne se superposent plus."] },
