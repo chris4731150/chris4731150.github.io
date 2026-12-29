@@ -171,6 +171,8 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
 .frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
 .f-tete{display:flex;gap:10px;align-items:center}.f-tete b{font-family:var(--f-titre);font-size:19px;display:block}.f-tete small{color:#8a6a45;font-weight:800}
+.photo-rf{object-fit:cover;border-radius:12px;display:block}
+.f-photo{margin:0 0 8px}.f-photo img{width:100%;height:220px;object-fit:cover;border-radius:16px;display:block;box-shadow:0 2px 8px #0002}.f-photo figcaption{font-size:10px;color:#8a7a60;text-align:right;margin-top:3px;line-height:1.2}
 .f-img{width:84px;height:84px;flex:none;display:grid;place-items:center;background:#fff6e4;border-radius:16px;box-shadow:inset 0 0 0 2px #ecd8b0}
 .f-infos{margin:8px 0 0;font-weight:700;color:#6b5236}
 .f-astuce{background:#fff3c9;border-radius:12px;padding:8px 10px;margin:10px 0 2px;font-weight:700}
@@ -700,6 +702,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 <script src="art_png.js"></script>
 <script src="calques_pays.js"></script>
 <script src="recettes_fr.js"></script>
+<script src="photos_rf.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1540,12 +1543,13 @@ const BONUS_DEB=[['joker','🃏','Le Joker'],['ciseaux','🪞','Le Miroir magiqu
 function verifierBonus(cadeau){S.bonusDeb=S.bonusDeb||{};let d=0;BONUS_DEB.forEach(([k,ico,nom])=>{if(S.bonusDeb[k]||!bonusOk(k))return;S.bonusDeb[k]=1;if(!cadeau)return;
   setTimeout(()=>{SON.decouverte&&SON.decouverte();banniere(ico,'Nouveau pouvoir débloqué !',nom+' : un cadeau pour l’essayer');if(k==='magie')S.baguettes+=3;else donnerObjet(k);sauver();majUI()},1800+(d++)*3200)});sauver()}
 /* fiche d'une vraie recette (débloquée) */
-const imgRec=(t,px)=>URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
+const PHOTO_RF=window.PHOTOS_RF||{},photoRec=t=>PHOTO_RF[t.id];
+const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" alt="${t.nom}" loading="lazy" style="width:${px}px;height:${px}px" draggable="false">`:URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
 const DIFF=['','Facile','Moyen','Avancé'];
 function montrerRecette(id,nouveau,suite){const t=TRAVAUX.find(x=>x.id===id);if(!t||!t.rec||!S.decos[id])return;const r=t.rec,ch=CHAPITRES.find(c=>c.travaux.includes(t));S.cuisinees=S.cuisinees||{};
   const fait=!!S.cuisinees[id],fin=()=>{suite&&suite()};
   modale(nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${nouveau?`<div class="f-nouveau">📖 Elle est rangée dans l’onglet Recettes : tu peux la cuisiner en vrai chez toi !</div>`:''}
-    <div class="f-tete"><span class="f-img">${imgRec(t,84)}</span><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>
+    ${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="${t.nom}">${photoRec(t).a?`<figcaption>Photo : ${photoRec(t).a} · ${photoRec(t).l}</figcaption>`:''}</figure><div class="f-tete"><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`:`<div class="f-tete"><span class="f-img">${imgRec(t,84)}</span><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`}
     <p class="f-infos">⏱️ ${r.t}<br>👥 Pour 4 personnes · ${'⭐'.repeat(r.d)} ${DIFF[r.d]}${fait?' · ✅ Déjà cuisinée':''}</p>
     <h4>🛒 Ingrédients</h4><ul>${r.g.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>👩‍🍳 Préparation</h4><ol>${r.e.map(x=>`<li>${x}</li>`).join('')}</ol>${r.a?`<p class="f-astuce">💡 ${r.a}</p>`:''}</div>`,
