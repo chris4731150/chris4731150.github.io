@@ -183,6 +183,9 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .mk-panier{position:absolute;bottom:40px;width:96px;height:96px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.mk-panier img.art{width:100%;height:100%}
 .drap{display:inline-block;width:1.25em;height:.85em;vertical-align:-.05em;border-radius:2px;background:linear-gradient(90deg,#1f3d99 33.3%,#fff 33.3% 66.6%,#e0283a 66.6%);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .boite{overflow-x:hidden}
+.qz{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}.qz p{margin:0}.qz-img{width:100%;height:130px;object-fit:cover;border-radius:14px;display:block}.qz-e{display:grid;place-items:center;font-size:60px;background:#fff6e4}
+.qz-l{display:flex;flex-direction:column;gap:6px;width:100%}.qz-b{font:inherit;font-weight:800;font-size:14px;text-align:left;padding:10px 12px;border-radius:12px;border:0;background:#f1e4c8;color:#5b3a17;cursor:pointer;box-shadow:0 2px 0 #d8c29a;display:flex;gap:8px;align-items:center}.qz-b i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px}
+.qz-b.bon{background:#c9f0d3;box-shadow:0 2px 0 #2fb35c}.qz-b.faux{background:#ffd0d0;box-shadow:0 2px 0 #e0283a}.qz-b.montre{outline:3px solid #2fb35c}
 .frec{max-height:58vh;overflow:auto;text-align:left;font-size:14.5px;line-height:1.45;padding-right:4px}
 .frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
 .frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
@@ -1609,6 +1612,31 @@ function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
       const pro=score<10?`Encore <b>${10-score}</b> points pour gagner des 💎 la prochaine fois !`:score<25?`Encore <b>${25-score}</b> points pour le 🃏 joker !`:'Score parfait de chef !';
       modale(score>=25?'🏆 Champion du marché !':score>=10?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b>${score>rec0&&rec0>0?' · 🎉 record !':''}</p>${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">${pro}</p>`,[{txt:'Super !',cls:'vert'}])},500)}
 }
+/* ================= Mini-jeu : Quiz du chef (1 fois par jour, sur les vraies recettes découvertes) ================= */
+const quizDispo=()=>TRAVAUX.some(t=>S.decos[t.id])&&S.quizJour!==jourCle();
+const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const motsIng=g=>(g.toLowerCase().match(/[a-zàâçéèêëîïôûùüœ]{5,}/g)||[]).filter(m=>!['tranches','cuillères','gousse','gousses','grosse','petite','petites','grand','grande','botte'].includes(m));
+const court=(x,n)=>x.length>n?x.slice(0,n-1).replace(/\s+\S*$/,'')+'…':x;
+function jouerQuiz(){if(!quizDispo())return;const L=TRAVAUX.filter(t=>S.decos[t.id]&&t.rec);S.quizJour=jourCle();sauver();cle='';
+  let ok=0,q=0;const types=melanger(['intrus','ordre','intrus']);
+  const tete=t=>`${photoRec(t)?`<img class="qz-img" src="${photoRec(t).f}" alt="">`:`<span class="qz-img qz-e">${t.ico}</span>`}`;
+  function suite(bon){if(bon){ok++;SON.piece&&SON.piece()}q++;setTimeout(q<3?poser:finir,bon?700:1600)}
+  function poser(){const t=L[Math.floor(Math.random()*L.length)],r=t.rec;const motsR=new Set(r.g.flatMap(motsIng));
+    if(types[q]==='ordre'&&r.e.length>=3){const i0=Math.floor(Math.random()*(r.e.length-2)),et=r.e.slice(i0,i0+3).map((x,k)=>({x:court(x,95),k}));let att=0,fini=false;
+      modale(`🧑‍🍳 Quiz du chef · ${q+1} / 3`,`<div class="qz">${tete(t)}<p>Remets ces étapes de <b>${t.nom}</b> dans le bon ordre :</p><div class="qz-l">${melanger(et).map(e=>`<button class="qz-b" data-k="${e.k}">${e.x}</button>`).join('')}</div><p class="note" style="text-align:center;margin:0">Touche d’abord l’étape qui vient en premier.</p></div>`,[]);
+      $('#mCorps').querySelectorAll('.qz-b').forEach(b=>b.onclick=()=>{if(fini||b.classList.contains('bon'))return;
+        if(+b.dataset.k===att){att++;b.classList.add('bon');b.insertAdjacentHTML('afterbegin',`<i>${att}</i>`);if(att===3){fini=true;toast('Bravo, c’est le bon ordre ! 👍');suite(true)}}
+        else{fini=true;b.classList.add('faux');$('#mCorps').querySelectorAll('.qz-b').forEach(x=>{if(!x.classList.contains('bon')){x.classList.add('montre');x.insertAdjacentHTML('afterbegin',`<i>${+x.dataset.k+1}</i>`)}});toast('Raté : voici le bon ordre');suite(false)}});
+      return}
+    const autres=[...new Set(TRAVAUX.filter(x=>x!==t&&x.rec).flatMap(x=>x.rec.g))].filter(g=>!r.g.includes(g)&&g.length<60&&!/\b(sel|poivre|beurre|huile|eau|sucre|farine|lait|œufs?|oignons?|ail|persil|thym)\b/i.test(g)&&!motsIng(g).some(m=>motsR.has(m))),intrus=autres[Math.floor(Math.random()*autres.length)],
+      bons=melanger(r.g.filter(g=>g.length<60)).slice(0,3),choix=melanger(bons.concat([intrus]));let fini=false;
+    modale(`🧑‍🍳 Quiz du chef · ${q+1} / 3`,`<div class="qz">${tete(t)}<p>Quel ingrédient n’est <b>PAS</b> dans la recette <b>${t.nom}</b> ?</p><div class="qz-l">${choix.map(g=>`<button class="qz-b" data-i="${g===intrus?1:0}">${g}</button>`).join('')}</div></div>`,[]);
+    $('#mCorps').querySelectorAll('.qz-b').forEach(b=>b.onclick=()=>{if(fini)return;fini=true;const bon=b.dataset.i==='1';b.classList.add(bon?'bon':'faux');
+      if(!bon)$('#mCorps').querySelector('.qz-b[data-i="1"]').classList.add('montre');toast(bon?'Bien vu, chef ! 👍':'Raté !');suite(bon)})}
+  function finir(){const rec={g:ok*4+(ok===3?6:0),p:Math.round(ok*50*(1+S.niveau/5)/10)*10};Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});if(ok)donner(rec);
+    S.stats.quiz=(S.stats.quiz||0)+ok;sauver();majUI();SON.niveau&&SON.niveau();
+    modale(ok===3?'🏆 Sans faute, grand chef !':ok?'👏 Bien joué !':'🧑‍🍳 Fin du quiz',`<p style="text-align:center;font-size:18px"><b>${ok} / 3</b> bonnes réponses</p>${ok?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">Reviens demain pour un nouveau quiz !${ok<3?' Relis tes fiches dans l’onglet Recettes 📖':''}</p>`,[{txt:'Super !',cls:'vert'}])}
+  poser()}
 /* fiche d'une vraie recette (débloquée) */
 const PHOTO_RF=window.PHOTOS_RF||{},photoRec=t=>PHOTO_RF[t.id];
 const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" alt="${t.nom}" loading="lazy" style="width:${px}px;height:${px}px" draggable="false">`:URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
@@ -2052,7 +2080,7 @@ function cleStructure(){
   if(onglet==='resto')return'r'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).join()+'|'+Object.keys(S.cuisinees||{}).join()+'|'+(S.servis||0)+'|'+(S.stats.fusions||0)+'z'+chapVue;
   if(onglet==='recettes')return'c'+(S.rdjFait||'')+Object.keys(S.vus).length+S.niveau+livrePays+'|'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).length+'|'+Object.keys(S.cuisinees||{}).join()+'z'+chapVue;
   if(onglet==='boutique')return'b'+Object.keys(S.achats).join()+'|'+(S.tirelire||0)+'|'+offreActive();
-  if(onglet==='quetes')return'q'+(S.marche||0)+JSON.stringify([S.event&&[S.event.tickets,S.event.palier,S.event.fini],SUCCES_DEF.map(d=>palierS(d)*2+(succesPret(d)?1:0)),S.connexion,S.quetes&&S.quetes.coffre,S.quetes&&S.quetes.liste.map(q=>[q.pris,q.prog>=q.obj])]);
+  if(onglet==='quetes')return'q'+(S.marche||0)+(S.quizJour||'')+JSON.stringify([S.event&&[S.event.tickets,S.event.palier,S.event.fini],SUCCES_DEF.map(d=>palierS(d)*2+(succesPret(d)?1:0)),S.connexion,S.quetes&&S.quetes.coffre,S.quetes&&S.quetes.liste.map(q=>[q.pris,q.prog>=q.obj])]);
   return'';
 }
 function construire(){const Pn=$('#panneau');let h='';
@@ -2067,6 +2095,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="barre" style="margin-top:6px;height:10px"><i style="width:${Math.min(100,E.tickets/max*100)}%;background:#ff5d73"></i></div>
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
+    if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 18 💎</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
     if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:' · attrape les ingrédients'}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
       ${C.reclame?`<p class="note" style="text-align:center">Reviens demain pour le jour ${C.serie%7+1} !</p>`:`<button class="btn vert" data-connexion="1" style="width:100%;margin:4px 0 2px">Récupérer le cadeau du jour</button>`}
@@ -2185,7 +2214,7 @@ function start(data){
   $('#onglets').addEventListener('click',e=>{const b=e.target.closest('[data-onglet]');if(b)changerOnglet(b.dataset.onglet)});
   $('#panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
     if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
-    else if(d.marche)jouerMarche();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
+    else if(d.marche)jouerMarche();else if(d.quiz)jouerQuiz();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.chap!==undefined){chapVue=+d.chap;cle=''}
     else if(d.recette)montrerRecette(d.recette);else if(d.verrou)recetteVerrou(d.verrou);
