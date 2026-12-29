@@ -1499,7 +1499,7 @@ function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i
     else if(b.k==='mystere'){setTimeout(jeuMystere,700)}
     else if(b.k==='magie10'){expliquer('magie10');S.magieFin=Math.max(Date.now(),S.magieFin||0)+600e3;volerVers('🪄',cx,cy,'#btnMagie',4);setTimeout(()=>{SON.niveau();banniere('🪄','Baguette illimitée 10 minutes !','Touche « Tout fusionner » autant que tu veux')},400)}
     else if(b.k==='jackpot'){gagnerPieces(b.n);volerVers('💰',cx,cy,'#pieces',6);setTimeout(()=>toast(`🎁 Jackpot : +${fmt(b.n)} 🪙 en plus !`),300)}
-    else if(b.k==='coffre'){const rc={g:5+Math.floor(Math.random()*6),p:100+S.niveau*30,e:15,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
+    else if(b.k==='coffre'){const debut=Date.now()-(S.installe||0)<600e3,rc={g:debut?3:5+Math.floor(Math.random()*6),p:debut?50:100+S.niveau*30,e:debut?10:15,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
     else{donnerObjet(b.k);setTimeout(()=>toast(`🎁 Client bonus : +1 ${SPECIAUX[b.k].nom} !`),300)}}
   SON.servir();vibrer(30);S.clients[i]=null;choix=-1;tutoEvt('servir');quete('servir');if(cl.bonus)quete('bonus');if(cl.bonus||cl.prof==='difficile')quete('difficile');
   setTimeout(()=>{gagnerXp(cl.xp)},700);
