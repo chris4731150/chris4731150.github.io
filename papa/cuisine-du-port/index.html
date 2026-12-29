@@ -335,6 +335,10 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .mission-bandeau b{flex:none;background:#eadbc2;color:#7a5a36;border-radius:10px;padding:2px 8px;font-size:11px}
 .mission-bandeau b.mb-ok{background:#2fb35c;color:#fff}
 .mission-bandeau .mb-barre{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#ffcc33,#f39c12);border-radius:0 2px 2px 0}
+.mission-bandeau.nouveau{animation:mbNouv .9s ease-in-out 6;box-shadow:0 0 0 3px #f2a541,0 0 14px rgba(242,165,65,.8)}
+@keyframes mbNouv{50%{transform:translateX(-50%) scale(1.08)}}
+.ms{display:flex;flex-direction:column;gap:8px}.ms-rn{margin:0;text-align:center;font-size:14px}.ms-obj{display:flex;gap:10px;align-items:center;background:#fff6e3;border-radius:14px;padding:10px}
+.ms-ico{font-size:34px;flex:none;width:48px;text-align:center}.ms-obj b{display:block;font-family:var(--f-titre);font-size:17px}.ms-obj small{display:block;font-size:13px;font-weight:700;color:var(--doux);line-height:1.35}.ms-note{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--doux)}
 .mission-bandeau.pret{animation:mbPret 1.2s ease-in-out infinite;box-shadow:0 0 0 2px #2fb35c,0 0 12px rgba(47,179,92,.7)}
 @keyframes mbPret{50%{transform:translateX(-50%) scale(1.05)}}
 .my-aide{position:relative;z-index:1;text-align:center;margin:0 0 8px;font-size:14px;color:#6b4a26}
@@ -1350,7 +1354,8 @@ function descGen(am){const c=CHANCES_GEN(am),p=v=>(Math.round(v*1000)/10).toStri
   if(!am)return'. Améliore-le pour produire de meilleurs ingrédients !';
   let s=' · niv. 2 : '+p(c[2]);if(c[3])s+=' · niv. 3 : '+p(c[3]);if(c[4])s+=' · niv. 4 : '+p(c[4]);if(c[5])s+=' · niv. 5 : '+p(c[5]);if(c.jack)s+=' · 🍀 '+p(c.jack)+' : plat niveau max !';return s}
 function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
-  if(!v){F.innerHTML=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=10?`<div class="txt" style="opacity:.7"><span>Touche un objet pour voir ce que c’est.</span></div>`:`<div class="gros">👨‍🍳</div><div class="txt"><b>Touche un appareil ⚡</b><span>Glisse deux ingrédients identiques l'un sur l'autre pour les fusionner.</span></div>`;return}
+  if(!v){const em=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=3?ETAPES[etapeActuelle()]:null;if(em&&em.k==='defi'&&!defiFini(em)){const pi=em.parts.findIndex((p,i)=>progPart(em,i)<p.obj),pp=em.parts[pi];F.innerHTML=`<div class="gros">${icoPart(pp)}</div><div class="txt"><b>Mission : ${txtPart(pp)}</b><span>${aidePart(pp)}</span></div>`;return}
+  F.innerHTML=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=10?`<div class="txt" style="opacity:.7"><span>Touche un objet pour voir ce que c’est.</span></div>`:`<div class="gros">👨‍🍳</div><div class="txt"><b>Touche un appareil ⚡</b><span>Glisse deux ingrédients identiques l'un sur l'autre pour les fusionner.</span></div>`;return}
   if(v.k==='gen'){const g=CH[v.c],am=(S.amelio&&S.amelio[v.c])||0,cout=COUT_AMELIO[am];
     F.innerHTML=`<div class="gros">${imgGen(v.c)}</div><div class="txt"><b>${g.gen[1]}${g.event?'':` · niv. ${am+1}`}</b><span>${g.event?`Fusionne ses friandises pour gagner des tickets 🎟️ (week-end).`:`Produit ${g.it[0][1].toLowerCase()} (−1 ⚡)${descGen(am)}`}</span></div>
       ${g.event||cout===undefined?'':`<button class="btn violet" id="btnAmelio" ${S.pieces<cout?'disabled':''}>Améliorer<small>${fmt(cout)} 🪙</small></button>`}`;
@@ -1627,7 +1632,17 @@ function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
 const quizDispo=()=>TRAVAUX.some(t=>S.decos[t.id])&&S.quizJour!==jourCle();
 const melanger=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const motsIng=g=>(g.toLowerCase().match(/[a-zàâçéèêëîïôûùüœ]{5,}/g)||[]).filter(m=>!['tranches','cuillères','gousse','gousses','grosse','petite','petites','grand','grande','botte'].includes(m));
-const FAM_ING=[/gruy|emmental|comt[ée]|mozza|parmes|ch[èe]vre|camembert|roquefort|fromage|reblochon|beaufort|cantal|brie|maroilles|munster|tomme/i,/jambon|lard|poulet|veau|b[œo]e?uf|porc|saucisse|canard|agneau|lapin|dinde|chorizo|andouille|volaille/i,/saumon|cabillaud|thon|crevette|moule|poisson|lieu|sole|maquereau|hareng|homard|jacques|lotte|sardine|anchois|morue|truite/i,/cr[èe]me|lait|yaourt|mascarpone|fromage blanc/i,/pomme(?! de terre)|poire|fraise|framboise|citron|orange|pruneau|abricot|cerise|figue|myrtille|raisin/i,/tomate|carotte|poireau|courgette|aubergine|poivron|champignon|salade|[ée]pinard|chou|c[ée]leri|navet|haricot|petits pois|endive|pommes? de terre|[ée]chalote/i,/moutarde|vinaigre|cornichon|c[âa]pre|ciboulette|estragon|basilic|laurier|muscade|cannelle|vanille|safran|piment|curry|herbes/i,/p[âa]te|riz|semoule|brioche|chapelure|baguette|pain/i,/vin |cidre|bi[èe]re|calvados|cognac|rhum|kirsch/i];
+const FAM_ING=[/gruy|emmental|comt[ée]|mozza|parmes|ch[èe]vre|camembert|roquefort|fromage|reblochon|beaufort|cantal|brie|maroilles|munster|tomme/i,/jambon|lard|poulet|veau|b[œo]e?uf|porc|saucisse|canard|agneau|lapin|dinde|chorizo|andouille|volaille/i,/saumon|cabillaud|thon|crevette|moule|poisson|lieu|sole|maquereau|hareng|homard|jacques|lotte|sardine|anchois|morue|truite/i,/cr[èe]me|lait|yaourt|mascarpone|fromage blanc/i,/pomme(?! de terre)|poire|fraise|framboise|citron|orange|pruneau|abricot|cerise|figue|myrtille|raisin/i,/tomate|carotte|poireau|courgette|aubergine|poivron|champignon|salade|[ée]pinard|chou|c[ée]leri|navet|haricot|petits pois|endive|pommes? de terre|[ée]chalote/i,/moutarde|vinaigre|cornichon|c[âa]pre|ciboulette|estragon|basilic|laurier|muscade|cannelle|vanille|safran|piment|curry|herbes/i,/p[âa]tes|riz|semoule|tagliatelle|spaghetti|macaroni|lentille/i,/brioche|chapelure|baguette|pain/i,/vin |cidre|bi[èe]re|calvados|cognac|rhum|kirsch/i,/chocolat|cacao|vanille|miel|confiture|amande|noisette|caramel|pralin|levure|cannelle|fleur d.oranger|sucre glace|cassonade|vergeoise/i];
+/* nom seul, sans quantité : « 100 g de gruyère râpé » → « Gruyère râpé » */
+const nomIng=g=>{let x=g.replace(/\(.*?\)/g,'').replace(/\s+d['’]environ.*$/i,'').replace(/^\s*(environ\s+)?[\d½¼¾⅓,.\/\s-]+(à\s*[\d,.]+\s*)?/,'')
+  .replace(/^(g|kg|cl|ml|dl|l|cm)\b\.?\s*/i,'').replace(/^((grosses?|petites?|bonnes?)\s+)?(cuill[èe]res?|c\.)\s*(à\s*(soupe|caf[ée])\s*)?/i,'')
+  .replace(/^(pinc[ée]es?|tranches?|gousses?|brins?|bottes?|bouquets?|feuilles?|morceaux?|verres?|sachets?|tasses?|poign[ée]es?|bo[îi]tes?|pots?|rouleaux?|bols?|branches?|zestes?|noix|noisettes?|traits?|filets?|pav[ée]s?|grains?)\s+/i,'')
+  .replace(/^(de\s+la\s+|de\s+l['’]|de\s+|d['’]|du\s+|des\s+)/i,'').replace(/^(petits?|petites?|gros|grosses?|beaux?|belles?)\s+(?!pois)/i,'').trim();
+  return x?x[0].toUpperCase()+x.slice(1):g};
+/* ingrédients « classiques » qu'on croirait dans beaucoup de plats : de bons intrus */
+const CLASSIQUES=/gruy[èe]re|emmental|comt[ée]|parmesan|cr[èe]me|lardons?|[ée]chalote|moutarde|muscade|champignon|jambon|lait|ciboulette|persil|vin blanc|citron|carotte|tomate|oignon/i,
+  CLASSIQUES_SUC=/chocolat|vanille|cannelle|amande|noisette|miel|confiture|citron|cr[èe]me|lait|rhum|levure|fleur d.oranger|caramel|pomme(?! de terre)|fraise|framboise/i,
+  estSucre=r=>/\bsucre|chocolat|confiture|caramel|miel/i.test(r.g.join(' '))&&!/\b(sel|poivre)\b/i.test(r.g.join(' '));
 const famIng=g=>FAM_ING.map((r,k)=>r.test(g)?k:-1).filter(k=>k>=0);
 const court=(x,n)=>x.length>n?x.slice(0,n-1).replace(/\s+\S*$/,'')+'…':x;
 function jouerQuiz(){if(!quizDispo())return;let L=melanger(TRAVAUX.filter(t=>S.decos[t.id]&&t.rec));
@@ -1643,13 +1658,13 @@ function jouerQuiz(){if(!quizDispo())return;let L=melanger(TRAVAUX.filter(t=>S.d
         if(+b.dataset.k===att){att++;b.classList.add('bon');b.insertAdjacentHTML('afterbegin',`<i>${att}</i>`);if(att===3){fini=true;toast('Bravo, c’est le bon ordre ! 👍');suite(true)}}
         else{fini=true;b.classList.add('faux');$('#mCorps').querySelectorAll('.qz-b').forEach(x=>{if(!x.classList.contains('bon')){x.classList.add('montre');x.insertAdjacentHTML('afterbegin',`<i>${+x.dataset.k+1}</i>`)}});toast('Raté : voici le bon ordre');suite(false)}});
       return}
-    const bons=melanger(r.g.filter(g=>g.length<60)).slice(0,3),famB=new Set(bons.flatMap(famIng)),
+    const bons=melanger(r.g.filter(g=>g.length<60)).slice(0,3),famB=new Set(bons.flatMap(famIng)),nomsR=new Set(r.g.map(g=>nomIng(g).toLowerCase())),
       autres=[...new Set(TRAVAUX.filter(x=>x!==t&&x.rec).flatMap(x=>x.rec.g.map(g=>[g,!!(chT&&chT.travaux.includes(x))])).map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x))
-        .filter(([g])=>!r.g.includes(g)&&g.length<60&&!/\b(sel|poivre|beurre|huile|eau|sucre|farine|lait|œufs?|oignons?|ail|persil|thym)\b/i.test(g)&&!motsIng(g).some(m=>motsR.has(m)||txtE.includes(m))),
+        .filter(([g])=>!r.g.includes(g)&&g.length<60&&!nomsR.has(nomIng(g).toLowerCase())&&!/\b(sel|poivre|beurre|huile|eau|sucre|farine|lait|œufs?|oignons?|ail|persil|thym)\b/i.test(g)&&!motsIng(g).some(m=>motsR.has(m)||txtE.includes(m))),
       /* intrus "proche" : même famille qu'un des bons ingrédients (fromage ↔ fromage…), et de préférence de la même région */
-      note=([g,meme])=>(famIng(g).some(k=>famB.has(k))?3:0)+(meme?1:0),nmax=Math.max(...autres.map(note)),top=autres.filter(a=>note(a)===nmax),
+      suc=estSucre(r),note=([g,meme])=>(famIng(g).some(k=>famB.has(k))?3:0)+((suc?CLASSIQUES_SUC:CLASSIQUES).test(g)?2:0)+(suc===/\bsucre|chocolat|confiture|caramel|miel/i.test(g)?0:-3)+(meme?1:0),nmax=Math.max(...autres.map(note)),top=autres.filter(a=>note(a)===nmax),
       intrus=(top[Math.floor(Math.random()*top.length)]||autres[0])[0],choix=melanger(bons.concat([intrus]));let fini=false;
-    modale(`🧑‍🍳 Quiz du chef · ${q+1} / 3`,`<div class="qz">${tete(t)}<p>Quel ingrédient n’est <b>PAS</b> dans la recette <b>${t.nom}</b> ?</p><div class="qz-l">${choix.map(g=>`<button class="qz-b" data-i="${g===intrus?1:0}">${g}</button>`).join('')}</div></div>`,[]);
+    modale(`🧑‍🍳 Quiz du chef · ${q+1} / 3`,`<div class="qz">${tete(t)}<p>Quel ingrédient n’est <b>PAS</b> dans la recette <b>${t.nom}</b> ?</p><div class="qz-l">${choix.map(g=>`<button class="qz-b" data-i="${g===intrus?1:0}">${nomIng(g)}</button>`).join('')}</div></div>`,[]);
     $('#mCorps').querySelectorAll('.qz-b').forEach(b=>b.onclick=()=>{if(fini)return;fini=true;const bon=b.dataset.i==='1';b.classList.add(bon?'bon':'faux');
       if(!bon)$('#mCorps').querySelector('.qz-b[data-i="1"]').classList.add('montre');toast(bon?'Bien vu, chef ! 👍':'Raté !');suite(bon)})}
   function finir(){const rec={g:ok*4+(ok===3?6:0),p:ok*25+(ok===3?5:0)};Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});if(ok)donner(rec);
@@ -1951,6 +1966,19 @@ const icoPart=p=>({servir:'🍽️',produire:'🧺',niveau:'⭐',fusion:'✨',pi
 const courtPart=p=>icoPart(p)+' '+({servir:`${p.obj} clients`,produire:`${p.obj} ingrédients`,niveau:`${p.obj>1?p.obj+' plats':'plat'} niv. ${p.niv}`,fusion:`${p.obj} fusions`,pieces:`${fmt(p.obj)} pièces`,difficile:`${p.obj} difficile${p.obj>1?'s':''}`,bonus:`${p.obj} client${p.obj>1?'s':''} bonus`})[p.type];
 const txtDefi=e=>e.parts.map(txtPart).join(' + ');
 const icoDefi=e=>e.parts.length>1?'🎯':icoPart(e.parts[0]);
+/* « comment faire » pour chaque objectif, montré au début de la mission */
+const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis glisse-le sur eux.',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient.',
+  niveau:`Fusionne deux objets identiques, encore et encore, jusqu’au niveau ${p.niv} (touche un objet pour voir son niveau).`,fusion:'Glisse deux objets identiques l’un sur l’autre.',
+  pieces:'Chaque client servi te paie en pièces 🪙 : sers-en un maximum.',difficile:'Les clients difficiles et les clients bonus demandent des plats plus avancés : sers-les.',bonus:'Les clients bonus 🎁 arrivent de temps en temps : sers-les avant qu’ils partent.'})[p.type];
+/* annonce d'une nouvelle mission, bien en grand */
+function annoncerMission(){if(!tutoFini()||!$('#modale').hidden||document.querySelector('.fete,.marche')||onglet!=='cuisine')return;
+  const c=etapeActuelle(),e=ETAPES[c];if(!e||e.k==='lieu'||e.k==='coffre')return;const id=e.k==='defi'?e.id:'t'+e.t.id;if(S.missionVue===id)return;
+  if(e.k==='defi'&&defiFini(e))return;if(e.k==='trav'&&S.pieces>=e.t.cout)return;
+  S.missionVue=id;sauver();SON.decouverte&&SON.decouverte();const b=$('#mission');if(b){b.classList.add('nouveau');setTimeout(()=>b.classList.remove('nouveau'),8000)}
+  if(e.k==='defi'){const r=recDefi(e);
+    modale('🎯 Nouvelle mission !',`<div class="ms">${e.rn?`<p class="ms-rn">Pour avancer vers <b>${e.rn}</b></p>`:''}${e.parts.map(p=>`<div class="ms-obj"><span class="ms-ico">${icoPart(p)}</span><div><b>${txtPart(p)}</b><small>${aidePart(p)}</small></div></div>`).join('')}
+      ${e.parts.length>1?'<p class="ms-note">Les objectifs avancent tous en même temps.</p>':''}<div class="recomp"><span>Récompense : ${txtRec(r)}</span></div><p class="ms-note">Ta progression s’affiche en haut de l’écran 👆</p></div>`,[{txt:'C’est parti !',cls:'vert'}])}
+  else modale('📖 Prochaine recette !',`<div class="ms"><div class="ms-obj"><span class="ms-ico">${imgRec(e.t,44)}</span><div><b>${e.t.nom}</b><small>Il te faut <b>${fmt(e.t.cout)} 🪙</b> pour la découvrir. Sers des clients pour gagner des pièces, puis touche le bandeau en haut.</small></div></div></div>`,[{txt:'C’est parti !',cls:'vert'}])}
 const recDefi=e=>({g:e.parts.length+(e.ci>>1),e:8*e.parts.length+e.ci*2});
 /* progression d'un objectif : compté à partir du moment où la mission devient la mission en cours */
 function baseDefi(e){S.etapesBase=S.etapesBase||{};let chg=false;e.parts.forEach((p,i)=>{const c=e.id+'_'+i;if(S.etapesBase[c]===undefined){S.etapesBase[c]=valDefi(p.type,p);chg=true}});return chg}
@@ -2227,7 +2255,7 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
   else if(e.k==='trav'){pret=S.pieces>=e.t.cout;pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
   else{pret=true;pc=1;h=`🧰 <span>Coffre de la région</span><b class="mb-ok">Ouvrir !</b>`}
   h=`<i class="mb-barre" style="width:${Math.round(pc*100)}%"></i>`+h;
-  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('pret',pret);return pret}
+  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('pret',pret);if(!pret&&S.missionVue!==(e.k==='defi'?e.id:e.k==='trav'?'t'+e.t.id:S.missionVue))setTimeout(annoncerMission,1200);return pret}
 function changerOnglet(o){onglet=o;document.querySelectorAll('[data-onglet]').forEach(x=>x.classList.toggle('on',x.dataset.onglet===o));
   $('#vueCuisine').hidden=o!=='cuisine';$('#panneau').hidden=o==='cuisine';$('#panneau').scrollTop=0;cle='';finDrag();majUI();if(o==='resto')tutoEvt('resto')}
 
