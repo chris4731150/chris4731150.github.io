@@ -167,6 +167,21 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .boite p{margin:0;line-height:1.5;font-weight:700}
 .boite ul{margin:0;padding-left:20px;line-height:1.6;font-weight:700}
 .mcorps{display:flex;flex-direction:column;gap:8px}
+.frec{max-height:58vh;overflow:auto;text-align:left;font-size:14.5px;line-height:1.45;padding-right:4px}
+.frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
+.frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
+.f-tete{display:flex;gap:10px;align-items:center}.f-tete b{font-family:var(--f-titre);font-size:19px;display:block}.f-tete small{color:#8a6a45;font-weight:800}
+.f-img{width:84px;height:84px;flex:none;display:grid;place-items:center;background:#fff6e4;border-radius:16px;box-shadow:inset 0 0 0 2px #ecd8b0}
+.f-infos{margin:8px 0 0;font-weight:700;color:#6b5236}
+.f-astuce{background:#fff3c9;border-radius:12px;padding:8px 10px;margin:10px 0 2px;font-weight:700}
+.f-nouveau{background:#e4f6dc;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-weight:800;color:#2d6b25;text-align:center}
+.carnet-tete{display:flex;align-items:center;gap:8px;margin:4px 0}.carnet-tete>div{flex:1;text-align:center}
+.carnet-tete b{display:block;font-family:var(--f-titre);font-size:20px}.carnet-tete small{font-weight:800;color:#8a6a45}.carnet-tete .btn{padding:8px 14px}
+.carnet{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:0;background:#efe3cc;min-height:86px;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px #e0cda6}
+.rc small{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center;color:#5a4128}
+.rc:disabled{opacity:1;cursor:default}.rc:disabled small{color:#a08c70}.rc-v{font-size:26px;opacity:.55;line-height:40px}
+.rc.ok{background:#fffaf0;box-shadow:inset 0 0 0 2px #f0b94d,0 2px 0 #e0a43a}.rc.cuit::after{content:'✅';position:absolute;margin:-6px 0 0 54px;font-size:14px}
 .mboutons{display:flex;gap:8px;flex-wrap:wrap}
 .mboutons .btn{flex:1;padding:12px;min-width:110px}
 .grand{font-family:var(--f-titre);font-size:60px;text-align:center;line-height:1.1;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
@@ -663,7 +678,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 
   <nav class="onglets" id="onglets">
     <button data-onglet="cuisine" class="on"><i>🍳</i>Cuisine</button>
-    <button data-onglet="resto"><i>🔨</i>Rénover</button>
+    <button data-onglet="resto"><i>📒</i>Carnet</button>
     <button data-onglet="quetes"><i>📋</i>Quêtes</button>
     <button data-onglet="recettes"><i>📖</i>Recettes</button>
     <button data-onglet="boutique"><i>🛍️</i>Boutique</button>
@@ -682,6 +697,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 <script src="art.js"></script>
 <script src="art_png.js"></script>
 <script src="calques_pays.js"></script>
+<script src="recettes_fr.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -753,9 +769,9 @@ const RESTOS={
     ['La plage','🏖️',[['Cabines de plage','🏖️'],['Parasols rayés','⛱️'],['Kiosque à gelato','🍦'],['Barque colorée','🚣'],['Transats','🪑'],['Bar à citronnade','🍋']]],
     ['Le jardin aux citrons','🍋',[['Citronniers','🍋'],['Pergola de vigne','🍇'],['Potager de tomates','🍅'],['Fontaine en pierre','⛲'],['Statue antique','🗿'],['Table sous la pergola','🍽️']]],
     ['Le marché','🎪',[['Étal de pâtes fraîches','🍝'],['Étal de légumes','🥬'],['Stand de pizza','🍕'],['Étal de fromages','🧀'],['Guirlandes de fête','🎉'],['Fontaine de la place','⛲']]]]}};
-const PAYS_IDX=(()=>{try{const v=+(JSON.parse(localStorage.getItem(CLE))||{}).pays||0;return v>0&&RESTOS[PAYS_IDS[v]]?v:0}catch(e){return 0}})();
+const PAYS_IDX=0; /* depuis la v69 : France uniquement (les autres pays sont gardés pour plus tard) */
 const PAYS_ID=PAYS_IDS[PAYS_IDX],PRE=PAYS_IDX?PAYS_ID+'_':'';
-const CHAPITRES_FR=[
+const DECOR_FR=[
   {nom:'La terrasse',bonus:30,zone:0,travaux:[
     {id:'t1',nom:'Ardoise du menu',   ico:'🪧',cout:120},
     {id:'t2',nom:'Tables de bistrot', ico:'🪑',cout:250},
@@ -800,7 +816,11 @@ const CHAPITRES_FR=[
     {id:'d6',nom:'Fontaine de la cheffe',ico:'⛲',cout:9900}]}
 ];
 /* travaux plus chers : ×3 au début, puis de plus en plus (il faut économiser) */
-CHAPITRES_FR.forEach((ch,ci)=>ch.travaux.forEach((tr,n)=>{tr.cout=Math.round(tr.cout*(3+ci*.4+n*.1)/50)*50}));
+DECOR_FR.forEach((ch,ci)=>ch.travaux.forEach((tr,n)=>{tr.cout=Math.round(tr.cout*(3+ci*.4+n*.1)/50)*50}));
+/* Carnet de recettes : chaque chapitre = une région (15 vraies recettes, voir recettes_fr.js) ; découvrir une recette = ancienne rénovation */
+const RF_TOT=[9750,37000,60000,111000,170000,252000],totChap=ci=>ci<6?RF_TOT[ci]:Math.round(252000*Math.pow(1.15,ci-5));
+const CHAPITRES_FR=(window.RECETTES_FR||[]).map((c,ci)=>({nom:c.nom,ico:c.ico,intro:c.intro,bonus:30+ci*25,zone:ci%6,
+  travaux:c.r.map((r,n)=>({id:'rf_'+c.id+(n+1),nom:r.n,ico:r.i,rec:r,cout:Math.max(50,Math.round(totChap(ci)/15*(.7+.6*n/14)/50)*50)}))}));
 /* autres pays : mêmes paliers de prix que la France, de plus en plus chers à chaque pays */
 const CHAPITRES=!PAYS_IDX?CHAPITRES_FR:RESTOS[PAYS_ID].lieux.map((L,ci)=>({nom:L[0],bonus:CHAPITRES_FR[ci].bonus+PAYS_IDX*50,zone:ci,
   travaux:L[2].map(([nom,ico],n)=>({id:PRE+'tpfbcd'[ci]+(n+1),nom,ico,cout:Math.round(CHAPITRES_FR[ci].travaux[n].cout*(1+PAYS_IDX*.3)/50)*50}))}));
@@ -808,6 +828,8 @@ CHAPITRES.forEach(c=>c.travaux.forEach(t=>{t.x=50;t.y=60;t.t=30}));
 const ZONES=PAYS_IDX?RESTOS[PAYS_ID].lieux.map((L,k)=>({nom:L[0],ico:L[1],fond:PAYS_ID+':zone:'+k})):[{nom:'La terrasse',ico:'🌿',fond:'zone:0'},{nom:'La salle',ico:'🍽️',fond:'zone:1'},{nom:'La cuisine',ico:'🔥',fond:'zone:2'},
   {nom:'La plage',ico:'🏖️',fond:'zone:3'},{nom:'Le jardin',ico:'🥕',fond:'zone:4'},{nom:'Le marché',ico:'🎪',fond:'zone:5'}];
 const TRAVAUX=CHAPITRES.flatMap(c=>c.travaux);
+/* le restaurant est désormais entièrement décoré : on affiche toujours tous les objets du décor de chaque lieu */
+const DECOR=DECOR_FR.flatMap(c=>c.travaux.map(t=>(t.zone=c.zone,t.x=50,t.y=60,t.t=30,t)));
 /* Décorations rares : une par semaine de connexion complète (jour 7 récupéré) */
 const RARES=[
   {id:'r1',nom:'Arc-en-ciel',ico:'🌈',x:40,y:22,t:40},
@@ -1501,12 +1523,21 @@ function chapitreActuel(){return CHAPITRES.findIndex(ch=>ch.travaux.some(t=>!S.d
 function acheterTravail(id){const t=TRAVAUX.find(x=>x.id===id);if(!t||S.decos[id]||S.pieces<t.cout)return;S.pieces-=t.cout;S.decos[id]=1;SON.achat();vibrer(20);
   dernierDeco=id;gagnerXp(8);tutoEvt('deco');const ch=CHAPITRES.find(c=>c.travaux.includes(t));
   let suite=()=>{};
-  if(ch.travaux.every(x=>S.decos[x.id])){S.gemmes+=ch.bonus;const ci=chapitreActuel(),nouveauLieu=ci>=0&&CHAPITRES[ci].zone!==ch.zone;
-    suite=()=>setTimeout(()=>{SON.niveau();
-      if(nouveauLieu){const z=ZONES[CHAPITRES[ci].zone],u=URL_ART[z.fond];zoneVue=null;SON.decouverte();
-        modale(`Nouveau lieu : ${z.nom} !`,`<div class="apercu"${u?` style="background-image:url('${u}')"`:''}></div><div class="recomp" style="margin-top:8px"><span>+${ch.bonus} 💎</span></div><p style="text-align:center">${ZONES[ch.zone].nom} est entièrement rénové, bravo !<br>Direction <b>${z.nom.toLowerCase()}</b> : un tout nouveau décor à embellir.</p><p class="note" style="text-align:center;margin:0">Tu peux revoir ${ZONES[ch.zone].nom.toLowerCase()} quand tu veux dans l'onglet Rénover.</p>`,[{txt:'On y va !',cls:'vert'}])}
-      else modale(`${ch.nom} : terminé !`,`<div class="grand">🏅</div><div class="recomp"><span>+${ch.bonus} 💎</span></div><p style="text-align:center">Ton restaurant est de plus en plus beau. Les clients adorent !</p>`,[{txt:'Bravo !',cls:'vert'}])},250)}
-  animerTravaux(t,suite);rendreDecos();sauver()}
+  if(ch.travaux.every(x=>S.decos[x.id])){S.gemmes+=ch.bonus;const ci=chapitreActuel();
+    suite=()=>setTimeout(()=>{SON.niveau();chapVue=null;
+      modale(`${ch.ico} ${ch.nom} : terminé !`,`<div class="grand">🏅</div><div class="recomp"><span>+${ch.bonus} 💎</span></div><p style="text-align:center">Tu as découvert les ${ch.travaux.length} recettes de la région ${ch.nom}, bravo !${ci>=0?`<br>Prochaine étape du tour de France : <b>${CHAPITRES[ci].ico} ${CHAPITRES[ci].nom}</b>`:''}</p>`,[{txt:'En route !',cls:'vert'}])},250)}
+  sauver();SON.decouverte&&SON.decouverte();cle='';majUI();montrerRecette(t.id,true,suite)}
+/* fiche d'une vraie recette (débloquée) */
+const imgRec=(t,px)=>URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
+const DIFF=['','Facile','Moyen','Avancé'];
+function montrerRecette(id,nouveau,suite){const t=TRAVAUX.find(x=>x.id===id);if(!t||!t.rec||!S.decos[id])return;const r=t.rec,ch=CHAPITRES.find(c=>c.travaux.includes(t));S.cuisinees=S.cuisinees||{};
+  const fait=!!S.cuisinees[id],fin=()=>{suite&&suite()};
+  modale(nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${nouveau?`<div class="f-nouveau">📖 Elle est rangée dans ton carnet : tu peux la cuisiner en vrai chez toi !</div>`:''}
+    <div class="f-tete"><span class="f-img">${imgRec(t,84)}</span><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>
+    <p class="f-infos">⏱️ ${r.t}<br>👥 Pour 4 personnes · ${'⭐'.repeat(r.d)} ${DIFF[r.d]}${fait?' · ✅ Déjà cuisinée':''}</p>
+    <h4>🛒 Ingrédients</h4><ul>${r.g.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>👩‍🍳 Préparation</h4><ol>${r.e.map(x=>`<li>${x}</li>`).join('')}</ol>${r.a?`<p class="f-astuce">💡 ${r.a}</p>`:''}</div>`,
+    [{txt:'Fermer',cls:'sec',fn:fin},{txt:fait?'✅ Cuisinée':'Je l’ai cuisinée !',cls:'vert',off:fait,fn:()=>{S.cuisinees[id]=1;S.gemmes+=5;sauver();toast('Bravo chef ! +5 💎');cle='';fin()}}])}
 /* grosse animation de chantier : zoom sur l'emplacement, poussière + marteau, la déco tombe avec rebond */
 function animerTravaux(t,suite){const z=zoneDe(t),u=URL_ART[ZONES[z].fond],k=2.1,R=(a,b)=>a+Math.random()*(b-a);
   const autres=TRAVAUX.filter(x=>zoneDe(x)===z).filter(x=>S.decos[x.id]&&x.id!==t.id)
@@ -1537,9 +1568,9 @@ const imgDeco=(t,px)=>URL_ART['calque:'+t.id]?`<img class="art" src="${URL_ART['
 /* lieu affiché : celui du chapitre en cours (ou le dernier si tout est fini) */
 function zoneActuelle(){const ci=chapitreActuel();return ci<0?ZONES.length-1:CHAPITRES[ci].zone}
 const zoneDe=t=>{const ch=CHAPITRES.find(c=>c.travaux.includes(t));return ch?ch.zone:0};
-let zoneVue=null;
+let zoneVue=null,chapVue=null;
 function majFondScene(){const z=zoneActuelle(),u=URL_ART[ZONES[z].fond];if(u)document.documentElement.style.setProperty('--fond-scene',`url("${u}")`)}
-function htmlDecos(scene,zone){if(zone===undefined)zone=zoneActuelle();return TRAVAUX.filter(t=>zoneDe(t)===zone).filter(t=>S.decos[t.id]).map(t=>{const hc=htmlCalque(t);if(hc)return hc;let x=t.x,y=t.y,px=Math.round(t.t*(scene?1.15:1.5));
+function htmlDecos(scene,zone){if(zone===undefined)zone=zoneActuelle();return DECOR.filter(t=>t.zone===zone).map(t=>{const hc=htmlCalque(t);if(hc)return hc;let x=t.x,y=t.y,px=Math.round(t.t*(scene?1.15:1.5));
     /* bandeau : même calcul que le fond (background-size:cover) pour que l'objet tombe pile au bon endroit du décor */
     if(scene&&URL_ART.scene){const el=$('#scene'),w=el.clientWidth||360,h=el.clientHeight||122,s=Math.max(w/800,h/339),dw=800*s,dh=339*s;
       x=(t.x/100*dw-(dw-w)/2)/w*100;y=(t.y/100*dh-(dh-h)/2)/h*100;px=Math.round(t.t*dh/100*.95)}
@@ -1555,13 +1586,13 @@ const POSE={t1:['s',11,97],t2:['s',93,97],t3:['c',52,8],t4:['s',88,84],t5:['e',4
   b1:['s',26,97],b2:['s',36,97],b3:['s',67,94],b4:['s',75,98],b5:['s',8,83],b6:['s',16,93],
   c1:['s',28,81],c2:['s',78,75],c3:['s',44,80],c4:['s',57,95],c5:['e',62,67],c6:['s',93,98],
   d1:['s',90,85],d2:['c',50,10],d3:['s',47,96],d4:['c',86,20],d5:['e',40,61],d6:['s',83,96]};
-TRAVAUX.concat(RARES,EXCLUS).forEach(t=>{const p=POSE[t.id];if(!p)return;const[ty,x,y]=p;t.sol=ty;t.x=x;
+DECOR.concat(RARES,EXCLUS).forEach(t=>{const p=POSE[t.id];if(!p)return;const[ty,x,y]=p;t.sol=ty;t.x=x;
   if(ty==='c'){t.y=y}else{t.t=Math.round(t.t*(.72+(y-60)/40*.5));t.y=Math.round(y-t.t/2+1)}});
 /* Calques « studio » : objets peints par Gemini directement dans le décor (même lumière, même perspective).
    Position en % de l'image du décor : x, y, largeur, hauteur. Placés au pixel près sur le fond (background-size:cover). */
 const CALQUES={"t1": [59.15, 43.6, 17.42, 44.05, 0], "t2": [8.18, 54.39, 91.64, 40.1, 1], "t3": [6.5, 13.84, 87.37, 82.14, 2], "t4": [24.05, 51.64, 52.49, 30.06, 3], "t5": [0.19, 0.45, 99.62, 16.96, 4], "t6": [41.1, 7.29, 17.8, 20.54, 5], "p1": [0.19, 58.78, 92.05, 40.77, 6], "p2": [26.33, 5.21, 50.76, 91.67, 7], "p3": [10.92, 36.76, 29.29, 54.17, 8], "p4": [74.43, 45.98, 22.95, 47.32, 9], "p5": [38.7, 33.78, 25.63, 42.26, 10], "p6": [5.11, 20.39, 88.01, 50.52, 11], "f1": [23.67, 15.03, 19.44, 47.02, 12], "f2": [59.15, 19.2, 32.95, 42.56, 13], "f3": [28.63, 42.41, 53.12, 56.85, 14], "f4": [78.35, 19.2, 21.46, 80.36, 15], "f5": [39.58, 33.18, 19.92, 45.54, 16], "f6": [0.19, 17.11, 29.17, 82.44, 17], "b1": [4.86, 28.72, 31.82, 66.37, 18], "b2": [51.48, 25.45, 35.7, 68.75, 19], "b3": [32.01, 28.42, 41.13, 63.39, 20], "b5": [42.14, 16.52, 27.97, 50.89, 21], "b6": [60.16, 32.59, 35.61, 62.72, 22], "b4": [75.22, 34.97, 19.89, 64.58, 23], "c1": [28.09, 47.47, 50.63, 47.02, 24], "c2": [62.82, 22.84, 34.6, 53.2, 25], "c3": [7.42, 39.43, 28.5, 51.79, 26], "c4": [57.92, 41.29, 31.38, 33.26, 27], "c5": [22.32, 27.83, 20.01, 35.94, 28], "c6": [54.86, 0.45, 44.95, 99.11, 29], "d1": [4.14, 27.31, 38.45, 63.62, 30], "d2": [47.7, 26.64, 38.1, 63.69, 31], "d3": [40.12, 28.72, 19.38, 47.62, 32], "d6": [32.01, 38.84, 33.93, 60.71, 33], "d4": [69.51, 56.1, 25.0, 43.45, 34], "d5": [0.19, 0.45, 99.08, 31.55, 35]};
 Object.assign(CALQUES,window.CALQUES_PAYS||{});
-TRAVAUX.forEach(t=>{const c=CALQUES[t.id];if(c&&URL_ART['calque:'+t.id]){t.calque=c;t.x=c[0]+c[2]/2;t.y=c[1]+c[3]*.62}});
+DECOR.forEach(t=>{const c=CALQUES[t.id];if(c&&URL_ART['calque:'+t.id]){t.calque=c;t.x=c[0]+c[2]/2;t.y=c[1]+c[3]*.62}});
 const htmlCalque=(t,cls='')=>t.calque?`<img class="calque${cls}" data-c="${t.calque.slice(0,4).join(',')}" src="${URL_ART['calque:'+t.id]}" alt="${t.nom}" draggable="false" style="z-index:${Math.round(t.calque[1]+t.calque[3])}">`:'';
 function placerCalques(tous){document.querySelectorAll(tous?'img.calque':'img.calque:not([data-ok])').forEach(im=>{const P=im.offsetParent;if(!P)return;
   const W=P.clientWidth,H=P.clientHeight;if(!W||!H)return;const[x,y,w,h]=im.dataset.c.split(',').map(Number),s=Math.max(W/800,H/339),dw=800*s,dh=339*s;
@@ -1684,8 +1715,8 @@ const SUCCES_DEF=[
   {id:'caisse',ico:'📦',nom:'Déballeur',txt:o=>`Ouvrir ${fmt(o)} caisses`,v:()=>(S.cumul&&S.cumul.caisse)||0,p:[10,25,50,100,250,500]},
   {id:'combo',ico:'🔥',nom:'Roi du combo',txt:o=>`Atteindre un combo ×${o}`,v:()=>S.stats.comboMax||0,p:[3,5,8,10],fini:true},
   {id:'rec',ico:'📖',nom:'Gourmet',txt:o=>`Découvrir ${o} recettes`,v:()=>Object.keys(S.vus).length,p:[10,20,30,40,50,60,70,80,90],fini:true},
-  {id:'miss',ico:'🗺️',nom:'Aventurier',txt:o=>`Réussir ${fmt(o)} étapes du parcours`,v:()=>Object.keys(S.etapes||{}).length+nbDecos(),p:[10,25,50,100,150,192],fini:true},
-  {id:'deco',ico:'🎨',nom:'Décorateur',txt:o=>`Installer ${o} décorations`,v:nbDecos,p:[6,12,18,24,30,36],fini:true},
+  {id:'miss',ico:'🗺️',nom:'Aventurier',txt:o=>`Réussir ${fmt(o)} étapes du tour de France`,v:()=>Object.keys(S.etapes||{}).filter(k=>k.startsWith('rf')).length+nbDecos(),p:[10,25,50,100,200,350,500,572],fini:true},
+  {id:'deco',ico:'📖',nom:'Fin gourmet',txt:o=>`Découvrir ${o} vraies recettes`,v:nbDecos,p:[5,15,30,60,90,120,150,195],fini:true},
   {id:'niv',ico:'👨‍🍳',nom:'Grand chef',txt:o=>`Atteindre le niveau ${o}`,v:()=>S.niveau,p:[5,10,15,20,25,30,40,50]},
   {id:'fid',ico:'📅',nom:'Fidèle au poste',txt:o=>`Atteindre la semaine ${o} de connexion`,v:()=>(S.connexion&&S.connexion.semaine)||1,p:[2,3,4,6,8,12]}];
 const MEDAILLES=['🥉','🥈','🥇','💠'],ROMAIN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
@@ -1757,15 +1788,15 @@ const ETAPES=(()=>{const L=[];CHAPITRES.forEach((ch,ci)=>{L.push({k:'lieu',ci});
   /* 5 missions entre deux achats ; chaque mission = 1 à 3 objectifs à remplir EN MÊME TEMPS, objectifs qui grandissent */
   const types=['servir','produire','niveau','fusion','pieces','difficile','bonus'];
   ch.travaux.forEach((t,n)=>{L.push({k:'trav',t,ci});
-    if(n<ch.travaux.length-1)for(let j=0;j<5;j++){const cE=ci+PAYS_IDX,f=1+n*.25+cE*.4,dur=n>=3?1:0,niv=Math.min(8,4+Math.min(ci+PAYS_IDX,4)+dur);
-      const nb=!PAYS_IDX&&ci===0&&n===0?(j<2?1:2):(j%3===2||n>=3?3:2),parts=[];
+    if(n<ch.travaux.length-1)for(let j=0;j<2;j++){const nn=n*5/14,cE=ci+PAYS_IDX,f=1+nn*.25+cE*.4,dur=nn>=3?1:0,niv=Math.min(8,4+Math.min(ci+PAYS_IDX,4)+dur);
+      const nb=ci===0&&n===0?1:(nn>=3?3:2),parts=[],tr2=ch.travaux[n+1];
       for(let s=(j*3+n*2+ci)%7,g=0;parts.length<nb&&g<14;s++,g++){const type=types[s%7];
-        if(parts.some(p=>p.type===type)||(type==='difficile'&&!PAYS_IDX&&ci===0&&n<2))continue;
+        if(parts.some(p=>p.type===type)||(type==='difficile'&&ci===0&&nn<2))continue;
         const obj={servir:Math.round((5+cE*2)*f),produire:Math.round((25+cE*10)*f),niveau:1+dur,fusion:Math.round((20+cE*8)*f),
           pieces:Math.round((400+cE*300)*f/50)*50,difficile:Math.min(4,1+dur+(cE>>1)),bonus:Math.min(3,1+(cE>>1))}[type];
         parts.push({type,obj,niv})}
-      L.push({k:'defi',id:`${PRE}m${ci}_${n}_${j}`,ci,parts})}});
-  L.push({k:'coffre',id:PRE+'c'+ci,ci})});return L})();
+      L.push({k:'defi',id:`rf${ci}_${n}_${j}`,ci,parts,rn:tr2.rec?`${tr2.ico} ${tr2.nom} · ${tr2.rec.m[j]}`:''})}});
+  L.push({k:'coffre',id:'rfc'+ci,ci})});return L})();
 const etapeFaite=e=>e.k==='lieu'||(e.k==='trav'?!!S.decos[e.t.id]:!!(S.etapes&&S.etapes[e.id]));
 const etapeActuelle=()=>ETAPES.findIndex(e=>!etapeFaite(e));
 const valDefi=(type,e)=>{const C=S.cumul||{};return type==='niveau'?(C['niv'+(e?e.niv:4)]||0):type==='fusion'?(C.fusion||0):(C[type]||0)};
@@ -1784,29 +1815,29 @@ const fracDefi=e=>e.parts.reduce((t,p,i)=>t+progPart(e,i)/p.obj,0)/e.parts.lengt
 const etatDefi=e=>e.parts.length===1?`${progPart(e,0)} / ${e.parts[0].obj}`:`${e.parts.filter((p,i)=>progPart(e,i)>=p.obj).length} / ${e.parts.length} ✔`;
 const detailDefi=e=>e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)} ${txtPart(p)} : ${fmt(progPart(e,i))} / ${fmt(p.obj)}`).join('<br>');
 const recCoffre=ci=>({g:20+ci*10,p:300+ci*300,b:1,joker:1});
-function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92;let row=0,pts=[],h='',side=0;
-  ETAPES.forEach((e,k)=>{const y=row*H+H/2;
+function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92,ciC=cur<0?CHAPITRES.length-1:ETAPES[cur].ci;let row=0,pts=[],h='',side=0;
+  ETAPES.forEach((e,k)=>{if(e.ci!==ciC)return;const y=row*H+H/2;
     if(e.k==='lieu'){const ch=CHAPITRES[e.ci],z=ZONES[ch.zone],u=URL_ART[z.fond],ok=ch.travaux.every(t=>S.decos[t.id]);
-      h+=`<div class="pc-lieu${ok?' ok':''}" style="top:${row*H+10}px;${u?`background-image:linear-gradient(90deg,rgba(40,25,10,.75),rgba(40,25,10,.25)),url('${u}')`:''}"><b>${z.ico} Chapitre ${e.ci+1}</b><span>${ch.nom}${ok?' ✔':''}</span></div>`;row++;side=0;return}
+      h+=`<div class="pc-lieu${ok?' ok':''}" style="top:${row*H+10}px;${u?`background-image:linear-gradient(90deg,rgba(40,25,10,.75),rgba(40,25,10,.25)),url('${u}')`:''}"><b>${ch.ico||z.ico} Chapitre ${e.ci+1} / ${CHAPITRES.length}</b><span>${ch.nom}${ok?' ✔':''}</span></div>`;row++;side=0;return}
     const x=X[side%4];side++;pts.push([x,y]);
     const st=k===cur?'actuel':etapeFaite(e)?'fait':'verrou';let ico,lab,pill='';
-    if(e.k==='trav'){const c=e.t.calque,large=c&&(c[2]*8)/(c[3]*3.39)>2.2;ico=large?e.t.ico:imgDeco(e.t,46);lab=e.t.nom;if(st==='actuel')pill=`<span class="pc-prix${S.pieces>=e.t.cout?' ok':''}">${fmt(e.t.cout)} 🪙</span>`}
-    else if(e.k==='defi'){ico=icoDefi(e);lab=e.parts.length===1?txtDefi(e):e.parts.map(courtPart).join(' · ');if(st==='actuel'){pill=defiFini(e)?'<span class="pc-prix ok">Récupérer !</span>':`<span class="pc-prix">${etatDefi(e)}</span>`}}
-    else{ico=URL_ART['coffre:1']?`<img class="art" src="${URL_ART[st==='fait'?'tresor':'coffre:1']}" alt="">`:'🧰';lab='Coffre du lieu';if(st==='actuel')pill='<span class="pc-prix ok">Ouvrir !</span>'}
+    if(e.k==='trav'){ico=imgRec(e.t,46);lab='📖 '+e.t.nom;if(st==='actuel')pill=`<span class="pc-prix${S.pieces>=e.t.cout?' ok':''}">${fmt(e.t.cout)} 🪙</span>`}
+    else if(e.k==='defi'){ico=icoDefi(e);lab=(e.rn?`<b>${e.rn}</b><br>`:'')+(e.parts.length===1?txtDefi(e):e.parts.map(courtPart).join(' · '));if(st==='actuel'){pill=defiFini(e)?'<span class="pc-prix ok">Récupérer !</span>':`<span class="pc-prix">${etatDefi(e)}</span>`}}
+    else{ico=URL_ART['coffre:1']?`<img class="art" src="${URL_ART[st==='fait'?'tresor':'coffre:1']}" alt="">`:'🧰';lab='Coffre de la région';if(st==='actuel')pill='<span class="pc-prix ok">Ouvrir !</span>'}
     const chef=st==='actuel'?`<em class="pc-chef">${URL_ART['client:7']?`<img class="art" src="${URL_ART['client:7']}" alt="">`:'👩‍🍳'}</em>`:'';
     h+=`<button class="pc-n ${e.k} ${st}" data-etape="${k}" ${e.k==='trav'?`id="tr_${e.t.id}"`:''} style="left:${x}%;top:${y}px">${chef}<span class="pc-rond">${ico}${st==='fait'?'<i>✔</i>':st==='verrou'?'<i>🔒</i>':''}</span><small>${lab}</small>${pill}</button>`;row++});
   let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}
   /* chemin doré jusqu'à l'étape en cours */
-  const ic=cur<0?pts.length-1:ETAPES.slice(0,cur).filter(e=>e.k!=='lieu').length;
+  const ic=cur<0?pts.length-1:ETAPES.slice(0,cur).filter(e=>e.k!=='lieu'&&e.ci===ciC).length;
   let d2='';if(ic>0){d2=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<=ic;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d2+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}}
   const tot=row*H;const nb=ETAPES.filter(e=>e.k!=='lieu'),faits=nb.filter(etapeFaite).length;
-  return`<h2 style="margin-top:12px">${PAYS[PAYS_IDX].plat} Parcours : ${PAYS[PAYS_IDX].nom} <small>${faits} / ${nb.length}</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
+  return`<h2 style="margin-top:12px">🇫🇷 Tour de France des recettes <small>${faits} / ${nb.length}</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
     <div class="parcours" style="height:${tot}px"><svg viewBox="0 0 100 ${tot}" preserveAspectRatio="none" style="height:${tot}px"><path class="pc-ch" d="${d}"/>${d2?`<path class="pc-ch fait" d="${d2}"/>`:''}</svg>${h}</div>
     ${cur<0?htmlFinPays():''}`}
 /* fin du restaurant : départ vers le pays suivant (si son restaurant existe) */
-const paysSuivant=()=>{const k=PAYS_IDX+1;return PAYS[k]&&RESTOS[PAYS[k].id]&&!RESTOS[PAYS[k].id].bientot?k:-1};
+const paysSuivant=()=>-1;
 function htmlFinPays(){const k=paysSuivant();
-  return k<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Tout le restaurant est rénové ! La suite du tour du monde arrive bientôt ✈️</p>'
+  return k<0?'<p class="vide" style="text-align:center;font-weight:800;padding:12px">Bravo, tu as découvert toutes les recettes du tour de France ! De nouvelles régions arrivent bientôt 🇫🇷</p>'
     :`<p class="vide" style="text-align:center;font-weight:800;padding:12px 12px 4px">Tout le restaurant est rénové, bravo !</p><button class="btn vert" data-voyage="${k}" style="display:block;margin:0 auto 14px;font-size:17px">✈️ Partir : ${PAYS[k].drapeau} ${PAYS[k].nom}</button>`}
 function voyager(k){const p=PAYS[k];if(!p||k!==paysSuivant())return;
   modale(`${p.drapeau} Direction ${p.nom} !`,`<div class="grand">✈️</div><p style="text-align:center">Ton nouveau restaurant : <b>${p.resto}</b>.<br>${p.desc}</p><p class="note" style="text-align:center;margin:0">Tes ingrédients, tes appareils et ton niveau te suivent. Les recettes deviennent celles du pays !</p>`,
@@ -1816,8 +1847,8 @@ function actionEtape(k){const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
   S.etapes=S.etapes||{};
   if(e.k==='trav'){if(S.pieces<e.t.cout){toast(`Il te faut ${fmt(e.t.cout)} 🪙 : sers des clients pour gagner des pièces`);SON.non();return}acheterTravail(e.t.id);return}
   if(e.k==='defi'){if(!defiFini(e)){modale('Mission en cours',`<div class="grand">${icoDefi(e)}</div><p style="text-align:center;line-height:1.7">${detailDefi(e)}</p><p class="vide" style="text-align:center">Tous les objectifs en même temps, continue !</p>`,[{txt:'OK',cls:'vert'}]);return}
-    S.etapes[e.id]=1;const r=recDefi(e);donner(r);SON.niveau();celebrer({titre:'Défi réussi !',ico:icoDefi(e),nom:txtDefi(e),rec:r,petit:true});sauver();cle='';majUI();return}
-  if(e.k==='coffre'){S.etapes[e.id]=1;const r=recCoffre(e.ci);donner(r);ouvrirCoffre({titre:`Coffre : ${CHAPITRES[e.ci].nom}`,rec:r,note:'Lieu entièrement rénové, bravo !'});sauver();cle='';majUI()}}
+    S.etapes[e.id]=1;const r=recDefi(e);donner(r);SON.niveau();celebrer({titre:e.rn?'Étape réussie !':'Défi réussi !',ico:icoDefi(e),nom:e.rn||txtDefi(e),rec:r,petit:true});sauver();cle='';majUI();return}
+  if(e.k==='coffre'){S.etapes[e.id]=1;const r=recCoffre(e.ci);donner(r);ouvrirCoffre({titre:`Coffre : ${CHAPITRES[e.ci].nom}`,rec:r,note:'Toutes les recettes de la région sont découvertes, bravo !'});sauver();cle='';majUI()}}
 /* ================= Tour du monde : carte et parcours des restaurants ================= */
 const PAYS=[
   {id:'fr',nom:'France',drapeau:'🇫🇷',plat:'🥐',resto:'Cuisine du Port',desc:'Ton premier restaurant, sur le port.',x:45.5,y:20.5},
@@ -1899,9 +1930,9 @@ function majTuto(){
     const pret=document.querySelector('.client.pret');
     if(pret){mode='tape';cible=pret;txt='Ce client a tout ce qu’il veut : touche sa carte pour le servir !';bulleHaut=false}
     else{const c=document.querySelector('.client:not(.vide) .demandes');if(c){mode='montre';cible=c;txt='Regarde ce que veulent les clients et prépare-le !';sous='Produis et fusionne jusqu’à avoir le bon plat (✓)';bulleHaut=false}}
-  }else if(st===3&&S.pieces>=TRAVAUX[0].cout&&onglet!=='resto'){mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Tu as assez de pièces : va décorer le port !';bulleHaut=false}
-  else if(st===4){if(onglet==='resto'){const b=$('#tr_'+TRAVAUX[0].id);if(b&&!b.disabled){mode='tape';cible=b;txt=`Achète le ${TRAVAUX[0].nom.toLowerCase()} pour embellir le port !`;bulleHaut=false}}
-    else{mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Va dans Rénover pour décorer le port !';bulleHaut=false}}
+  }else if(st===3&&S.pieces>=TRAVAUX[0].cout&&onglet!=='resto'){mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Tu as assez de pièces : va découvrir ta première vraie recette !';bulleHaut=false}
+  else if(st===4){if(onglet==='resto'){const b=$('#tr_'+TRAVAUX[0].id);if(b&&!b.disabled){mode='tape';cible=b;txt=`Découvre ta première vraie recette : ${TRAVAUX[0].nom} !`;bulleHaut=false}}
+    else{mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Va dans le Carnet pour découvrir ta première recette !';bulleHaut=false}}
   if(!mode||!cible){cacherTuto();return}
   const r=cible.getBoundingClientRect(),T=58,x=r.left+r.width/2,y=r.top+r.height/2;
   let dx=0,dy=0;if(cible2){const r2=cible2.getBoundingClientRect();dx=r2.left+r2.width/2-x;dy=r2.top+r2.height/2-y}
@@ -1925,19 +1956,20 @@ function flotter(t,x,y){const el=document.createElement('div');el.className='flo
 
 let livrePays='';
 function cleStructure(){
-  if(onglet==='resto')return'r'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).join()+'|'+(S.servis||0)+'|'+(S.stats.fusions||0)+'z'+zoneVue;
+  if(onglet==='resto')return'r'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).join()+'|'+Object.keys(S.cuisinees||{}).join()+'|'+(S.servis||0)+'|'+(S.stats.fusions||0)+'z'+chapVue;
   if(onglet==='recettes')return'c'+Object.keys(S.vus).length+S.niveau+livrePays;
   if(onglet==='boutique')return'b'+Object.keys(S.achats).join()+'|'+(S.tirelire||0)+'|'+offreActive();
   if(onglet==='quetes')return'q'+JSON.stringify([S.event&&[S.event.tickets,S.event.palier,S.event.fini],SUCCES_DEF.map(d=>palierS(d)*2+(succesPret(d)?1:0)),S.connexion,S.quetes&&S.quetes.coffre,S.quetes&&S.quetes.liste.map(q=>[q.pris,q.prog>=q.obj])]);
   return'';
 }
 function construire(){const Pn=$('#panneau');let h='';
-  if(onglet==='resto'){const ci=chapitreActuel(),za=zoneActuelle();if(zoneVue===null||zoneVue>za)zoneVue=za;
-    /* aperçu du lieu + boutons pour revoir les lieux déjà débloqués */
-    const u=URL_ART[ZONES[zoneVue].fond];
-    h+=`<button class="btn carte-btn" data-carte="1">🌍 Tour du monde du chef <small>${PAYS[PAYS_IDX].plat} ${CHAPITRES.filter(c=>c.travaux.every(t=>S.decos[t.id])).length}/6</small></button>`;
-    h+=`${za>0?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${ZONES.slice(0,za+1).map((z,k)=>`<button class="btn ${k===zoneVue?'vert':''}" data-zone="${k}" style="flex:1 1 30%;padding:6px 4px;font-size:13px">${z.ico} ${z.nom}</button>`).join('')}</div>`:''}
-      <div class="apercu"${u?` style="background-image:url('${u}')"`:''}>${htmlDecos(false,zoneVue)}</div>`;
+  if(onglet==='resto'){const ci=chapitreActuel(),cmax=ci<0?CHAPITRES.length-1:ci;if(chapVue===null||chapVue>cmax||chapVue<0)chapVue=cmax;
+    /* carnet de recettes : page de la région (◀ ▶ pour revoir les régions déjà visitées) */
+    const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length;
+    h+=`<div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · région ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
+      <p class="note" style="text-align:center;margin:2px 0 8px">${ch.intro||''}</p>
+      <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:`<button class="rc" disabled><span class="rc-v">🔒</span><small>${t.nom}</small></button>`).join('')}</div>
+      <p class="note" style="text-align:center;margin:6px 0 0">📖 ${nc} vraie${nc>1?'s':''} recette${nc>1?'s':''} dans ton carnet sur ${TRAVAUX.length}</p>`;
     h+=htmlParcours();Pn.innerHTML=h;
     const cur=etapeActuelle(),ec=ETAPES[cur];
     requestAnimationFrame(()=>{const n=document.querySelector('.pc-n.actuel');if(n)n.scrollIntoView({block:'center'})});
@@ -1964,8 +1996,8 @@ function construire(){const Pn=$('#panneau');let h='';
     majPanneau=()=>{const ev=$('#evTemps');if(ev)ev.textContent='Fin dans '+fmtTemps((eventInfo().fin-Date.now())/1000);$('#qTemps').textContent='nouvelles dans '+fmtTemps(finJour());Q.liste.forEach((q,i)=>{const e=$('#qp'+i);if(!e)return;const def=QUETES.find(x=>x.type===q.type);
       e.textContent=def.max?(q.prog>=q.obj?'Réussi !':`Meilleur : ${q.prog||0}`):`${fmt(Math.min(q.prog,q.obj))} / ${fmt(q.obj)}`;$('#qb'+i).style.width=Math.min(100,q.prog/q.obj*100)+'%'})};
   }else if(onglet==='recettes'){
-    const LP=['fr','es','it','pt','jp'],ici=PAYS[paysActuel()].id;if(!LP.includes(livrePays))livrePays=ici;
-    h+=`<div class="livre-pays">${LP.map(id=>{const P=PAYS.find(x=>x.id===id);return`<button class="btn ${id===livrePays?'vert':''}" data-livre="${id}">${P.drapeau}<small>${id==='jp'?'Asie':P.nom}</small></button>`}).join('')}</div>`;
+    const LP=['fr'],ici=PAYS[paysActuel()].id;if(!LP.includes(livrePays))livrePays=ici;
+    if(LP.length>1)h+=`<div class="livre-pays">${LP.map(id=>{const P=PAYS.find(x=>x.id===id);return`<button class="btn ${id===livrePays?'vert':''}" data-livre="${id}">${P.drapeau}<small>${id==='jp'?'Asie':P.nom}</small></button>`}).join('')}</div>`;
     if(livrePays!==ici){const id=livrePays,P=PAYS.find(x=>x.id===id),im=(u,e,t)=>u?`<img class="art" src="${u}" alt="${t}">`:`<span class="emo">${e}</span>`;
       h+=`<h2>${P.drapeau} Cuisine ${id==='jp'?'d’Asie (Japon)':P.nom==='Espagne'?'d’Espagne':P.nom==='Italie'?'d’Italie':P.nom==='Portugal'?'du Portugal':'de '+P.nom}</h2><p class="note">🔒 Ces recettes arriveront quand ton restaurant ouvrira ${id==='jp'?'en Asie':id==='pt'?'au Portugal':'en '+P.nom}. En attendant, découvre ce qu’on y cuisine !</p><div class="liste">`;
       ORDRE.forEach(c=>{const C=cuisineDe(id,c);h+=`<div class="chaine apercu-pays"><div class="titre">${C.gen[0]} ${C.nom}<span>${C.gen[1]}</span></div><div class="recettes">${C.it.map((x,k)=>`<div title="${x[1]}">${im(artPays(id,c,k+1),x[0],x[1])}<small>${x[1]}</small></div>`).join('')}</div></div>`});
@@ -2018,10 +2050,10 @@ function majUI(){
 }
 
 function aidePieces(){const tr=TRAVAUX.find(t=>!S.decos[t.id]),gi=S.grille.findIndex(v=>v&&v.k==='gen'&&!CH[v.c].event),cg=gi>=0?COUT_AMELIO[amDe(S.grille[gi].c)]:undefined;
-  modale('À quoi servent les pièces ? 🪙',`<div class="aide-p"><span>🔨</span><div><b>Rénover le port</b><small>Onglet « Rénover » : chaque rénovation embellit le restaurant et fait avancer l’histoire.${tr?`<br>Prochain : <b>${tr.nom}</b> · ${fmt(tr.cout)} 🪙`:''}</small></div></div>
+  modale('À quoi servent les pièces ? 🪙',`<div class="aide-p"><span>📒</span><div><b>Découvrir des recettes</b><small>Onglet « Carnet » : chaque recette découverte est une vraie recette à cuisiner chez toi, et fait avancer le tour de France.${tr?`<br>Prochain : <b>${tr.nom}</b> · ${fmt(tr.cout)} 🪙`:''}</small></div></div>
     <div class="aide-p"><span>⚡</span><div><b>Améliorer les appareils</b><small>Touche un appareil puis « Améliorer » : il donne de meilleurs ingrédients.${cg!==undefined?`<br>Prochaine amélioration : ${fmt(cg)} 🪙`:''}</small></div></div>
     <p class="note" style="text-align:center;margin:4px 0 0">Tu as <b>${fmt(S.pieces)} 🪙</b>.</p>`,
-    [{txt:'Fermer',cls:'sec'},{txt:'Aller rénover',cls:'vert',fn:()=>changerOnglet('resto')}])}
+    [{txt:'Fermer',cls:'sec'},{txt:'Voir le carnet',cls:'vert',fn:()=>changerOnglet('resto')}])}
 function verifierAidePieces(){if(S.aidePieces||!tutoFini()||!$('#modale').hidden)return;
   if(S.pieces>=1000){S.aidePieces=1;sauver();aidePieces()}}
 /* Bandeau de la mission en cours, au-dessus des clients ; renvoie true si l'étape peut être validée tout de suite */
@@ -2036,8 +2068,8 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
   if(e.k==='defi'){pret=defiFini(e);pc=fracDefi(e);
     const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}`).join(' · ');
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
-  else if(e.k==='trav'){pret=S.pieces>=e.t.cout;pc=Math.min(1,S.pieces/e.t.cout);h=`🔨 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Rénover !':fmt(e.t.cout)+' 🪙'}</b>`}
-  else{pret=true;pc=1;h=`🧰 <span>Coffre du lieu</span><b class="mb-ok">Ouvrir !</b>`}
+  else if(e.k==='trav'){pret=S.pieces>=e.t.cout;pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
+  else{pret=true;pc=1;h=`🧰 <span>Coffre de la région</span><b class="mb-ok">Ouvrir !</b>`}
   h=`<i class="mb-barre" style="width:${Math.round(pc*100)}%"></i>`+h;
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('pret',pret);return pret}
 function changerOnglet(o){onglet=o;document.querySelectorAll('[data-onglet]').forEach(x=>x.classList.toggle('on',x.dataset.onglet===o));
@@ -2059,6 +2091,8 @@ function start(data){
     if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
     else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
+    else if(d.chap!==undefined){chapVue=+d.chap;cle=''}
+    else if(d.recette)montrerRecette(d.recette);
     else if(d.livre){livrePays=d.livre;cle=''}
     else if(d.etape!==undefined)actionEtape(+d.etape);else if(d.travail)acheterTravail(d.travail);else if(d.iap)acheterIAP(d.iap);else if(d.cadeau)cadeauGratuit();
     else if(d.pub)pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')});
@@ -2071,7 +2105,7 @@ function start(data){
   $('#btnMagie').onclick=demanderMagie;
   $('#btnGemmes').onclick=()=>changerOnglet('boutique');
   $('#btnReglages').onclick=reglages;
-  $('#btnNiveau').onclick=()=>modale(`Niveau ${S.niveau}`,`<p style="text-align:center">Expérience : <b>${S.xp} / ${xpPour(S.niveau)} ⭐</b></p><div class="barre"><i style="width:${S.xp/xpPour(S.niveau)*100}%"></i></div><p class="note" style="text-align:center;margin:0">Sers des clients et rénove le port pour gagner des étoiles. Prochain appareil : ${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau)||{nom:'tout est débloqué'}).nom}${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau))?' au niveau '+ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau).deb:''}.</p>`,[{txt:'OK',cls:'vert'}]);
+  $('#btnNiveau').onclick=()=>modale(`Niveau ${S.niveau}`,`<p style="text-align:center">Expérience : <b>${S.xp} / ${xpPour(S.niveau)} ⭐</b></p><div class="barre"><i style="width:${S.xp/xpPour(S.niveau)*100}%"></i></div><p class="note" style="text-align:center;margin:0">Sers des clients et découvre des recettes pour gagner des étoiles. Prochain appareil : ${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau)||{nom:'tout est débloqué'}).nom}${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau))?' au niveau '+ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau).deb:''}.</p>`,[{txt:'OK',cls:'vert'}]);
 
   if(S.tuto===undefined)S.tuto=S.tutoFait?TUTO_FIN:0;
   if(!repris&&!S.tutoFait){const chef=URL_ART['client:7']?`<img class="art" src="${URL_ART['client:7']}" alt="Chef Inès">`:'👩‍🍳';
