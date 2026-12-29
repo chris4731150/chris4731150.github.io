@@ -1574,12 +1574,13 @@ function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||document.
   modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center">Déplace le panier avec ton doigt et attrape un maximum d’<b>ingrédients</b> en 30 secondes.<br>Évite les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
     [{txt:'Plus tard',cls:'sec',fn:()=>toast('Ta partie t’attend dans l’onglet Quêtes 🧺')},{txt:'Jouer !',cls:'vert',fn:jouerMarche}])}
 function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
+  const NIV_MK=1+Math.min(1,Math.max(0,S.niveau-5)/25)*.6;/* niv 5 : normal → niv 30 : +60 % de vitesse */
   /* seulement des ingrédients que le joueur connaît déjà */
   const fam=ORDRE.filter(debloquee),conn=[];fam.forEach(c=>{for(let l=1;l<=4;l++)if(S.vus[c+':'+l])conn.push([c,l])});if(conn.length<3)fam.forEach(c=>conn.push([c,1],[c,2]));
   const el=document.createElement('div');el.className='marche';
   el.innerHTML=`<div class="mk-terrain"><div class="mk-haut"><b>🧺 Le marché</b><span class="mk-score">0</span><span class="mk-temps">30</span></div><div class="mk-zone"></div><div class="mk-panier">${imgGen('legume')}</div>
-    <div class="mk-regles"><b>🧺 Le marché</b><p>Déplace le panier et attrape les <b>ingrédients</b> :</p><div class="mk-ex">${conn.slice(0,4).map(([c,l])=>`<span>${imgObj(c,l)}</span>`).join('')}</div><p>Évite les intrus : <b>−2 points</b> · 3 d’affilée = <b>combo +1</b></p><div class="mk-ex">${INTRUS.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>
-    <p class="mk-pal">⭐ 1 point = des pièces · <b>10</b> = 💎 en plus · <b>25</b> = 🃏 joker</p><button class="btn vert mk-go">C’est parti !</button></div></div>`;
+    <div class="mk-regles"><b>🧺 Le marché</b><p>Déplace le panier et attrape les <b>ingrédients</b> :</p><div class="mk-ex">${[...new Set(conn.map(([c,l])=>imgObj(c,l)))].slice(0,4).map(h=>`<span>${h}</span>`).join('')}</div><p>Évite les intrus : <b>−2 points</b> · 3 d’affilée = <b>combo +1</b></p><div class="mk-ex">${INTRUS.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>
+    ${NIV_MK>1.05?`<p class="mk-pal">⚡ Marché du niveau ${S.niveau} : ça tombe plus vite, ça rapporte plus !</p>`:''}<p class="mk-pal">⭐ 1 point = des pièces · <b>10</b> = 💎 en plus · <b>25</b> = 🃏 joker</p><button class="btn vert mk-go">C’est parti !</button></div></div>`;
   document.body.appendChild(el);const T=el.querySelector('.mk-terrain'),zone=el.querySelector('.mk-zone'),pan=el.querySelector('.mk-panier'),sc=el.querySelector('.mk-score'),tp=el.querySelector('.mk-temps');
   let serie=0,score=0,attr=0,px=0,fin=0,der=0,prochain=0,fini=false;const objs=[];const L=()=>T.clientWidth,ox=()=>T.getBoundingClientRect().left;
   const bouge=x=>{px=Math.max(40,Math.min(L()-40,x-ox()));pan.style.left=px+'px'};px=L()/2;pan.style.left=px+'px';
@@ -1590,9 +1591,9 @@ function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
   function lancer(){const bon=Math.random()<.74,d=document.createElement('div');d.className='mk-obj'+(bon?'':' intrus');
     if(bon){const[c,l]=conn[Math.floor(Math.random()*conn.length)];d.innerHTML=imgObj(c,l)}else d.textContent=INTRUS[Math.floor(Math.random()*INTRUS.length)];
     let x0=30+Math.random()*(L()-60);if(bon&&Math.random()<.55){const loin=px<L()/2?[Math.min(L()-30,px+110),L()-30]:[30,Math.max(30,px-110)];x0=loin[0]+Math.random()*Math.max(0,loin[1]-loin[0])}
-    const o={d,bon,x:x0,y:-50,v:(150+Math.random()*90)*(1+(30000-(fin-Date.now()))/30000*.9)};d.style.left=o.x+'px';zone.appendChild(d);objs.push(o)}
+    const o={d,bon,x:x0,y:-50,v:(150+Math.random()*90)*(1+(30000-(fin-Date.now()))/30000*.9)*NIV_MK};d.style.left=o.x+'px';zone.appendChild(d);objs.push(o)}
   function boucle(t){if(fini)return;const dt=Math.min(.05,(t-der)/1000);der=t;const reste=fin-Date.now();
-    if(t>prochain){lancer();prochain=t+Math.max(280,650-(30000-reste)/30000*370)}
+    if(t>prochain){lancer();prochain=t+Math.max(240,(650-(30000-reste)/30000*370)/NIV_MK)}
     const pt=pan.offsetTop;
     for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.y+=o.v*dt;o.d.style.transform=`translate(-50%,${o.y}px)`;
       if(o.y>pt-30&&o.y<pt+20&&Math.abs(o.x-px)<46){o.d.remove();objs.splice(i,1);const r=T.getBoundingClientRect();
@@ -1604,7 +1605,7 @@ function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
   function terminer(){objs.forEach(o=>o.d.remove());
     const f=1+S.niveau/5,rec={p:Math.round(score*8*f/10)*10,g:score>=10?Math.floor(score/6):0,e:Math.min(30,score)};if(score>=25)rec.joker=1;
     Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});
-    setTimeout(()=>{el.remove();if(score>0)donner(rec);const rec0=S.stats.marche||0;S.stats.marche=Math.max(rec0,score);sauver();majUI();SON.niveau&&SON.niveau();
+    setTimeout(()=>{el.remove();if(score>0){donner(rec);const cx=innerWidth/2,cy=innerHeight/2;if(rec.p)volerVers('🪙',cx,cy,'#pieces',8);if(rec.g)setTimeout(()=>volerVers('💎',cx,cy,'#gemmes',6),250);if(rec.e)setTimeout(()=>volerVers('⚡',cx,cy,'#energie',5),450)}const rec0=S.stats.marche||0;S.stats.marche=Math.max(rec0,score);sauver();majUI();SON.niveau&&SON.niveau();
       const pro=score<10?`Encore <b>${10-score}</b> points pour gagner des 💎 la prochaine fois !`:score<25?`Encore <b>${25-score}</b> points pour le 🃏 joker !`:'Score parfait de chef !';
       modale(score>=25?'🏆 Champion du marché !':score>=10?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b>${score>rec0&&rec0>0?' · 🎉 record !':''}</p>${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">${pro}</p>`,[{txt:'Super !',cls:'vert'}])},500)}
 }
@@ -2066,7 +2067,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="barre" style="margin-top:6px;height:10px"><i style="width:${Math.min(100,E.tickets/max*100)}%;background:#ff5d73"></i></div>
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
-    if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · attrape les ingrédients</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
+    if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:' · attrape les ingrédients'}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
       ${C.reclame?`<p class="note" style="text-align:center">Reviens demain pour le jour ${C.serie%7+1} !</p>`:`<button class="btn vert" data-connexion="1" style="width:100%;margin:4px 0 2px">Récupérer le cadeau du jour</button>`}
       <h2 style="margin-top:14px">Quêtes du jour <small id="qTemps"></small></h2><ul class="liste">`;
