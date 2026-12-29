@@ -682,6 +682,9 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .roue-lab b{font-size:20px}.roue-lab small{font-size:10px;font-weight:900;color:#3b2410;background:rgba(255,255,255,.75);border-radius:6px;padding:0 3px;margin-top:2px}
 .roue-centre{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #b5651d;display:grid;place-items:center;font-family:var(--f-titre);font-size:22px;font-weight:700;color:#b5651d}
 .roue-gagne{background:linear-gradient(180deg,#ffd23f,#f29e1c)!important;color:var(--encre)!important;animation:decTitre .5s cubic-bezier(.2,1.6,.4,1) both}
+.roue-btn{flex:none;position:relative;width:52px;border-radius:14px;background:linear-gradient(180deg,#ff8fa3,#e0435f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 #9c1f36;padding:3px 2px;animation:brilleMagie 1.6s ease-in-out infinite}
+.roue-btn span{font-size:24px;line-height:1}.roue-btn small{font-size:9.5px;font-weight:900}
+.roue-btn b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--or);color:var(--encre);font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .roue-chances{font-size:10px;font-weight:800;opacity:.6;margin-top:8px;line-height:1.4}
 .roue-go{display:block;margin:0 auto;font-size:18px;padding:10px 24px}
 .demande.mixte{box-shadow:0 0 0 2px #ff9f1c;border-radius:8px}
@@ -726,6 +729,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
     <div class="plateau-cadre"><div class="plateau" id="plateau" aria-label="Cuisine : glisse un ingrédient sur un ingrédient identique pour les fusionner"></div></div>
     <div class="bas-cuisine"><div class="fiche" id="fiche"></div>
       <button class="mult" id="btnMult" aria-label="Puissance des appareils : touche pour changer" hidden><b id="valMult">×1</b><small>⚡ par touche</small></button>
+      <button class="roue-btn" id="btnRoue" aria-label="Roues de la chance en réserve" hidden><span>🎡</span><small>Roue</small><b id="nbRoue">1</b></button>
       <button class="magie" id="btnMagie" aria-label="Fusion magique : tout fusionner d'un coup"><span>🪄</span><small>Tout fusionner</small><b id="nbMagie">3</b></button></div>
   </section>
 
@@ -758,7 +762,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='96';
+const VERSION_JEU='97';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -770,6 +774,7 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['80',7,'🍽️','Deux clients ne demandent plus le même plat'],
   ['94',3,'🎯','Missions de fin de jeu beaucoup plus courtes (objectifs plafonnés)'],
   ['96',1,'🎡','Une roue de la chance à chaque montée de niveau'],
+  ['97',1,'🎡','Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 min, les autres t’attendent sur le bouton 🎡'],
   ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
@@ -1104,7 +1109,12 @@ function lotsRoue(l){const f=Math.pow(1.8,l-2),P=x=>Math.max(10,Math.round(x/5)*
   return[{t:'Pièces',ico:'🪙',r:{p:P(15*f)},w:22,c:'#ffd23f'},{t:'Énergie',ico:'⚡',r:{e:3+2*(l-1)},w:20,c:'#7bd389'},{t:'Gemmes',ico:'💎',r:{g:Math.max(1,Math.floor(l/2))},w:12,c:'#3ec1d3'},
     {t:'Pièces',ico:'🪙',r:{p:P(25*f)},w:16,c:'#ff9f1c'},{t:l>=5?'Baguette':'Énergie',ico:l>=5?'🪄':'⚡',r:l>=5?{b:1}:{e:6+2*l},w:10,c:'#a66bff'},{t:'Énergie',ico:'⚡',r:{e:5+3*(l-1)},w:10,c:'#5fd068'},
     {t:l>=7?'Joker':'Gemmes',ico:l>=7?'🃏':'💎',r:l>=7?{joker:1}:{g:Math.max(2,l-1)},w:6,c:'#ff5d73'},{t:'GROS LOT',ico:'🎁',r:{p:P(60*f),g:Math.max(2,l-1)},w:4,c:'#c22745'}]}
-function attendreRoue(l,sous,centre){if(!tutoFini())return;if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.marche,.roue-fx')||enMagie){setTimeout(()=>attendreRoue(l,sous,centre),1200);return}lancerRoue(l,sous,centre)}
+function attendreRoue(l,sous,centre){if(!tutoFini())return;
+  /* au plus une roue toute seule toutes les 2 min : les autres vont en réserve (bouton 🎡) */
+  if(Date.now()-(S.derniereRoue||0)<120e3){S.rouesRes=(S.rouesRes||[]).concat([[l,sous||'',centre||'']]);sauver();majRoueBtn();toast('🎡 Roue mise en réserve : touche le bouton rose quand tu veux !');return}
+  if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.marche,.roue-fx')||enMagie){setTimeout(()=>attendreRoue(l,sous,centre),1200);return}S.derniereRoue=Date.now();lancerRoue(l,sous,centre)}
+function majRoueBtn(){const b=$('#btnRoue');if(!b)return;const n=(S.rouesRes||[]).length;b.hidden=!n;$('#nbRoue').textContent=n}
+function roueReserve(){const R=S.rouesRes||[];if(!R.length||document.querySelector('.roue-fx'))return;let k=0;R.forEach((x,i)=>{if(x[0]>R[k][0])k=i});const[l,sous,c]=R.splice(k,1)[0];S.rouesRes=R;sauver();majRoueBtn();lancerRoue(l,sous||undefined,c||undefined)}
 function lancerRoue(l,sous,centre){const L=lotsRoue(l),n=L.length,W=L.reduce((t,o)=>t+o.w,0);let grad='',cum=0;const deb=[],larg=[];
   L.forEach((x,k)=>{const d=x.w/W*360;deb.push(cum);larg.push(d);grad+=`${x.c} ${cum}deg ${cum+d}deg,`;cum+=d});
   const labs=L.map((x,k)=>`<span class="roue-lab" style="transform:rotate(${deb[k]+larg[k]/2}deg) translateY(-${larg[k]<20?100:92}px) rotate(${-(deb[k]+larg[k]/2)}deg)"><b>${x.ico}</b><small>${x.r.p?fmt(x.r.p):x.r.e?'+'+x.r.e:x.r.g&&!x.r.p?'+'+x.r.g:x.t==='Baguette'?'+1':x.t==='Joker'?'+1':''}</small></span>`).join('');
@@ -2355,7 +2365,7 @@ function construire(){const Pn=$('#panneau');let h='';
   }
 }
 
-function majUI(){majMult();
+function majUI(){majMult();majRoueBtn();
   /* fin du cadeau de bienvenue (5 min illimitées données à la 1re panne d'énergie) */
   if(S.bienvenueE===1&&!illimite()){S.bienvenueE=2;setTimeout(()=>banniere('⚡','Fin de l’énergie illimitée','Maintenant chaque touche coûte 1 ⚡ : produis surtout ce que veulent les clients !'),800)}
   majEnergie();const now=Date.now();
@@ -2441,7 +2451,7 @@ function start(data){
     majUI()});
   $('#btnEnergie').onclick=modaleEnergie;
   $('#btnPieces').onclick=aidePieces;
-  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,700);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;
+  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,700);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;$('#btnRoue').onclick=roueReserve;
   $('#btnGemmes').onclick=()=>changerOnglet('boutique');
   $('#btnReglages').onclick=reglages;
   $('#btnNiveau').onclick=()=>modale(`Niveau ${S.niveau}`,`<p style="text-align:center">Expérience : <b>${S.xp} / ${xpPour(S.niveau)} ⭐</b></p><div class="barre"><i style="width:${S.xp/xpPour(S.niveau)*100}%"></i></div><p class="note" style="text-align:center;margin:0">Sers des clients et découvre des recettes pour gagner des étoiles. Prochain appareil : ${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau)||{nom:'tout est débloqué'}).nom}${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau))?' au niveau '+ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau).deb:''}.</p>`,[{txt:'OK',cls:'vert'}]);
