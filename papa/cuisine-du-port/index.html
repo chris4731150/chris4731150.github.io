@@ -671,6 +671,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .four-etat{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font:900 9px/1 var(--f-titre);color:#fff;background:#2fb35c;border-radius:5px;padding:2px 3px;white-space:nowrap;filter:none}
 .obj.plat{border-radius:10px;background:radial-gradient(circle at 50% 40%,#fff,#ffe8c8);box-shadow:inset 0 0 0 2px #ff9f1c}
 .mix-tag{position:absolute;right:0;bottom:-1px;font-size:10px;filter:none}
+.demande.donne{opacity:.75}.demande.donne::after{content:'✔';position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:8px;background:#2fb35c;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .demande.mixte{box-shadow:0 0 0 2px #ff9f1c;border-radius:8px}
 .client.gourmet{box-shadow:0 0 0 3px #ff9f1c,0 0 12px rgba(255,159,28,.6)}
 .gourmet-tag{display:block;font:900 10px/1.3 var(--f-titre);color:#fff;background:linear-gradient(90deg,#ff7a00,#ffb627);border-radius:6px;padding:1px 5px;margin:2px auto 0;white-space:nowrap}
@@ -745,7 +746,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='86';
+const VERSION_JEU='88';
 const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=80;
 /* recharge : une fois par heure, +10 à tous les niveaux, jusqu'à 50 */
 const gainHeure=()=>10;
@@ -1354,8 +1355,22 @@ function toucher(i){const v=S.grille[i];if(!v)return;
   if(v.k==='four'){toucherFour(i);return}
   if(SPECIAUX[v.k]){choix=i;rendrePlateau();majFiche();toast(SPECIAUX[v.k].aide);return}
   if(v.k==='gen'){choix=i;produire(i);majFiche();return}
+  if(!v.b&&(v.k==='it'||v.k==='plat')){const now=Date.now();if(dernierTap.i===i&&now-dernierTap.t<450){dernierTap={};if(envoyerPartiel(i))return}else{dernierTap={i,t:now};
+    if(demandesIci.has(i)&&!S.astuceEnvoi){const ci=correspondances.findIndex(m=>m&&m.includes(i));const m=correspondances[ci];if(m&&m.some(x=>x===-1)){S.astuceEnvoi=1;toast('Astuce : touche 2 fois cet aliment pour l’envoyer tout de suite au client')}}}}
   choix=i;if(v.b){tremble(i);toast('Fusionne un ingrédient identique à côté pour ouvrir la caisse')}
   rendrePlateau();majFiche()}
+let dernierTap={};
+/* double-toucher sur un aliment entouré de vert : il part tout de suite chez le client (commande en plusieurs plats) */
+function envoyerPartiel(i){calculerDemandes();let ci=-1,ri=-1;correspondances.forEach((m,c)=>{if(ci<0&&m){const k=m.indexOf(i);if(k>=0){ci=c;ri=k}}});
+  if(ci<0)return false;const cl=S.clients[ci],m=correspondances[ci];
+  if(m.every(x=>x>=0||x===-2)){servir(ci);return true}
+  const c=P.children[i],carte=document.querySelector(`[data-client="${ci}"]`);
+  if(c&&carte&&!MOUV_REDUIT){const b=c.getBoundingClientRect(),r=carte.getBoundingClientRect(),o=document.createElement('div');o.className='plat-vol';
+    o.innerHTML=(c.querySelector('img.art')||{}).outerHTML||c.textContent;o.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.appendChild(o);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{o.style.transform=`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(.45)`;o.style.opacity='.2'}));setTimeout(()=>o.remove(),700)}
+  cl.req[ri].donne=1;S.grille[i]=null;choix=-1;SON.pose();vibrer([15,30,15]);
+  const reste=cl.req.filter(r=>!r.donne).length;toast(`✔ Envoyé à ${cl.nom} ! Il attend encore ${reste} plat${reste>1?'s':''}`);
+  calculerDemandes();rendrePlateau();majFiche();majUI();sauver();return true}
 
 /* ================= Famille complète d'un appareil (appui long) ================= */
 function montrerChaine(c,lv){const F=CH[c];if(!F)return;const dem=new Set();S.clients.forEach(cl=>cl&&cl.req.forEach(r=>{if(!r.m&&r.c===c)dem.add(r.l)}));
@@ -1511,13 +1526,13 @@ let correspondances=[];
 const resAvant=new WeakMap();
 function calculerDemandes(){demandesIci=new Set();const reserve=new Set();/* un objet sert un seul client prêt : le 1er de gauche à droite */
   correspondances=S.clients.map(cl=>{if(!cl)return null;const pris=new Set(),res=[];
-  const av=resAvant.get(cl)||[];cl.req.forEach((r,ri)=>{const ok=k=>{const v=S.grille[k];return k>=0&&!pris.has(k)&&!reserve.has(k)&&v&&(r.m?v.k==='plat'&&v.r===r.m:v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l)};
+  const av=resAvant.get(cl)||[];cl.req.forEach((r,ri)=>{if(r.donne){res.push(-2);return}const ok=k=>{const v=S.grille[k];return k>=0&&!pris.has(k)&&!reserve.has(k)&&v&&(r.m?v.k==='plat'&&v.r===r.m:v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l)};
     const k0=av[ri]?S.grille.indexOf(av[ri]):-1;let f=k0>=0&&ok(k0)?k0:-1;if(f<0)for(let k=0;k<NB;k++)if(ok(k)){f=k;break}res.push(f);if(f>=0){pris.add(f);demandesIci.add(f)}});
-  if(res.length&&res.every(x=>x>=0))res.forEach(x=>reserve.add(x));
+  if(res.length&&res.every(x=>x>=0||x===-2))res.forEach(x=>{if(x>=0)reserve.add(x)});
   resAvant.set(cl,res.map(x=>x>=0?S.grille[x]:null));return res})}
 function rendreClients(){calculerDemandes();const Z=$('#clients');let h='';
-  S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0);
-    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}${cl.gourmet?' gourmet':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':''}${r.m?' mixte':''}">${r.m?imgMix(r.m):imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:cl.gourmet?`<span class="gourmet-tag"><b>GOURMET</b> 🍳</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
+  S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0||x===-2);
+    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}${cl.gourmet?' gourmet':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':m[k]===-2?'ok donne':''}${r.m?' mixte':''}">${r.m?imgMix(r.m):imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:cl.gourmet?`<span class="gourmet-tag"><b>GOURMET</b> 🍳</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
   if(Z.innerHTML!==h)Z.innerHTML=h;majCarrousel()}
 /* points + flèches du carrousel de clients (vert = un client prêt à servir caché de ce côté) */
 function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;const n=S.clients.length;
@@ -1528,7 +1543,7 @@ function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;c
     const pas=()=>Z.children[0]?Z.children[0].offsetWidth+6:100;fg.onclick=()=>Z.scrollBy({left:-pas(),behavior:'smooth'});fd.onclick=()=>Z.scrollBy({left:pas(),behavior:'smooth'});
     Z.addEventListener('scroll',()=>majCarrousel(),{passive:true})}
   const w=Z.children[0]?Z.children[0].offsetWidth+6:1,deb=Math.round(Z.scrollLeft/w),vis=3;
-  const pret=i=>{const m=correspondances[i]||[];return !!(S.clients[i]&&m.length&&m.every(x=>x>=0))};
+  const pret=i=>{const m=correspondances[i]||[];return !!(S.clients[i]&&m.length&&m.every(x=>x>=0||x===-2))};
   const ph=n>vis?S.clients.map((c,i)=>`<i class="${i>=deb&&i<deb+vis?'on':''}${pret(i)?' pret':''}"></i>`).join(''):'';if(pts.innerHTML!==ph)pts.innerHTML=ph;
   const gPret=S.clients.some((c,i)=>i<deb&&pret(i)),dPret=S.clients.some((c,i)=>i>=deb+vis&&pret(i));
   fg.hidden=!(n>vis&&deb>0);fd.hidden=!(n>vis&&deb+vis<n);fg.classList.toggle('pret',gPret);fd.classList.toggle('pret',dPret)}
@@ -1556,9 +1571,9 @@ function montrerIndices(manque){const cases=new Set();
   if(!cases.size){toast('Cet appareil n’est pas encore sur ton plateau');return}
   cases.forEach(i=>{const c=P.children[i];c.classList.remove('indice');void c.offsetWidth;c.classList.add('indice');setTimeout(()=>c.classList.remove('indice'),4000)})}
 function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i];
-  if(!m||m.some(x=>x<0)){aideCommande(cl.req.filter((r,k)=>!m||m[k]<0));return}
-  const gain=cl.pieces*(S.achats.chef_etoile?2:1);animerServi(i,m,gain);
-  m.forEach(k=>{S.grille[k]=null});gagnerPieces(gain);S.servis++;S.recents=S.recents||{};S.recents[cl.nom]=Date.now();parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
+  if(!m||m.some(x=>x===-1)){aideCommande(cl.req.filter((r,k)=>!m||m[k]===-1));return}
+  const gain=cl.pieces*(S.achats.chef_etoile?2:1);animerServi(i,m.filter(k=>k>=0),gain);
+  m.forEach(k=>{if(k>=0)S.grille[k]=null});gagnerPieces(gain);S.servis++;S.recents=S.recents||{};S.recents[cl.nom]=Date.now();parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
   const carte=document.querySelector(`[data-client="${i}"]`),r=carte?carte.getBoundingClientRect():{left:innerWidth/2,top:200,width:0,height:0};
   volerVers('🪙',r.left+r.width/2,r.top+r.height/2,'#pieces',5);volerVers('⭐',r.left+r.width/2,r.top+r.height/2,'#btnNiveau',3);
   if(cl.bonus){const b=cl.bonus,cx=r.left+r.width/2,cy=r.top+r.height/2;S.stats.bonus=(S.stats.bonus||0)+1;
@@ -2293,6 +2308,13 @@ function verifierAidePieces(){if(S.aidePieces||!tutoFini()||!$('#modale').hidden
   if(S.pieces>=1000){S.aidePieces=1;sauver();aidePieces()}}
 /* Bandeau de la mission en cours, au-dessus des clients ; renvoie true si l'étape peut être validée tout de suite */
 let autoMission=0;
+/* grande animation « Recette réussie ! » (comme une découverte), puis la fiche de la recette */
+function feteRecette(t,suite){if(MOUV_REDUIT){suite();return}const el=document.createElement('div');el.className='decouverte';
+  let conf='';const cols=['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#a66bff','#ff9f1c'];
+  for(let q=0;q<34;q++){const a=Math.random()*Math.PI*2,d=120+Math.random()*190;conf+=`<i class="confetti" style="left:50%;top:45%;background:${cols[q%6]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+80}px;--r:${Math.random()*720-360}deg;animation-delay:${.25+Math.random()*.15}s"></i>`}
+  el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">Recette réussie !</div><div class="item">${imgRec(t,150)}</div><div class="nom">${t.nom}</div><div class="gem">📖 Ajoutée à ton livre de recettes</div></div>`;
+  document.body.appendChild(el);SON.niveau();setTimeout(()=>SON.decouverte&&SON.decouverte(),300);vibrer([30,40,30,40,80]);
+  let fait=false;const fin=()=>{if(fait)return;fait=true;el.remove();suite()};el.onclick=fin;setTimeout(fin,2600)}
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
   if(!el){el=document.createElement('button');el.id='mission';el.className='mission-bandeau';sc.appendChild(el);
     el.onclick=()=>{const c=etapeActuelle(),e=ETAPES[c];if(!e)return;
@@ -2308,7 +2330,7 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
   else if(e.k==='trav'){pret=S.pieces>=e.t.cout;
     /* assez de pièces : la recette se découvre toute seule (dès qu'aucune fenêtre n'est ouverte) */
-    if(pret&&!autoMission){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&S.pieces>=e.t.cout&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.chantier'))actionEtape(c2)},900)}pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
+    if(pret&&!autoMission){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&S.pieces>=e.t.cout&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.chantier'))feteRecette(e.t,()=>actionEtape(c2))},900)}pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
   else{pret=true;pc=1;h=`🧰 <span>Coffre de la région</span><b class="mb-ok">Ouvrir !</b>`}
   h=`<i class="mb-barre" style="width:${Math.round(pc*100)}%"></i>`+h;
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('pret',pret);if(!pret&&S.missionVue!==(e.k==='defi'?e.id:e.k==='trav'?'t'+e.t.id:S.missionVue))setTimeout(annoncerMission,1200);return pret}
