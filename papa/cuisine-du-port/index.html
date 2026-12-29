@@ -180,7 +180,9 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .carnet{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .rc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:0;background:#efe3cc;min-height:86px;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px #e0cda6}
 .rc small{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center;color:#5a4128}
-.rc:disabled{opacity:1;cursor:default}.rc:disabled small{color:#a08c70}.rc-v{font-size:26px;opacity:.55;line-height:40px}
+.rc:disabled{opacity:1;cursor:default}.rc:disabled small{color:#a08c70}.rc-v{font-size:26px;opacity:.55;line-height:40px}.rc.prochain{background:#fff3d6;box-shadow:inset 0 0 0 3px #f0b94d;animation:rcPulse 1.6s infinite}.rc.prochain .rc-v{opacity:1}
+.rc-prix{font-style:normal;font-size:11px;font-weight:900;background:#c9b48f;color:#fff;border-radius:9px;padding:1px 7px}.rc-prix.ok{background:#3fae4f}
+@keyframes rcPulse{50%{transform:scale(1.04)}}
 .rc.ok{background:#fffaf0;box-shadow:inset 0 0 0 2px #f0b94d,0 2px 0 #e0a43a}.rc.cuit::after{content:'✅';position:absolute;margin:-6px 0 0 54px;font-size:14px}
 .mboutons{display:flex;gap:8px;flex-wrap:wrap}
 .mboutons .btn{flex:1;padding:12px;min-width:110px}
@@ -820,7 +822,7 @@ DECOR_FR.forEach((ch,ci)=>ch.travaux.forEach((tr,n)=>{tr.cout=Math.round(tr.cout
 /* Carnet de recettes : chaque chapitre = une région (15 vraies recettes, voir recettes_fr.js) ; découvrir une recette = ancienne rénovation */
 const RF_TOT=[9750,37000,60000,111000,170000,252000],totChap=ci=>ci<6?RF_TOT[ci]:Math.round(252000*Math.pow(1.15,ci-5));
 const CHAPITRES_FR=(window.RECETTES_FR||[]).map((c,ci)=>({nom:c.nom,ico:c.ico,intro:c.intro,bonus:30+ci*25,zone:ci%6,
-  travaux:c.r.map((r,n)=>({id:'rf_'+c.id+(n+1),nom:r.n,ico:r.i,rec:r,cout:Math.max(50,Math.round(totChap(ci)/15*(.7+.6*n/14)/50)*50)}))}));
+  travaux:c.r.map((r,n)=>({id:'rf_'+c.id+(n+1),nom:r.n,ico:r.i,rec:r,cout:ci===0&&n===0?300:Math.max(50,Math.round(totChap(ci)/15*(.7+.6*n/14)/50)*50)}))}));
 /* autres pays : mêmes paliers de prix que la France, de plus en plus chers à chaque pays */
 const CHAPITRES=!PAYS_IDX?CHAPITRES_FR:RESTOS[PAYS_ID].lieux.map((L,ci)=>({nom:L[0],bonus:CHAPITRES_FR[ci].bonus+PAYS_IDX*50,zone:ci,
   travaux:L[2].map(([nom,ico],n)=>({id:PRE+'tpfbcd'[ci]+(n+1),nom,ico,cout:Math.round(CHAPITRES_FR[ci].travaux[n].cout*(1+PAYS_IDX*.3)/50)*50}))}));
@@ -1931,6 +1933,10 @@ function majTuto(){
     if(pret){mode='tape';cible=pret;txt='Ce client a tout ce qu’il veut : touche sa carte pour le servir !';bulleHaut=false}
     else{const c=document.querySelector('.client:not(.vide) .demandes');if(c){mode='montre';cible=c;txt='Regarde ce que veulent les clients et prépare-le !';sous='Produis et fusionne jusqu’à avoir le bon plat (✓)';bulleHaut=false}}
   }else if(st===3&&S.pieces>=TRAVAUX[0].cout&&onglet!=='resto'){mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Tu as assez de pièces : va découvrir ta première vraie recette !';bulleHaut=false}
+  else if(st===4&&S.pieces<TRAVAUX[0].cout){const cout=TRAVAUX[0].cout;
+    if(onglet!=='cuisine'){mode='tape';cible=document.querySelector('[data-onglet="cuisine"]');txt=`Il te faut ${fmt(cout)} 🪙 pour ta première recette (tu en as ${fmt(S.pieces)}) : retourne servir des clients !`;bulleHaut=false}
+    else{const pret=document.querySelector('.client.pret');if(pret){mode='tape';cible=pret;txt=`Sers ce client pour gagner des pièces : il t’en faut ${fmt(cout)} pour ta première recette !`;bulleHaut=false}
+      else{const c=document.querySelector('.client:not(.vide) .demandes');if(c){mode='montre';cible=c;txt=`Encore ${fmt(cout-S.pieces)} 🪙 pour ta première recette : prépare ce que veulent les clients !`;bulleHaut=false}}}}
   else if(st===4){if(onglet==='resto'){const b=$('#tr_'+TRAVAUX[0].id);if(b&&!b.disabled){mode='tape';cible=b;txt=`Découvre ta première vraie recette : ${TRAVAUX[0].nom} !`;bulleHaut=false}}
     else{mode='tape';cible=document.querySelector('[data-onglet="resto"]');txt='Va dans le Carnet pour découvrir ta première recette !';bulleHaut=false}}
   if(!mode||!cible){cacherTuto();return}
@@ -1965,15 +1971,14 @@ function cleStructure(){
 function construire(){const Pn=$('#panneau');let h='';
   if(onglet==='resto'){const ci=chapitreActuel(),cmax=ci<0?CHAPITRES.length-1:ci;if(chapVue===null||chapVue>cmax||chapVue<0)chapVue=cmax;
     /* carnet de recettes : page de la région (◀ ▶ pour revoir les régions déjà visitées) */
-    const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length;
+    const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length,cur=etapeActuelle(),ec=ETAPES[cur];
     h+=`<div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · région ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
       <p class="note" style="text-align:center;margin:2px 0 8px">${ch.intro||''}</p>
-      <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:`<button class="rc" disabled><span class="rc-v">🔒</span><small>${t.nom}</small></button>`).join('')}</div>
+      <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:(ec&&ec.k==='trav'&&ec.t===t?`<button class="rc prochain" data-etape="${cur}"><span class="rc-v">📖</span><small>${t.nom}</small><em class="rc-prix${S.pieces>=t.cout?' ok':''}">${fmt(t.cout)} 🪙</em></button>`:`<button class="rc" disabled><span class="rc-v">🔒</span><small>${t.nom}</small></button>`)).join('')}</div>
       <p class="note" style="text-align:center;margin:6px 0 0">📖 ${nc} vraie${nc>1?'s':''} recette${nc>1?'s':''} dans ton carnet sur ${TRAVAUX.length}</p>`;
     h+=htmlParcours();Pn.innerHTML=h;
-    const cur=etapeActuelle(),ec=ETAPES[cur];
     requestAnimationFrame(()=>{const n=document.querySelector('.pc-n.actuel');if(n)n.scrollIntoView({block:'center'})});
-    majPanneau=()=>{const b=document.querySelector('.pc-n.actuel .pc-prix');if(b&&ec&&ec.k==='trav')b.classList.toggle('ok',S.pieces>=ec.t.cout)};
+    majPanneau=()=>{const b=document.querySelector('.pc-n.actuel .pc-prix'),q=document.querySelector('.rc.prochain .rc-prix');if(ec&&ec.k==='trav'){if(b)b.classList.toggle('ok',S.pieces>=ec.t.cout);if(q)q.classList.toggle('ok',S.pieces>=ec.t.cout)}};
   }else if(onglet==='quetes'){const C=S.connexion,Q=S.quetes,I=eventInfo(),E=S.event;
     if(I.actif&&E&&!E.fini){const max=PALIERS[PALIERS.length-1].t;
       h+=`<div class="offre" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px;align-items:center"><span style="width:52px;flex:none">${imgGen('foire')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Fête foraine du week-end</b><br><span class="note" id="evTemps"></span></div><b style="font-size:18px">🎟️ ${E.tickets}</b></div>
