@@ -701,10 +701,10 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 <div class="toast" id="toast" hidden></div>
 
 <script src="art.js"></script>
-<script src="art_png.js"></script>
+<script src="art_png.js?v=73"></script>
 <script src="calques_pays.js"></script>
 <script src="recettes_fr.js"></script>
-<script src="photos_rf.js"></script>
+<script src="photos_rf.js?v=73"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1368,7 +1368,8 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
   if(prof==='facile')req.push({c:tir(),l:R(2,Math.min(3,lmax))});
   else if(prof==='moyen'){req.push({c:tir(),l:R(3,Math.min(mid,lmax))});if(Math.random()<.3)req.push({c:tir(),l:R(2,3)})}
   else{req.push({c:tir(),l:R(Math.max(3,lmax-1),lmax)});req.push({c:tir(),l:R(2,mid)})}
-  const pris=new Set(S.clients.filter(Boolean).map(x=>x.nom));const libres=CLIENTS.filter(c=>!pris.has(c[1]));const p=libres[Math.floor(Math.random()*libres.length)];
+  const pris=new Set(S.clients.filter(Boolean).map(x=>x.nom)),rec=S.recents||{},now5=Date.now()-300e3;let libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1])&&!(rec[c[1]]>now5));if(!libres.length)libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1]));const p=libres[Math.floor(Math.random()*libres.length)];
+  if(!S.servis&&S.tuto<3&&!S.clients.some(c=>c&&c.req.some(r=>r.c==='legume'&&r.l===2))){req.length=0;req.push({c:'legume',l:2})}
   let pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0),xp=req.reduce((t,r)=>t+r.l*2,0);
   /* client VIP : pressé (10 min) mais paie ×3 */
   const vip=S.niveau>=3&&Math.random()<.15&&!S.clients.some(c=>c&&c.vip);
@@ -1377,7 +1378,7 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
   /* dès le niveau 1 ; le tout premier arrive vite (après le 1er client servi) pour montrer qu'il existe */
   /* ~30 % de clients bonus, garanti au moins 1 tous les 4 clients ; jusqu'à 2 en même temps quand il y a 5 tables ou plus */
   S.sansBonus=(S.sansBonus||0)+1;const nbB=S.clients.filter(c=>c&&c.bonus).length,maxB=S.clients.length>=5?2:1;
-  if(!vip&&nbB<maxB&&(Math.random()<.2||S.sansBonus>=6||(!S.bonusVu&&(S.servis||0)>=1))){S.sansBonus=0;
+  if(!vip&&nbB<maxB&&(S.servis||0)>=4&&(Math.random()<.2||S.sansBonus>=6||!S.bonusVu)){S.sansBonus=0;
     S.bonusVu=1;const b=tirerBonus();req.length=0;
     /* plus dur qu'un client normal mais faisable : un plat entre le milieu et le max, plus un petit plat */
     req.push({c:tir(),l:R(Math.min(mid+1,lmax),lmax)});req.push({c:tir(),l:R(2,Math.min(4,lmax))});
@@ -1489,7 +1490,7 @@ function montrerIndices(manque){const cases=new Set();
 function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i];
   if(!m||m.some(x=>x<0)){aideCommande(cl.req.filter((r,k)=>!m||m[k]<0));return}
   const gain=cl.pieces*(S.achats.chef_etoile?2:1);animerServi(i,m,gain);
-  m.forEach(k=>{S.grille[k]=null});gagnerPieces(gain);S.servis++;parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
+  m.forEach(k=>{S.grille[k]=null});gagnerPieces(gain);S.servis++;S.recents=S.recents||{};S.recents[cl.nom]=Date.now();parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
   const carte=document.querySelector(`[data-client="${i}"]`),r=carte?carte.getBoundingClientRect():{left:innerWidth/2,top:200,width:0,height:0};
   volerVers('🪙',r.left+r.width/2,r.top+r.height/2,'#pieces',5);volerVers('⭐',r.left+r.width/2,r.top+r.height/2,'#btnNiveau',3);
   if(cl.bonus){const b=cl.bonus,cx=r.left+r.width/2,cy=r.top+r.height/2;S.stats.bonus=(S.stats.bonus||0)+1;
@@ -1735,7 +1736,7 @@ const SUCCES_DEF=[
   {id:'tres',ico:'👑',nom:'Pirate gourmand',txt:o=>`Créer ${o>1?fmt(o)+' trésors':'un trésor'} du chef`,v:()=>S.tresors||0,p:[1,3,5,10,25,50]},
   {id:'caisse',ico:'📦',nom:'Déballeur',txt:o=>`Ouvrir ${fmt(o)} caisses`,v:()=>(S.cumul&&S.cumul.caisse)||0,p:[10,25,50,100,250,500]},
   {id:'combo',ico:'🔥',nom:'Roi du combo',txt:o=>`Atteindre un combo ×${o}`,v:()=>S.stats.comboMax||0,p:[3,5,8,10],fini:true},
-  {id:'rec',ico:'📖',nom:'Gourmet',txt:o=>`Découvrir ${o} recettes`,v:()=>Object.keys(S.vus).length,p:[10,20,30,40,50,60,70,80,90],fini:true},
+  {id:'rec',ico:'📖',nom:'Gourmet',txt:o=>`Faire ${o} découvertes sur le plateau`,v:()=>Object.keys(S.vus).length,p:[10,20,30,40,50,60,70,80,90],fini:true},
   {id:'miss',ico:'🗺️',nom:'Aventurier',txt:o=>`Réussir ${fmt(o)} étapes du tour de France`,v:()=>Object.keys(S.etapes||{}).filter(k=>k.startsWith('rf')).length+nbDecos(),p:[10,25,50,100,200,350,500,572],fini:true},
   {id:'deco',ico:'📖',nom:'Fin gourmet',txt:o=>`Découvrir ${o} vraies recettes`,v:nbDecos,p:[5,15,30,60,90,120,150,195],fini:true},
   {id:'niv',ico:'👨‍🍳',nom:'Grand chef',txt:o=>`Atteindre le niveau ${o}`,v:()=>S.niveau,p:[5,10,15,20,25,30,40,50]},
@@ -1758,7 +1759,7 @@ function chipsRec(rec){const chips=[];if(rec.p)chips.push([`+${fmt(rec.p)}`,'�
   if(rec.b)chips.push([`+${rec.b}`,pic('baguette','🪄',24),'🪄','#btnMagie']);['joker','ciseaux','reveil'].forEach(k=>{if(rec[k])chips.push([`+${rec[k]}`,pic(k,SPECIAUX[k].ico,24),SPECIAUX[k].ico,null])});return chips}
 function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Math.random()*(b-a);
   let chips=chipsRec(rec);const cout=coutMult(rec),pubOk=mult&&pubsRestantes()>0,
-    gemOk=Object.keys(rec).some(k=>k!=='g'&&rec[k]>0); /* que des 💎 → le ×2 en 💎 ne rapporterait rien */
+    gemOk=Object.keys(rec).some(k=>k!=='g'&&rec[k]>0)&&((rec.g||0)+.6*((rec.e||0)/5+(rec.p||0)/100+15*(rec.joker||0)+10*(rec.ciseaux||0)+8*(rec.reveil||0)+8*(rec.b||0)))>=5; /* que des 💎 → le ×2 en 💎 ne rapporterait rien */
   const el=document.createElement('div');el.className='fete'+(petit?' petit':'');
   let h=`<div class="fx-carte"><div class="fx-rayons"></div><div class="fx-titre">${titre}</div><div class="fx-medaille"><span>${ico}</span><i class="fx-brille"></i></div>`;
   for(let k=0;k<14;k++){const a=k/14*6.283+R(-.2,.2),d=R(90,150);h+=`<b class="fx-etoile" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${R(.55,.75)}s">${k%3?'⭐':'✨'}</b>`}
@@ -1968,7 +1969,7 @@ function majTuto(){
   const f=tutoEl.querySelector('.obj-fantome');f.innerHTML=mode==='glisse'?cible.innerHTML.replace(/class="lv"[^<]*<\/span>/,''):'';
   tutoBulle.innerHTML=txt+(sous?`<small>${sous}</small>`:'');
   const pr=P.getBoundingClientRect(),ong=$('#onglets').getBoundingClientRect();
-  if(bulleHaut&&onglet==='cuisine'){const bh=tutoBulle.offsetHeight||60;tutoBulle.style.top=Math.max(pr.top+6,(r.top>bh+90?r.top-bh-14:r.bottom+14))+'px';tutoBulle.style.bottom=''}else{tutoBulle.style.top='';tutoBulle.style.bottom=(innerHeight-ong.top+8)+'px'}}
+  if(bulleHaut&&onglet==='cuisine'){const bh=tutoBulle.offsetHeight||60;tutoBulle.style.top=(r.top>pr.top+pr.height/2?pr.bottom+6:Math.max(pr.top+6,r.bottom+14))+'px';tutoBulle.style.bottom=''}else{tutoBulle.style.top='';tutoBulle.style.bottom=(innerHeight-ong.top+8)+'px'}}
 
 /* ================= Interface ================= */
 let onglet='cuisine',cle='',majPanneau=()=>{};
