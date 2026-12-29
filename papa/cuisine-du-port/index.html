@@ -931,6 +931,7 @@ function verifierGammes(silence){const cible=Math.min(NB_GAMMES,recettesFinies()
     if(!silence){const C=CH[c];setTimeout(()=>{SON.niveau();vibrer([30,50,30]);
       modale('Nouvelle gamme débloquée !',`<div class="grand">${imgGen(c)}</div><p style="text-align:center">Bravo, tu as cuisiné une recette jusqu'au niveau ${NDEBLOQ} !<br><b>${C.nom}</b> arrive dans ta cuisine avec l'appareil <b>${C.gen[1]}</b>.</p><div class="recettes" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0">${C.it.map((x,q)=>`<div style="aspect-ratio:1;display:grid;place-items:center">${imgObj(c,q+1)}</div>`).join('')}</div><p class="note" style="text-align:center;margin:0">${j>=0?'Les clients vont bientôt en commander !':'Libère une case pour recevoir l’appareil.'}</p>`,[{txt:'Génial !',cls:'vert'}])},3000)}}
   if(!silence){calculerDemandes();rendrePlateau()}}
+const xpItem=l=>Math.max(l*2,Math.round(Math.pow(1.5*Math.pow(2,l-1),.85)));
 const xpPour=n=>Math.round(14*Math.pow(n,1.55));
 const nomObj=(c,l)=>CH[c].it[l-1][1],icoObj=(c,l)=>CH[c].it[l-1][0];
 /* Dessins maison (art.js) : repli sur les emojis si le fichier manque */
@@ -1186,7 +1187,7 @@ const artMixPays=(id,m)=>{preparerArt();return ART_BASE[(id&&id!=='fr'?id+':':''
 const mixDe=id=>MIXTES.find(m=>m.id===id);
 const mixDispo=m=>S.niveau>=m.niv&&m.ing.every(([c])=>debloquee(c));
 const prixMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+5*Math.pow(2.1,l-1),0)*2.5);
-const xpMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+l*2,0)*1.6);
+const xpMix=m=>Math.round(m.ing.reduce((t,[,l])=>t+xpItem(l),0)*1.6);
 const imgMix=id=>{const m=mixDe(id);return m?(URL_ART['mix:'+id]?`<img class="art" src="${URL_ART['mix:'+id]}" alt="${m.nom}" draggable="false">`:m.ico):'❔'};
 const imgFour=()=>URL_ART.four?`<img class="art" src="${URL_ART.four}" alt="Plan de cuisson" draggable="false">`:'🍳';
 const estFour=v=>v&&v.k==='four';
@@ -1428,7 +1429,7 @@ function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U
   else{req.push(pick(Math.max(3,lmax-1),lmax));req.push(pick(2,mid))}
   const pris=new Set(S.clients.filter(Boolean).map(x=>x.nom)),rec=S.recents||{},now5=Date.now()-300e3;let libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1])&&!(rec[c[1]]>now5));if(!libres.length)libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1]));const p=libres[Math.floor(Math.random()*libres.length)];
   if(!S.servis&&S.tuto<3&&!S.clients.some(c=>c&&c.req.some(r=>r.c==='legume'&&r.l===2))){req.length=0;req.push({c:'legume',l:2})}
-  let pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0),xp=req.reduce((t,r)=>t+r.l*2,0);
+  let pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0),xp=req.reduce((t,r)=>t+xpItem(r.l),0);
   /* client VIP : pressé (10 min) mais paie ×3 */
   const vip=S.niveau>=3&&Math.random()<.15&&!S.clients.some(c=>c&&c.vip);
   if(vip){pieces*=3;xp*=2}
@@ -1440,7 +1441,7 @@ function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U
     S.bonusVu=1;const b=tirerBonus();req.length=0;
     /* plus dur qu'un client normal mais faisable : un plat entre le milieu et le max, plus un petit plat */
     req.push(pick(Math.min(mid+1,lmax),lmax));req.push(pick(2,Math.min(4,lmax)));
-    pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
+    pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+xpItem(r.l),0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
   /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
   const mixD=S.four?MIXTES.filter(mixDispo).filter(m=>m.ing.every(([c])=>genSur(c))):[],mixV=mixD.filter(m=>m.ing.every(([c,l])=>S.vus[c+':'+l])),mixOk=mixV.length?mixV:mixD.slice().sort((a,b)=>a.ing.reduce((t,x)=>t+x[1],0)-b.ing.reduce((t,x)=>t+x[1],0)).slice(0,1);
@@ -1692,7 +1693,7 @@ function jouerQuiz(){if(!quizDispo())return;let L=melanger(TRAVAUX.filter(t=>S.d
     modale(`🧑‍🍳 Quiz du chef · ${q+1} / 3`,`<div class="qz">${tete(t)}<p>Quel ingrédient n’est <b>PAS</b> dans la recette <b>${t.nom}</b> ?</p><div class="qz-l">${choix.map(g=>`<button class="qz-b" data-i="${g===intrus?1:0}">${nomIng(g)}</button>`).join('')}</div></div>`,[]);
     $('#mCorps').querySelectorAll('.qz-b').forEach(b=>b.onclick=()=>{if(fini)return;fini=true;const bon=b.dataset.i==='1';b.classList.add(bon?'bon':'faux');
       if(!bon)$('#mCorps').querySelector('.qz-b[data-i="1"]').classList.add('montre');toast(bon?'Bien vu, chef ! 👍':'Raté !');suite(bon)})}
-  function finir(){const rec={g:ok*4+(ok===3?6:0),p:ok*25+(ok===3?5:0)};Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});if(ok)donner(rec);
+  function finir(){const rec={g:ok*2+(ok===3?3:0),p:ok*25+(ok===3?5:0)};Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});if(ok)donner(rec);
     S.stats.quiz=(S.stats.quiz||0)+ok;sauver();majUI();SON.niveau&&SON.niveau();
     modale(ok===3?'🏆 Sans faute, grand chef !':ok?'👏 Bien joué !':'🧑‍🍳 Fin du quiz',`<p style="text-align:center;font-size:18px"><b>${ok} / 3</b> bonnes réponses</p>${ok?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:''}<p class="note" style="text-align:center;margin:6px 0 0">Reviens demain pour un nouveau quiz !${ok<3?' Relis tes fiches dans l’onglet Recettes 📖':''}</p>`,[{txt:'Super !',cls:'vert'}])}
   poser()}
@@ -1712,17 +1713,17 @@ function htmlCarteFrance(){if(PAYS_IDX)return'';const n=nbTampons(),pal=PALIERS_
     ${CHAPITRES.map((ch,i)=>{const c=CHAPITRES_FR_IDS[i],p=POS_CARTE[c]||[50,50],nf=ch.travaux.filter(t=>S.decos[t.id]).length,ok=nf===ch.travaux.length;
       return`<button class="tampon${ok?' ok':nf?' encours':''}" data-chap="${i}" data-defile="1" style="left:${p[0]}%;top:${p[1]}%" title="${ch.nom}"><span>${ch.ico}</span><small>${ok?'✔':nf+'/'+ch.travaux.length}</small><em>${NOM_CARTE[c]||ch.nom}</em></button>`}).join('')}</div>
     <p class="note" style="text-align:center;margin:4px 0 10px">Termine une région pour la tamponner${pal?` · <b>${pal[0]} tampons</b> = <b>+${pal[1]} 💎</b>`:' · carte complète, bravo grand chef ! 🏆'}</p>`}
-/* recette du jour : une des recettes déjà découvertes, la même toute la journée ; +15 💎 si on la cuisine ce jour-là */
+/* recette du jour : une des recettes déjà découvertes, la même toute la journée ; +10 💎 si on la cuisine ce jour-là */
 const recetteDuJour=()=>{let L=TRAVAUX.filter(t=>S.decos[t.id]);if(L.length<2)return null;L=L.slice(0,-1);const j=jourCle();let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]};
 function montrerRecette(id,nouveau,suite){const t=TRAVAUX.find(x=>x.id===id);if(!t||!t.rec||!S.decos[id])return;const r=t.rec,ch=CHAPITRES.find(c=>c.travaux.includes(t));S.cuisinees=S.cuisinees||{};
   const fait=!!S.cuisinees[id],fin=()=>{suite&&suite()},rdj=recetteDuJour(),duJour=rdj&&rdj.id===id&&S.rdjFait!==jourCle(),premiere=nouveau&&TRAVAUX.filter(x=>S.decos[x.id]).length===1;
   if(premiere){SON.niveau&&SON.niveau();vibrer&&vibrer([30,60,30])}
-  modale(premiere?'🎉 Ta toute première vraie recette !':nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${premiere?`<div class="f-nouveau f-premiere">📖 <b>Ajoutée à ton livre de recettes !</b><br>Tu peux la cuisiner en vrai chez toi. ${TRAVAUX.length-1} autres recettes t’attendent dans toute la France <span class="drap"></span></div>`:nouveau?`<div class="f-nouveau">📖 Elle est rangée dans l’onglet Recettes : tu peux la cuisiner en vrai chez toi !</div>`:''}${duJour?`<div class="f-nouveau">⭐ <b>Recette du jour</b> : cuisine-la aujourd’hui et gagne <b>15 💎</b> !</div>`:''}
+  modale(premiere?'🎉 Ta toute première vraie recette !':nouveau?'Nouvelle recette débloquée !':t.nom,`<div class="frec">${premiere?`<div class="f-nouveau f-premiere">📖 <b>Ajoutée à ton livre de recettes !</b><br>Tu peux la cuisiner en vrai chez toi. ${TRAVAUX.length-1} autres recettes t’attendent dans toute la France <span class="drap"></span></div>`:nouveau?`<div class="f-nouveau">📖 Elle est rangée dans l’onglet Recettes : tu peux la cuisiner en vrai chez toi !</div>`:''}${duJour?`<div class="f-nouveau">⭐ <b>Recette du jour</b> : cuisine-la aujourd’hui et gagne <b>10 💎</b> !</div>`:''}
     ${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="${t.nom}">${photoRec(t).a?`<figcaption>Photo : ${photoRec(t).a} · ${photoRec(t).l}</figcaption>`:''}</figure><div class="f-tete"><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`:`<div class="f-tete"><span class="f-img">${imgRec(t,84)}</span><div><b>${t.nom}</b><small>${ch?ch.ico+' '+ch.nom:''}</small></div></div>`}
     <p class="f-infos">⏱️ ${r.t}<br>👥 Pour 4 personnes · ${'⭐'.repeat(r.d)} ${DIFF[r.d]}${fait?' · ✅ Déjà cuisinée':''}</p>
     <h4>🛒 Ingrédients</h4><ul>${r.g.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>👩‍🍳 Préparation</h4><ol>${r.e.map(x=>`<li>${x}</li>`).join('')}</ol>${r.a?`<p class="f-astuce">💡 ${r.a}</p>`:''}</div>`,
-    [{txt:'Fermer',cls:'sec',fn:fin},duJour?{txt:'Cuisinée ! +15 💎',cls:'vert',fn:()=>{S.cuisinees[id]=1;S.rdjFait=jourCle();S.gemmes+=15;sauver();toast('Bravo chef ! +15 💎');cle='';majUI();fin()}}:{txt:fait?'✅ Cuisinée':'Je l’ai cuisinée !',cls:'vert',off:fait,fn:()=>{S.cuisinees[id]=1;S.gemmes+=5;sauver();toast('Bravo chef ! +5 💎');cle='';majUI();fin()}}])}
+    [{txt:'Fermer',cls:'sec',fn:fin},duJour?{txt:'Cuisinée ! +10 💎',cls:'vert',fn:()=>{S.cuisinees[id]=1;S.rdjFait=jourCle();S.gemmes+=10;sauver();toast('Bravo chef ! +10 💎');cle='';majUI();fin()}}:{txt:fait?'✅ Cuisinée':'Je l’ai cuisinée !',cls:'vert',off:fait,fn:()=>{S.cuisinees[id]=1;S.gemmes+=1;sauver();toast('Bravo chef ! +1 💎');cle='';majUI();fin()}}])}
 /* grosse animation de chantier : zoom sur l'emplacement, poussière + marteau, la déco tombe avec rebond */
 function animerTravaux(t,suite){const z=zoneDe(t),u=URL_ART[ZONES[z].fond],k=2.1,R=(a,b)=>a+Math.random()*(b-a);
   const autres=TRAVAUX.filter(x=>zoneDe(x)===z).filter(x=>S.decos[x.id]&&x.id!==t.id)
@@ -1915,19 +1916,19 @@ const succesPret=d=>{const o=objS(d,palierS(d));return o!==Infinity&&d.v()>=o};
 function reclamerSucces(id){const d=SUCCES_DEF.find(x=>x.id===id);if(!d||!succesPret(d))return;const n=palierS(d);S.succesN=S.succesN||{};S.succesN[id]=n+1;const r=recS(d,n);donner(r);SON.niveau();vibrer(60);
   celebrer({titre:`Médaille ${MEDAILLES[Math.min(3,Math.floor(n/2))]}`,ico:d.ico,nom:nomS(d,n),sous:d.txt(objS(d,n)),rec:r});sauver();cle='';majUI()}
 /* Grande animation de récompense (succès, quêtes) */
-/* Multiplicateur de gains : pub ×4 ou gemmes ×2 (toujours plus cher en 💎 que les 💎 rapportés) */
-const MULT_PUB=4,MULT_GEM=2;
-const multRec=(rec,m)=>{const o={};for(const k in rec)if(typeof rec[k]==='number')o[k]=rec[k]*m;return o};
+/* Multiplicateur de gains : pub ×2 (sauf les 💎) ou gemmes ×2 (toujours plus cher en 💎 que les 💎 rapportés) */
+const MULT_PUB=2,MULT_GEM=2;
+const multRec=(rec,m,gm)=>{const o={};for(const k in rec)if(typeof rec[k]==='number')o[k]=rec[k]*(k==='g'&&gm!=null?gm:m);return o};
 const coutMult=rec=>Math.max(5,Math.ceil((rec.g||0)+.6*((rec.e||0)/5+(rec.p||0)/100+15*(rec.joker||0)+10*(rec.ciseaux||0)+8*(rec.reveil||0)+8*(rec.b||0))));
 function chipsRec(rec){const chips=[];if(rec.p)chips.push([`+${fmt(rec.p)}`,'🪙','🪙','#pieces']);if(rec.e)chips.push([`+${rec.e}`,'⚡','⚡','#energie']);if(rec.g)chips.push([`+${rec.g}`,'💎','💎','#gemmes']);
   if(rec.b)chips.push([`+${rec.b}`,pic('baguette','🪄',24),'🪄','#btnMagie']);['joker','ciseaux','reveil'].forEach(k=>{if(rec[k])chips.push([`+${rec[k]}`,pic(k,SPECIAUX[k].ico,24),SPECIAUX[k].ico,null])});return chips}
 function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Math.random()*(b-a);
-  let chips=chipsRec(rec);const cout=coutMult(rec),pubOk=mult&&pubsRestantes()>0,
+  let chips=chipsRec(rec);const cout=coutMult(rec),pubOk=mult&&pubsRestantes()>0&&Object.keys(rec).some(k=>k!=='g'&&rec[k]>0),
     gemOk=Object.keys(rec).some(k=>k!=='g'&&rec[k]>0)&&((rec.g||0)+.6*((rec.e||0)/5+(rec.p||0)/100+15*(rec.joker||0)+10*(rec.ciseaux||0)+8*(rec.reveil||0)+8*(rec.b||0)))>=5; /* que des 💎 → le ×2 en 💎 ne rapporterait rien */
   const el=document.createElement('div');el.className='fete'+(petit?' petit':'');
   let h=`<div class="fx-carte"><div class="fx-rayons"></div><div class="fx-titre">${titre}</div><div class="fx-medaille"><span>${ico}</span><i class="fx-brille"></i></div>`;
   for(let k=0;k<14;k++){const a=k/14*6.283+R(-.2,.2),d=R(90,150);h+=`<b class="fx-etoile" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${R(.55,.75)}s">${k%3?'⭐':'✨'}</b>`}
-  h+=`<div class="fx-nom">${nom}</div>${sous?`<div class="fx-sous">${sous}</div>`:''}<div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.9+k*.18}s">${c[0]} ${c[1]}</span>`).join('')}</div>${mult?`<div class="fx-mult"><button class="btn fx-pub"${pubOk?'':' disabled'}>📺 Pub <b>×${MULT_PUB}</b></button>${gemOk?`<button class="btn violet fx-gem"${S.gemmes>=cout?'':' disabled'}><b>×${MULT_GEM}</b> · ${cout} 💎</button>`:''}</div>`:''}<button class="btn vert fx-ok">${mult?'Récupérer ×1':'Récupérer !'}</button></div>`;
+  h+=`<div class="fx-nom">${nom}</div>${sous?`<div class="fx-sous">${sous}</div>`:''}<div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.9+k*.18}s">${c[0]} ${c[1]}</span>`).join('')}</div>${mult?`<div class="fx-mult"><button class="btn fx-pub"${pubOk?'':' disabled'}>📺 Pub <b>×${MULT_PUB}</b> <small>🪙⚡</small></button>${gemOk?`<button class="btn violet fx-gem"${S.gemmes>=cout?'':' disabled'}><b>×${MULT_GEM}</b> · ${cout} 💎</button>`:''}</div>`:''}<button class="btn vert fx-ok">${mult?'Récupérer ×1':'Récupérer !'}</button></div>`;
   const cols=['#ff5d5d','#ffc13b','#4fc3f7','#7ed957','#c77dff','#ff8fd0'];
   for(let k=0;k<(petit?24:46);k++)h+=`<i class="fx-conf" style="--x:${R(0,100)}vw;--dx:${R(-60,60)}px;--r:${R(360,1080)}deg;--v:${R(2.2,3.6)}s;--d:${R(.2,1.4)}s;background:${cols[k%6]}"></i>`;
   el.innerHTML=h;document.body.appendChild(el);
@@ -1939,7 +1940,7 @@ function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Mat
   el.querySelector('.fx-ok').onclick=fermer;el.onclick=e=>{if(e.target===el&&Date.now()-t0>1200)fermer()};
   if(!mult)return;
   /* applique le multiplicateur : on donne le supplément, les puces grossissent puis volent */
-  const appliquer=m=>{const plus=multRec(rec,m-1);donner(plus);const tot=multRec(rec,m);chips=chipsRec(tot);
+  const appliquer=(m,gm=m)=>{const plus=multRec(rec,m-1,gm-1);donner(plus);const tot=multRec(rec,m,gm);chips=chipsRec(tot);
     el.querySelector('.fx-mult').remove();el.querySelector('.fx-ok').textContent='Récupérer !';
     el.querySelectorAll('.fx-recomp span').forEach((s,k)=>{const c=chips[k];if(!c)return;s.innerHTML=`${c[0]} ${c[1]}`;s.classList.remove('fx-x');void s.offsetWidth;s.classList.add('fx-x')});
     const b=document.createElement('div');b.className='fx-badge';b.textContent=`×${m} !`;el.querySelector('.fx-carte').appendChild(b);
@@ -1947,7 +1948,7 @@ function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Mat
   const tropTot=()=>Date.now()-t0<2200;/* les boutons apparaissent en animation : pas de clic par accident */
   if(gemOk)el.querySelector('.fx-gem').onclick=ev=>{ev.stopPropagation();if(tropTot())return;if(S.gemmes<cout){toast('Pas assez de 💎');return}S.gemmes-=cout;appliquer(MULT_GEM)};
   el.querySelector('.fx-pub').onclick=ev=>{ev.stopPropagation();if(tropTot())return;if(pubsRestantes()<=0){toast(`Plus de pub aujourd'hui`);return}
-    el.style.visibility='hidden';pub(`gains ×${MULT_PUB}`,()=>{el.style.visibility='';appliquer(MULT_PUB)});
+    el.style.visibility='hidden';pub(`gains ×${MULT_PUB}`,()=>{el.style.visibility='';appliquer(MULT_PUB,1)});
     /* pub fermée sans la regarder jusqu'au bout → on réaffiche la carte */
     const iv=setInterval(()=>{if(el.style.visibility===''||!el.isConnected){clearInterval(iv);return}if(!$('#pubN')){clearInterval(iv);el.style.visibility=''}},400)}}
 /* Ouverture de coffre : il arrive et tremble, on le touche, éclair, il s'ouvre, pièces et gemmes jaillissent */
@@ -2093,7 +2094,7 @@ function annoncerSucces(){if(!succesAnnonces){succesAnnonces=new Set(SUCCES.filt
   SUCCES.forEach(s=>{const kk=s.id+palierS(s);if(succesPret(s)&&!succesAnnonces.has(kk)){succesAnnonces.add(kk);banniere(s.ico,`Médaille à récupérer : ${nomS(s,palierS(s))}`,'Récupère ta récompense dans Quêtes');SON.achat()}})}
 const finJour=()=>{const d=new Date();d.setHours(24,0,0,0);return(d-Date.now())/1000};
 function nbAReclamer(){let n=0;if(S.connexion&&!S.connexion.reclame)n++;n+=SUCCES.filter(succesPret).length;if(S.quetes){n+=S.quetes.liste.filter(q=>!q.pris&&q.prog>=q.obj).length;if(!S.quetes.coffre&&S.quetes.liste.every(q=>q.pris))n++}return n}
-/* récupère d'un coup toutes les quêtes et médailles prêtes, une seule fête (avec ×4 pub possible sur le total) */
+/* récupère d'un coup toutes les quêtes et médailles prêtes, une seule fête (avec pub ×2 possible sur le total, hors 💎) */
 function toutRecuperer(){const tot={},add=r=>{for(const k in r)if(typeof r[k]==='number')tot[k]=(tot[k]||0)+r[k]};let n=0;
   if(S.quetes)S.quetes.liste.forEach(q=>{if(!q.pris&&q.prog>=q.obj){q.pris=true;add(q.rec);n++}});
   S.succesN=S.succesN||{};SUCCES_DEF.forEach(d=>{let g=0;while(succesPret(d)&&g++<20){const k=palierS(d);S.succesN[d.id]=k+1;add(recS(d,k));n++}});
@@ -2189,7 +2190,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
     {const nq=(S.quetes?S.quetes.liste.filter(q=>!q.pris&&q.prog>=q.obj).length:0)+SUCCES_DEF.filter(succesPret).length;if(nq>=2)h+=`<button class="btn vert tout-recup" data-toutrecup="1">🎁 Tout récupérer (${nq})</button>`}
-    if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 18 💎 + 80 🪙</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
+    if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 9 💎 + 80 🪙</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
     marcheDuJour();if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · niveau ${palMarche()}${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:''}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
       ${C.reclame?`<p class="note" style="text-align:center">Reviens demain pour le jour ${C.serie%7+1} !</p>`:`<button class="btn vert" data-connexion="1" style="width:100%;margin:4px 0 2px">Récupérer le cadeau du jour</button>`}
@@ -2217,7 +2218,7 @@ function construire(){const Pn=$('#panneau');let h='';
     /* mes vraies recettes : page de la région (◀ ▶ pour revoir les régions déjà visitées) */
     const ci=chapitreActuel(),cmax=ci<0?CHAPITRES.length-1:ci;if(chapVue===null||chapVue>=CHAPITRES.length||chapVue<0)chapVue=cmax;const futur=ci>=0&&chapVue>ci;
     const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length,cur=etapeActuelle(),ec=ETAPES[cur];
-    {const rj=recetteDuJour();if(rj){const ok=S.rdjFait===jourCle();h+=`<button class="rdj" data-recette="${rj.id}">${photoRec(rj)?`<img src="${photoRec(rj).f}" alt="">`:`<span class="rdj-e">${rj.ico}</span>`}<div><small>⭐ RECETTE DU JOUR</small><b>${rj.nom}</b><small>${ok?'✅ Cuisinée aujourd’hui, bravo !':'Cuisine-la aujourd’hui : +15 💎'}</small></div></button>`}}
+    {const rj=recetteDuJour();if(rj){const ok=S.rdjFait===jourCle();h+=`<button class="rdj" data-recette="${rj.id}">${photoRec(rj)?`<img src="${photoRec(rj).f}" alt="">`:`<span class="rdj-e">${rj.ico}</span>`}<div><small>⭐ RECETTE DU JOUR</small><b>${rj.nom}</b><small>${ok?'✅ Cuisinée aujourd’hui, bravo !':'Cuisine-la aujourd’hui : +10 💎'}</small></div></button>`}}
     h+=htmlCarteFrance();
     h+=`<h2><span class="drap"></span> Mes vraies recettes <small>à cuisiner chez toi</small></h2><div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · chapitre ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<CHAPITRES.length-1?'':'disabled'}>▶</button></div>${futur?`<div class="chap-futur">🔒 Région pas encore visitée : elle s’ouvrira au <b>chapitre ${chapVue+1}</b> du tour de France</div>`:''}
       <p class="note" style="text-align:center;margin:2px 0 8px">${ch.intro||''}</p>

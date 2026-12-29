@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "82", "date": "2026-12-29", "changements": ["Les plats difficiles rapportent plus d’XP : on monte de niveau plus vite en fin de jeu.", "Pub ×2 (au lieu de ×4), seulement sur les pièces et l’énergie ; quiz, recette du jour et « Je l’ai cuisinée » donnent moins de 💎."] },
         { "version": "81", "date": "2026-12-29", "changements": ["Nouveau bouton ×2 / ×5 / ×10 près du plateau : un appareil coûte plus d’énergie mais donne directement un objet plus fort (débloqué aux niveaux 4, 8 et 12)."] },
         { "version": "80", "date": "2026-12-29", "changements": ["Une mission terminée se valide toute seule : plus besoin de toucher « Récupérer ! ».", "Deux clients ne demandent plus jamais le même plat en même temps."] },
         { "version": "79", "date": "2026-12-29", "changements": ["Fini les commandes impossibles : les clients ne demandent plus que des plats faisables avec les appareils de ton plateau.", "Le marché ne s’ouvre plus au lancement : il est proposé après une mission réussie.", "Missions du Parcours mieux payées (pièces en plus), marché un peu moins.", "L’énergie gagnée au-delà du maximum part dans une réserve au lieu d’être perdue.", "Plus de pub lancée par accident, et un bouton « Tout récupérer » dans Quêtes avec le nombre de récompenses sur l’onglet.", "Carte de France : nom des régions sous les tampons, et l’écran descend jusqu’à la région touchée."] },
