@@ -913,10 +913,10 @@ function neuf(){
   [[44,'legume',1],[45,'legume',1],[46,'boisson',1]].forEach(([i,c,l])=>g[i]=obj(c,l));
   const caisses=[[0,'pain',2],[1,'legume',3],[2,'mer',1],[3,'boisson',3],[4,'sucre',2],[5,'pain',1],[6,'legume',2],[7,'boisson',2],[13,'mer',2],[14,'legume',1],[20,'pain',3],[21,'boisson',1],[27,'sucre',1],[8,'legume',2],[12,'boisson',2],[28,'grill',1],[34,'legume',3],[35,'pain',2]];
   caisses.forEach(([i,c,l])=>g[i]=obj(c,l,true));
-  return{grille:g,energie:E_MAX,energieT:Date.now(),pieces:0,gemmes:20,niveau:1,xp:0,clients:[],decos:{},vus:{},achats:{},illimiteFin:0,
+  return{grille:g,energie:E_MAX,energieT:Date.now(),pieces:0,gemmes:20,niveau:1,xp:0,clients:[],decos:{},vus:{},achats:{},illimiteFin:Date.now()+900e3,bienvenueE:0,
     baguettes:0,tuto:0,tirelire:0,amelio:{},stats:{fusions:0,comboMax:0},succes:{},rappels:true,installe:Date.now(),cadeauT:0,pubsJour:0,jourPub:'',son:true,vib:true,tutoFait:false,servis:0,sauve:Date.now()}
 }
-function charger(){try{const t=localStorage.getItem(CLE);if(t)return Object.assign(neuf(),JSON.parse(t))}catch(e){}return null}
+function charger(){try{const t=localStorage.getItem(CLE);if(t)return Object.assign(neuf(),{bienvenueE:2},JSON.parse(t))}catch(e){}return null}
 function sauver(){S.sauve=Date.now();
   /* défi du parcours : son compteur démarre dès qu'il devient l'étape en cours */
   try{const c=etapeActuelle(),e=ETAPES[c];if(c>=0&&e.k==='defi')baseDefi(e)}catch(err){}try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}}
@@ -2257,6 +2257,9 @@ function construire(){const Pn=$('#panneau');let h='';
 }
 
 function majUI(){majMult();
+  /* cadeau de bienvenue : 15 min d'énergie illimitée pour une partie neuve (annoncé après le tuto, puis prévenir à la fin) */
+  if(S.bienvenueE===0&&illimite()&&tutoFini()){S.bienvenueE=1;setTimeout(()=>banniere('♾️','Énergie illimitée offerte !',`Cadeau de bienvenue : encore ${Math.ceil((S.illimiteFin-Date.now())/60e3)} min pour produire sans compter.`),2500)}
+  else if(S.bienvenueE===1&&!illimite()){S.bienvenueE=2;setTimeout(()=>banniere('⚡','Fin de l’énergie illimitée','Maintenant chaque touche coûte 1 ⚡ : produis surtout ce que veulent les clients !'),800)}
   majEnergie();const now=Date.now();
   $('#niv').textContent=S.niveau;$('#btnNiveau').style.setProperty('--xp',Math.min(100,S.xp/xpPour(S.niveau)*100)+'%');
   $('#energie').textContent=illimite()?'∞':S.energie;

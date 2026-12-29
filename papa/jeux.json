@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "83", "date": "2026-12-29", "changements": ["Cadeau de bienvenue : une nouvelle partie commence avec 15 minutes d’énergie illimitée, puis un message prévient quand c’est fini."] },
         { "version": "82", "date": "2026-12-29", "changements": ["Les plats difficiles rapportent plus d’XP : on monte de niveau plus vite en fin de jeu.", "Pub ×2 (au lieu de ×4), seulement sur les pièces et l’énergie ; quiz, recette du jour et « Je l’ai cuisinée » donnent moins de 💎."] },
         { "version": "81", "date": "2026-12-29", "changements": ["Nouveau bouton ×2 / ×5 / ×10 près du plateau : un appareil coûte plus d’énergie mais donne directement un objet plus fort (débloqué aux niveaux 4, 8 et 12)."] },
         { "version": "80", "date": "2026-12-29", "changements": ["Une mission terminée se valide toute seule : plus besoin de toucher « Récupérer ! ».", "Deux clients ne demandent plus jamais le même plat en même temps."] },
