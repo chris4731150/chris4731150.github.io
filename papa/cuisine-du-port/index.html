@@ -756,23 +756,25 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='91';
+const VERSION_JEU='92';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
-const NOUVEAUTES=[
-  ['80','✅','Les missions terminées se valident toutes seules'],
-  ['80','🍽️','Deux clients ne demandent plus le même plat'],
-  ['81','⚡','Bouton jaune ×2 / ×5 / ×10 près du plateau (dès le niveau 4)'],
-  ['82','⭐','Les plats difficiles rapportent plus d’XP'],
-  ['85','♾️','Cadeau : 5 min d’énergie illimitée la 1re fois que ton énergie tombe à 0'],
-  ['86','📖','Les recettes se découvrent toutes seules dès que tu as assez de pièces'],
-  ['88','👆','Touche 2 fois un aliment entouré de vert : la commande est servie entièrement ou à moitié'],
-  ['89','🎡','Roue de la chance après chaque nouvel aliment : plus il est difficile, plus le cadeau est gros'],
-  ['91','⚡','Bouton ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup (2, 5 ou 10 ⚡)']];
+const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
+  ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
+  ['88',2,'👆','Touche 2 fois un aliment entouré de vert : la commande est servie (à moitié si elle a 2 plats)'],
+  ['89',3,'🎡','Roue de la chance après chaque nouvel aliment : plus il est difficile, plus le cadeau est gros'],
+  ['86',4,'📖','Les missions et les recettes se valident toutes seules'],
+  ['85',5,'♾️','5 min d’énergie illimitée offertes la 1re fois que ton énergie tombe à 0'],
+  ['82',6,'⭐','Les plats difficiles rapportent plus d’XP'],
+  ['80',7,'🍽️','Deux clients ne demandent plus le même plat']];
+const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
   if(!tutoFini()||!vu&&(S.servis||0)<1){S.versionVue=VERSION_JEU;sauver();return}
   if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.roue-fx,.marche')){setTimeout(montrerNouveautes,2000);return}
-  const L=NOUVEAUTES.filter(x=>+x[0]>(vu||79));S.versionVue=VERSION_JEU;sauver();if(!L.length)return;SON.decouverte&&SON.decouverte();
-  modale('✨ Quoi de neuf ?',`<p style="text-align:center;margin:0 0 8px">Le jeu a été amélioré (version v${VERSION_JEU}) :</p>${L.map(x=>`<div class="aide-p"><span>${x[1]}</span><div><b>${x[2]}</b></div></div>`).join('')}`,[{txt:'Super, je joue !',cls:'vert'}])}
+  const L=NOUVEAUTES.filter(x=>+x[0]>(vu||79)).sort((a,b)=>a[1]-b[1]).slice(0,4);S.versionVue=VERSION_JEU;
+  /* l'astuce du double-toucher est dans la liste : pas de 2e fenêtre */
+  if(L.some(x=>x[0]==='88')){S.explique=S.explique||{};S.explique.envoi=1;const q=fileExplic.indexOf('envoi');if(q>=0)fileExplic.splice(q,1)}
+  sauver();if(!L.length)return;SON.decouverte&&SON.decouverte();
+  modale('✨ Quoi de neuf ?',`<p style="text-align:center;margin:0 0 8px">Le jeu a été amélioré (version v${VERSION_JEU}) :</p>${L.map(x=>`<div class="aide-p"><span>${x[2]}</span><div><b>${x[3]}</b></div></div>`).join('')}`,[{txt:'Super, je joue !',cls:'vert'}])}
 const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=80;
 /* recharge : une fois par heure, +10 à tous les niveaux, jusqu'à 50 */
 const gainHeure=()=>10;
@@ -1346,7 +1348,7 @@ const EXPLIC={
 let fileExplic=[],bagAvant=null;const tutoFini=()=>S.tuto===undefined||S.tuto>=99;
 function expliquer(k){if(!EXPLIC[k])return;S.explique=S.explique||{};if(S.explique[k]||fileExplic.includes(k))return;fileExplic.push(k);setTimeout(montrerExplic,900)}
 function montrerExplic(){if(!fileExplic.length)return;
-  if(!$('#modale').hidden||fenRecente()||document.querySelector('.fete,.chantier,.carte-monde')||enMagie||!tutoFini()){setTimeout(montrerExplic,1500);return}
+  if(!$('#modale').hidden||fenRecente()||nouveautesEnAttente()||document.querySelector('.fete,.chantier,.carte-monde')||enMagie||!tutoFini()){setTimeout(montrerExplic,1500);return}
   const k=fileExplic.shift(),E=EXPLIC[k];S.explique[k]=1;sauver();SON.decouverte&&SON.decouverte();
   modale(E.tt||'Nouvel objet !',`<div class="grand">${E.art?grandArt(E.art,E.ico):`<span style="font-size:64px">${E.ico}</span>`}</div><h3 style="text-align:center;margin:4px 0 6px;font-family:var(--f-titre)">${E.titre}</h3><p style="text-align:center;margin:0 0 8px">${E.txt}</p><p class="note" style="text-align:center;margin:0">💡 ${E.astuce}</p>`,
     [{txt:'Compris !',cls:'vert',fn:()=>setTimeout(montrerExplic,400)}])}
@@ -2421,7 +2423,7 @@ function start(data){
     majUI()});
   $('#btnEnergie').onclick=modaleEnergie;
   $('#btnPieces').onclick=aidePieces;
-  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,1500);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;
+  $('#btnMagie').onclick=demanderMagie;setTimeout(montrerNouveautes,700);if(tutoFini())setTimeout(attendreOffre,20e3);$('#btnMult').onclick=changerMult;
   $('#btnGemmes').onclick=()=>changerOnglet('boutique');
   $('#btnReglages').onclick=reglages;
   $('#btnNiveau').onclick=()=>modale(`Niveau ${S.niveau}`,`<p style="text-align:center">Expérience : <b>${S.xp} / ${xpPour(S.niveau)} ⭐</b></p><div class="barre"><i style="width:${S.xp/xpPour(S.niveau)*100}%"></i></div><p class="note" style="text-align:center;margin:0">Sers des clients et découvre des recettes pour gagner des étoiles. Prochain appareil : ${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau)||{nom:'tout est débloqué'}).nom}${(ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau))?' au niveau '+ORDRE.map(c=>CH[c]).find(C=>C.deb>S.niveau).deb:''}.</p>`,[{txt:'OK',cls:'vert'}]);
