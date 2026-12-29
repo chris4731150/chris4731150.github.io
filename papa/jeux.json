@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "91", "date": "2026-12-29", "changements": ["Bouton ×2 / ×5 / ×10 : une touche sur un appareil fait maintenant sortir 2, 5 ou 10 aliments d’un coup (et coûte 2, 5 ou 10 ⚡)."] },
         { "version": "90", "date": "2026-12-29", "changements": ["Fenêtre « Quoi de neuf ? » : les joueurs déjà avancés voient les nouveautés à l’ouverture du jeu."] },
         { "version": "89", "date": "2026-12-29", "changements": ["Roue de la chance : après chaque nouvel aliment, on lance une roue pour gagner un cadeau au hasard ; plus l’aliment est difficile, plus les cadeaux sont gros.", "Une fenêtre d’aide explique le double-toucher : il sert la commande entièrement (1 plat) ou à moitié (2 plats)."] },
         { "version": "88", "date": "2026-12-29", "changements": ["Commande en 2 plats : touche 2 fois un aliment entouré de vert pour l’envoyer tout de suite au client (il affiche ✔ « déjà reçu »)."] },

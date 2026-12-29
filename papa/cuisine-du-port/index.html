@@ -756,17 +756,18 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='90';
+const VERSION_JEU='91';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[
   ['80','✅','Les missions terminées se valident toutes seules'],
   ['80','🍽️','Deux clients ne demandent plus le même plat'],
-  ['81','⚡','Bouton ×2 / ×5 / ×10 près du plateau : un appareil donne un objet plus fort (dès le niveau 4)'],
+  ['81','⚡','Bouton jaune ×2 / ×5 / ×10 près du plateau (dès le niveau 4)'],
   ['82','⭐','Les plats difficiles rapportent plus d’XP'],
   ['85','♾️','Cadeau : 5 min d’énergie illimitée la 1re fois que ton énergie tombe à 0'],
   ['86','📖','Les recettes se découvrent toutes seules dès que tu as assez de pièces'],
   ['88','👆','Touche 2 fois un aliment entouré de vert : la commande est servie entièrement ou à moitié'],
-  ['89','🎡','Roue de la chance après chaque nouvel aliment : plus il est difficile, plus le cadeau est gros']];
+  ['89','🎡','Roue de la chance après chaque nouvel aliment : plus il est difficile, plus le cadeau est gros'],
+  ['91','⚡','Bouton ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup (2, 5 ou 10 ⚡)']];
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
   if(!tutoFini()||!vu&&(S.servis||0)<1){S.versionVue=VERSION_JEU;sauver();return}
   if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.roue-fx,.marche')){setTimeout(montrerNouveautes,2000);return}
@@ -1124,31 +1125,36 @@ function montrerDecouverte(suite){if(decouvEnCours&&!suite)return;if(!fileDecouv
   setTimeout(()=>{el.remove();fileDecouv.shift();montrerDecouverte(true)},2300)}
 
 /* Multiplicateur ×2 ×5 ×10 : une touche coûte plus d'énergie mais donne un objet plus fort (même valeur, plus rapide) */
-const MULTS=[[1,0,0],[2,4,1],[5,8,2],[10,12,3]];/* [×, niveau requis, niveaux en plus] */
+const MULTS=[[1,0],[2,4],[5,8],[10,12]];/* [nombre d'aliments par touche, niveau requis] */
 const multsOk=()=>MULTS.filter(m=>S.niveau>=m[1]);
 function multActif(){const ok=multsOk();let m=ok.find(x=>x[0]===S.mult);if(!m){m=ok[0];S.mult=1}return m}
-function majMult(){const b=$('#btnMult');if(!b)return;const ok=multsOk().length>1;b.hidden=!ok;if(!ok)return;const nb=multsOk().length;if(nb>(S.multVu||1)){S.multVu=nb;const n=multsOk()[nb-1];const annonce=()=>{if(!$('#modale').hidden||fenRecente()||document.querySelector('.fete,.marche,.decouverte')){setTimeout(annonce,1500);return}SON.niveau();banniere('⚡','Nouveau : ×'+n[0]+' !',`Touche le bouton jaune près du plateau : chaque appareil coûte ${n[0]} ⚡ mais donne un objet +${n[2]} niveau${n[2]>1?'x':''}${n[0]>2?' (1 fois sur 4 : un niveau de plus !)':''}.`)};setTimeout(annonce,2500)}const m=multActif()[0];
-  $('#valMult').textContent='×'+m;b.className='mult m'+m;const pro=MULTS.find(x=>S.niveau<x[1]);b.querySelector('small').textContent=(m===1?'⚡ par touche':m+' ⚡ · plus fort')+(pro?` · ×${pro[0]} niv. ${pro[1]}`:'')}
-function changerMult(){const ok=multsOk(),k=ok.findIndex(x=>x[0]===multActif()[0]),n=ok[(k+1)%ok.length];S.mult=n[0];majMult();SON.produire();vibrer(8);const pro=MULTS.find(x=>S.niveau<x[1]);if(n[0]===1&&pro){toast(`×1 · prochain : ×${pro[0]} au niveau ${pro[1]} (+${pro[2]} niveaux)`);sauver();return}
-  toast(n[0]===1?'×1 : 1 ⚡ par touche, objet normal':`×${n[0]} : ${n[0]} ⚡ par touche → objet +${n[2]} niveau${n[2]>1?'x':''}${n[0]>2?' (1 fois sur 4 : +'+(n[2]+1)+' !)':''}`);sauver()}
+function majMult(){const b=$('#btnMult');if(!b)return;const ok=multsOk().length>1;b.hidden=!ok;if(!ok)return;const nb=multsOk().length;if(nb>(S.multVu||1)){S.multVu=nb;const n=multsOk()[nb-1];const annonce=()=>{if(!$('#modale').hidden||fenRecente()||document.querySelector('.fete,.marche,.decouverte')){setTimeout(annonce,1500);return}SON.niveau();banniere('⚡','Nouveau : ×'+n[0]+' !',`Touche le bouton jaune près du plateau : une touche sur un appareil fait sortir ${n[0]} aliments d’un coup (${n[0]} ⚡).`)};setTimeout(annonce,2500)}const m=multActif()[0];
+  $('#valMult').textContent='×'+m;b.className='mult m'+m;const pro=MULTS.find(x=>S.niveau<x[1]);b.querySelector('small').textContent=(m===1?'1 aliment':m+' aliments · '+m+' ⚡')+(pro?` · ×${pro[0]} niv. ${pro[1]}`:'')}
+function changerMult(){const ok=multsOk(),k=ok.findIndex(x=>x[0]===multActif()[0]),n=ok[(k+1)%ok.length];S.mult=n[0];majMult();SON.produire();vibrer(8);const pro=MULTS.find(x=>S.niveau<x[1]);if(n[0]===1&&pro){toast(`×1 · prochain : ×${pro[0]} au niveau ${pro[1]} (${pro[0]} aliments d’un coup)`);sauver();return}
+  toast(n[0]===1?'×1 : 1 aliment par touche (1 ⚡)':`×${n[0]} : ${n[0]} aliments d’un coup par touche (${n[0]} ⚡)`);sauver()}
 function depenserEnergieN(m){if(m<=1)return depenserEnergie();if(illimite())return true;viderReserve();
   if(S.energie<m){if(S.energie<1){if(cadeauBienvenue())return true;modaleEnergie();return false}toast(`Pas assez d'énergie pour ×${m} : repasse en ×1 ou attends un peu`);SON.non();return false}
   const av=S.energie;S.energie-=m;if(av>=E_MAX&&S.energie<E_MAX)S.energieT=Date.now();return true}
-function produire(i){const v=S.grille[i];const j=caseLibreProche(i);
-  if(j<0){toast('Plateau plein : fusionne ou vends des ingrédients');SON.non();tremble(i);return}
-  const MU=illimite()?MULTS[0]:multActif();if(!depenserEnergieN(MU[0]))return;
-  const am=(S.amelio&&S.amelio[v.c])||0,x=Math.random(),c=CHANCES_GEN(am),p2=c[2]+Math.min(.12,S.niveau*.01);
+function tirerNiveau(v){const am=(S.amelio&&S.amelio[v.c])||0,x=Math.random(),c=CHANCES_GEN(am),p2=c[2]+Math.min(.12,S.niveau*.01);
   /* tirage : jackpot (plat au max, appareil au maximum seulement), puis niveaux 5, 4, 3, 2, sinon niveau 1 */
   let l=1,acc=0;const jack=!CH[v.c].event&&x<(acc+=c.jack);
-  if(jack)l=NMAX;else if(x<(acc+=c[5]))l=5;else if(x<(acc+=c[4]))l=4;else if(x<(acc+=c[3]))l=3;else if(x<(acc+=p2))l=2;
-  if(!jack&&MU[2]){l=Math.min(NDEBLOQ,l+MU[2]+(MU[0]>2&&Math.random()<.25?1:0));setTimeout(()=>etincelles(j,'#ffd23f'),300)}
-  if(jack)setTimeout(()=>{SON.niveau();vibrer([40,40,90]);etincelles(j,'#ffd84a');setTimeout(()=>etincelles(j,'#fff'),150);banniere('🍀','Coup de chance !',`Ton appareil a produit directement : ${nomObj(v.c,l)} (niv. ${l})`)},250);
-  else if(am>0&&l>=2)setTimeout(()=>{etincelles(j,'#a66bff');etincelles(j,'#ffd84a');vibrer(20);toast(`✨ Bonus de l'appareil ★${am+1} : ${nomObj(v.c,l)} (niv. ${l}) !`)},300);
-  S.grille[j]=obj(v.c,l);decouvrir(v.c,l);SON.produire();vibrer(6);tutoEvt('produire');for(let q=0;q<MU[0];q++)quete('produire');
-  /* petit vol de l'objet depuis le générateur */
-  const[x0,y0]=centre(i),[x1,y1]=centre(j);const f=document.createElement('div');f.className='vol';f.innerHTML=imgObj(v.c,l);f.style.left=x0+'px';f.style.top=y0+'px';document.body.appendChild(f);
-  requestAnimationFrame(()=>{f.style.left=x1+'px';f.style.top=y1+'px'});setTimeout(()=>{f.remove()},380);
-  calculerDemandes();setTimeout(()=>rendrePlateau(j),MOUV_REDUIT?0:330);majUI()}
+  if(jack)l=NMAX;else if(x<(acc+=c[5]))l=5;else if(x<(acc+=c[4]))l=4;else if(x<(acc+=c[3]))l=3;else if(x<(acc+=p2))l=2;return{l,jack,am}}
+function produire(i){const v=S.grille[i];const libres=S.grille.filter(x=>!x).length;
+  if(!libres){toast('Plateau plein : fusionne ou vends des ingrédients');SON.non();tremble(i);return}
+  /* ×2 / ×5 / ×10 : autant d'aliments d'un coup, 1 ⚡ chacun (limité par la place et l'énergie) */
+  const voulu=multActif()[0];let n=Math.min(voulu,libres);
+  if(n>1&&!illimite()){viderReserve();if(S.energie<n)n=Math.max(1,Math.floor(S.energie))}
+  if(!depenserEnergieN(n))return;
+  const sortis=[];for(let k=0;k<n;k++){const j=caseLibreProche(i);if(j<0)break;const t=tirerNiveau(v);S.grille[j]=obj(v.c,t.l);decouvrir(v.c,t.l);sortis.push([j,t]);quete('produire')}
+  if(n<voulu)setTimeout(()=>toast(n>=libres?`Seulement ${n} : plus de place sur le plateau`:`Seulement ${n} : pas assez d’énergie pour ×${voulu}`),200);
+  const jk=sortis.find(x=>x[1].jack),bo=sortis.filter(x=>!x[1].jack&&x[1].am>0&&x[1].l>=2).sort((a,b)=>b[1].l-a[1].l)[0];
+  if(jk){const[j,t]=jk;setTimeout(()=>{SON.niveau();vibrer([40,40,90]);etincelles(j,'#ffd84a');setTimeout(()=>etincelles(j,'#fff'),150);banniere('🍀','Coup de chance !',`Ton appareil a produit directement : ${nomObj(v.c,t.l)} (niv. ${t.l})`)},250)}
+  else if(bo){const[j,t]=bo;setTimeout(()=>{etincelles(j,'#a66bff');etincelles(j,'#ffd84a');vibrer(20);toast(`✨ Bonus de l'appareil ★${t.am+1} : ${nomObj(v.c,t.l)} (niv. ${t.l}) !`)},300)}
+  SON.produire();vibrer(n>1?[6,30,6]:6);tutoEvt('produire');
+  /* petit vol des objets depuis le générateur */
+  const[x0,y0]=centre(i);sortis.forEach(([j,t],k)=>{const[x1,y1]=centre(j);const f=document.createElement('div');f.className='vol';f.innerHTML=imgObj(v.c,t.l);f.style.left=x0+'px';f.style.top=y0+'px';
+    setTimeout(()=>{document.body.appendChild(f);if(k&&S.son)SON.produire();requestAnimationFrame(()=>{f.style.left=x1+'px';f.style.top=y1+'px'});setTimeout(()=>f.remove(),380)},k*70)});
+  const last=sortis.length?sortis[sortis.length-1][0]:-1;calculerDemandes();setTimeout(()=>rendrePlateau(last),MOUV_REDUIT?0:330+70*(sortis.length-1));majUI()}
 function tremble(i){const o=P.children[i].firstChild;if(o){o.classList.remove('tremble');void o.offsetWidth;o.classList.add('tremble')}}
 function fusion(i,j){const a=S.grille[i],b=S.grille[j];const l=a.l+1;S.grille[i]=null;S.grille[j]=obj(a.c,l);
   let ouvertes=0;if(b.b)ouvertes++;voisins(j).forEach(k=>{const v=S.grille[k];if(v&&v.k==='it'&&v.b){v.b=false;ouvertes++;setTimeout(()=>etincelles(k,'#d9b380'),50)}});
@@ -1443,7 +1449,7 @@ function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
   if(!v){const em=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=3?ETAPES[etapeActuelle()]:null;if(em&&em.k==='defi'&&!defiFini(em)){const pi=em.parts.findIndex((p,i)=>progPart(em,i)<p.obj),pp=em.parts[pi];F.innerHTML=`<div class="gros">${icoPart(pp)}</div><div class="txt"><b>Mission : ${txtPart(pp)}</b><span>${aidePart(pp)}</span></div>`;return}
   F.innerHTML=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=10?`<div class="txt" style="opacity:.7"><span>Touche un objet pour voir ce que c’est.</span></div>`:`<div class="gros">👨‍🍳</div><div class="txt"><b>Touche un appareil ⚡</b><span>Glisse deux ingrédients identiques l'un sur l'autre pour les fusionner.</span></div>`;return}
   if(v.k==='gen'){const g=CH[v.c],am=(S.amelio&&S.amelio[v.c])||0,cout=COUT_AMELIO[am];
-    F.innerHTML=`<div class="gros">${imgGen(v.c)}</div><div class="txt"><b>${g.gen[1]}${g.event?'':` · niv. ${am+1}`}</b><span>${g.event?`Fusionne ses friandises pour gagner des tickets 🎟️ (week-end).`:`Produit ${g.it[0][1].toLowerCase()} (−${multActif()[0]} ⚡${multActif()[2]?', +'+multActif()[2]+' niv.':''})${descGen(am)}`}</span></div>
+    F.innerHTML=`<div class="gros">${imgGen(v.c)}</div><div class="txt"><b>${g.gen[1]}${g.event?'':` · niv. ${am+1}`}</b><span>${g.event?`Fusionne ses friandises pour gagner des tickets 🎟️ (week-end).`:`Produit ${g.it[0][1].toLowerCase()} (−${multActif()[0]} ⚡${multActif()[0]>1?' · '+multActif()[0]+' aliments':''})${descGen(am)}`}</span></div>
       ${g.event||cout===undefined?'':`<button class="btn violet" id="btnAmelio" ${S.pieces<cout?'disabled':''}>Améliorer<small>${fmt(cout)} 🪙</small></button>`}`;
     F.insertAdjacentHTML('beforeend',`<button class="btn" id="btnFamille" title="Astuce : reste appuyé sur un appareil">🔍<small>Voir tout</small></button>`);$('#btnFamille').onclick=()=>montrerChaine(v.c,0);
     const b=$('#btnAmelio');if(b)b.onclick=()=>ameliorer(v.c);return}
