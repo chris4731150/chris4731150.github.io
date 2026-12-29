@@ -770,7 +770,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='98';
+const VERSION_JEU='99';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -785,6 +785,7 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['97',1,'🎡','Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 min, les autres t’attendent sur le bouton 🎡'],
   ['98',1,'⏱️','Défi du jour (onglet Quêtes) : sers des clients contre la montre pour gagner un coffre'],
   ['98',2,'📇','Album de cartes : chaque recette découverte est une carte ; une page complète = un gros cadeau'],
+  ['99',2,'👑','Mode Grand chef : après les 195 recettes, des défis sans fin pour gagner des étoiles'],
   ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
@@ -2106,7 +2107,7 @@ const txtPart=p=>({servir:`Sers ${p.obj} clients`,produire:`Produis ${p.obj} ing
 const icoPart=p=>({servir:'🍽️',produire:'🧺',niveau:'⭐',fusion:'✨',pieces:'🪙',difficile:'💪',bonus:'🎁'})[p.type];
 const courtPart=p=>icoPart(p)+' '+({servir:`${p.obj} clients`,produire:`${p.obj} ingrédients`,niveau:`${p.obj>1?p.obj+' plats':'plat'} niv. ${p.niv}`,fusion:`${p.obj} fusions`,pieces:`${fmt(p.obj)} pièces`,difficile:`${p.obj} difficile${p.obj>1?'s':''}`,bonus:`${p.obj} client${p.obj>1?'s':''} bonus`})[p.type];
 const txtDefi=e=>e.parts.map(txtPart).join(' + ');
-const icoDefi=e=>e.parts.length>1?'🎯':icoPart(e.parts[0]);
+const icoDefi=e=>String(e.id).startsWith('gc')?'👑':e.parts.length>1?'🎯':icoPart(e.parts[0]);
 /* « comment faire » pour chaque objectif, montré au début de la mission */
 const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis touche le client (ou touche 2 fois l’aliment entouré de vert).',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient (ou plusieurs avec le bouton ×2 / ×5 / ×10).',
   niveau:`Fusionne deux objets identiques, encore et encore, jusqu’au niveau ${p.niv} (touche un objet pour voir son niveau).`,fusion:'Glisse deux objets identiques l’un sur l’autre.',
@@ -2124,6 +2125,15 @@ function annoncerMission(){if(!tutoFini()||fenRecente(6000)||!$('#modale').hidde
     modale('🎯 Nouvelle mission !',`<div class="ms">${e.rn?`<p class="ms-rn">Pour avancer vers <b>${e.rn}</b></p>`:''}${e.parts.map(p=>`<div class="ms-obj"><span class="ms-ico">${icoPart(p)}</span><div><b>${txtPart(p)}</b><small>${aidePart(p)}</small></div></div>`).join('')}
       ${e.parts.length>1?'<p class="ms-note">Les objectifs avancent tous en même temps.</p>':''}<div class="recomp"><span>Récompense : ${txtRec(r)}</span></div><p class="ms-note">Ta progression s’affiche en haut de l’écran 👆</p></div>`,[{txt:'C’est parti !',cls:'vert'}])}
   else modale('📖 Prochaine recette !',`<div class="ms"><div class="ms-obj"><span class="ms-ico">${imgRec(e.t,44)}</span><div><b>${e.t.nom}</b><small>Il te faut <b>${fmt(e.t.cout)} 🪙</b> pour la découvrir. Sers des clients pour gagner des pièces, puis touche le bandeau en haut.</small></div></div></div>`,[{txt:'C’est parti !',cls:'vert'}])}
+/* ===== Mode Grand chef : après le tour de France, des défis sans fin (1 étoile par défi) ===== */
+const modeGC=()=>tutoFini()&&etapeActuelle()<0;
+function defiGC(){const N=S.gcN||0,types=['servir','produire','fusion','pieces','difficile','bonus','niveau'],nb=2+(N%2),parts=[];
+  for(let k=0,s=(N*3)%7;parts.length<nb&&k<14;k++,s++){const type=types[s%7];if(parts.some(p=>p.type===type))continue;
+    const obj={servir:Math.min(30,15+N),produire:Math.min(150,80+5*N),fusion:Math.min(120,60+4*N),pieces:Math.min(3000,1500+100*N),difficile:Math.min(4,2+(N>>2)),bonus:2,niveau:1}[type];parts.push({type,obj,niv:8})}
+  return{k:'defi',id:'gc'+N,ci:12,parts,rn:`👑 Grand chef · défi ${N+1}`}}
+const recGC=()=>({p:2000+300*(S.gcN||0),e:30,g:5,b:1});
+function finirGC(){const e=defiGC();if(!defiFini(e)){modale('👑 Défi de Grand chef',`<div class="grand">${icoDefi(e)}</div><p style="text-align:center;line-height:1.7">${detailDefi(e)}</p><p class="vide" style="text-align:center">Tous les objectifs en même temps : ★ ${S.gcN||0} étoile${(S.gcN||0)>1?'s':''} pour l’instant !</p>`,[{txt:'OK',cls:'vert'}]);return}
+  const r=recGC();S.gcN=(S.gcN||0)+1;donner(r);SON.niveau();celebrer({titre:`Grand chef ★${S.gcN} !`,ico:'👑',nom:'Défi réussi, un nouveau t’attend',rec:r,petit:true});sauver();cle='';majUI()}
 const recDefi=e=>({g:2+e.parts.length+(e.ci>>1),p:Math.round((20+10*e.parts.length)*(1+e.ci*.3)/10)*10,e:8*e.parts.length+e.ci*2});
 /* progression d'un objectif : compté à partir du moment où la mission devient la mission en cours */
 function baseDefi(e){S.etapesBase=S.etapesBase||{};let chg=false;e.parts.forEach((p,i)=>{const c=e.id+'_'+i;if(S.etapesBase[c]===undefined){S.etapesBase[c]=valDefi(p.type,p);chg=true}});return chg}
@@ -2160,7 +2170,7 @@ function htmlFinPays(){const k=paysSuivant();
 function voyager(k){const p=PAYS[k];if(!p||k!==paysSuivant())return;
   modale(`${p.drapeau} Direction ${p.nom} !`,`<div class="grand">✈️</div><p style="text-align:center">Ton nouveau restaurant : <b>${p.resto}</b>.<br>${p.desc}</p><p class="note" style="text-align:center;margin:0">Tes ingrédients, tes appareils et ton niveau te suivent. Les recettes deviennent celles du pays !</p>`,
     [{txt:'Plus tard'},{txt:'On part !',cls:'vert',fn:()=>{S.pays=k;sauver();SON.niveau&&SON.niveau();setTimeout(()=>location.reload(),300)}}])}
-function actionEtape(k){const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
+function actionEtape(k){if(k==='gc'){finirGC();return}const e=ETAPES[k],cur=etapeActuelle();if(!e)return;
   if(k!==cur){toast(etapeFaite(e)?'Étape déjà terminée ✔':'Termine d’abord l’étape où se trouve la cheffe');SON.non();return}
   S.etapes=S.etapes||{};
   if(e.k==='trav'){if(S.pieces<e.t.cout){toast(`Il te faut ${fmt(e.t.cout)} 🪙 : sers des clients pour gagner des pièces`);SON.non();return}acheterTravail(e.t.id);return}
@@ -2311,6 +2321,7 @@ function construire(){const Pn=$('#panneau');let h='';
     {const nq=nbRecup();if(nq>=2)h+=`<button class="btn vert tout-recup" data-toutrecup="1">🎁 Tout récupérer (${nq})</button>`}
     if(defiJDispo()){const D=S.defiJ&&S.defiJ.jour===jourCle()?S.defiJ:null,n=nbDefiJ(),ch=CHAPITRES[Math.max(0,chapitreActuel())]||CHAPITRES[0];
       h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">⏱️</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Défi du jour : ${ch.ico} ${ch.nom}</b><br><span class="note">${D&&D.etat===1?`En cours : ${Math.max(0,S.servis-D.base)} / ${D.n} clients`:`Sers ${n} clients en 5 minutes · un coffre à gagner`}</span></div><button class="btn vert" data-defij="1">${D&&D.etat===1?'Voir':'Jouer'}</button></div>`}
+    if(modeGC())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">👑</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Grand chef : ★ ${S.gcN||0}</b><br><span class="note">Tour de France terminé ! Chaque défi réussi (bandeau en haut) = 1 étoile</span></div></div>`;
     h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">📇</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Album de cartes</b><br><span class="note">${nbCartes()} / ${TRAVAUX.length} cartes${pagesAReclamer()?` · <b>${pagesAReclamer()} cadeau${pagesAReclamer()>1?'x':''} à récupérer !</b>`:' · une page complète = un gros cadeau'}</span></div><button class="btn ${pagesAReclamer()?'vert':''}" data-album="1">Ouvrir</button></div>`;
     if(quizDispo())h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico" style="font-size:40px">🧑‍🍳</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Quiz du chef</b><br><span class="note">3 questions sur tes vraies recettes · jusqu’à 9 💎 + 80 🪙</span></div><button class="btn vert" data-quiz="1">Jouer</button></div>`;
     marcheDuJour();if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span class="mk-ico">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · niveau ${palMarche()}${S.stats.marche?` · 🏆 record : ${S.stats.marche}`:''}</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
@@ -2435,15 +2446,15 @@ function ouvrirAlbum(ci){ci=Math.max(0,Math.min(CHAPITRES.length-1,ci));const ch
   $('#mCorps').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>ouvrirAlbum(+b.dataset.ap))}
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
   if(!el){el=document.createElement('button');el.id='mission';el.className='mission-bandeau';sc.appendChild(el);
-    el.onclick=()=>{const c=etapeActuelle(),e=ETAPES[c];if(!e)return;
+    el.onclick=()=>{let c=etapeActuelle(),e=ETAPES[c];if(!e&&modeGC()){c='gc';e=defiGC()}if(!e)return;
       if((e.k==='defi'&&defiFini(e))||e.k==='coffre'||(e.k==='trav'&&S.pieces>=e.t.cout&&onglet==='resto'))actionEtape(c);
       else if(e.k==='trav'&&S.pieces>=e.t.cout){changerOnglet('resto');if(tutoFini())setTimeout(()=>actionEtape(c),350)}
       else if(e.k==='trav')toast(`Encore ${fmt(e.t.cout-S.pieces)} 🪙 pour : ${e.t.nom}`);else actionEtape(c)}}
-  const c=etapeActuelle(),e=ETAPES[c];if(!e){el.hidden=true;return false}el.hidden=false;
+  let c=etapeActuelle(),e=ETAPES[c];if(!e&&modeGC()){c='gc';e=defiGC()}if(!e){el.hidden=true;return false}el.hidden=false;
   let h,pret=false,pc=0;
   if(e.k==='defi'){pret=defiFini(e);pc=fracDefi(e);
     /* mission terminée : validée toute seule (dès qu'aucune fenêtre n'est ouverte) */
-    if(pret&&!autoMission&&tutoFini()){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&defiFini(e)&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.roue-fx'))actionEtape(c2)},900)}
+    if(pret&&!autoMission&&tutoFini()){autoMission=1;setTimeout(()=>{autoMission=0;const c2=c==='gc'?'gc':etapeActuelle();if(c2===c&&defiFini(e)&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.roue-fx'))actionEtape(c2)},900)}
     const MOT=p=>({servir:' clients',produire:' ingrédients',fusion:' fusions',bonus:p.obj>1?' clients bonus':' client bonus',niveau:`${p.obj>1?' plats':' plat'} niv. ${p.niv}`,difficile:' clients difficiles',pieces:''})[p.type]||'';
     const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}${MOT(p)}`).join(' · ');
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
