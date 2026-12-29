@@ -1404,9 +1404,12 @@ function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U
      Les niveaux 9-10 sont des chefs-d'œuvre (livre + trésor), jamais commandés. Le prix suit la difficulté. */
   const x=Math.random(),prof=S.niveau<3?'facile':x<.5?'facile':x<.83?'moyen':'difficile',mid=Math.max(3,Math.round((2+lmax)/2)),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
   const tir=()=>U[Math.floor(Math.random()*U.length)],req=[];
-  if(prof==='facile')req.push({c:tir(),l:R(2,Math.min(3,lmax))});
-  else if(prof==='moyen'){req.push({c:tir(),l:R(3,Math.min(mid,lmax))});if(Math.random()<.3)req.push({c:tir(),l:R(2,3)})}
-  else{req.push({c:tir(),l:R(Math.max(3,lmax-1),lmax)});req.push({c:tir(),l:R(2,mid)})}
+  /* jamais deux fois le même plat en même temps (chez deux clients, ou deux fois chez le même) */
+  const used=new Set(S.clients.filter(Boolean).flatMap(x=>x.req.filter(r=>r.c).map(r=>r.c+':'+r.l)));
+  const pick=(a,b)=>{let o;for(let k=0;k<40;k++){const bb=k<20?b:Math.min(NCMD,b+1+(k>=30?1:0));o={c:tir(),l:R(a,bb)};if(!used.has(o.c+':'+o.l))break}used.add(o.c+':'+o.l);return o};/* peu d'appareils : on monte d'un niveau plutôt que de répéter */
+  if(prof==='facile')req.push(pick(2,Math.min(3,lmax)));
+  else if(prof==='moyen'){req.push(pick(3,Math.min(mid,lmax)));if(Math.random()<.3)req.push(pick(2,3))}
+  else{req.push(pick(Math.max(3,lmax-1),lmax));req.push(pick(2,mid))}
   const pris=new Set(S.clients.filter(Boolean).map(x=>x.nom)),rec=S.recents||{},now5=Date.now()-300e3;let libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1])&&!(rec[c[1]]>now5));if(!libres.length)libres=CLIENTS.filter(c=>c[1]!=='Chef Inès'&&!pris.has(c[1]));const p=libres[Math.floor(Math.random()*libres.length)];
   if(!S.servis&&S.tuto<3&&!S.clients.some(c=>c&&c.req.some(r=>r.c==='legume'&&r.l===2))){req.length=0;req.push({c:'legume',l:2})}
   let pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0),xp=req.reduce((t,r)=>t+r.l*2,0);
@@ -1420,7 +1423,7 @@ function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U
   if(!vip&&nbB<maxB&&(S.servis||0)>=4&&(Math.random()<.2||S.sansBonus>=6||!S.bonusVu)){S.sansBonus=0;
     S.bonusVu=1;const b=tirerBonus();req.length=0;
     /* plus dur qu'un client normal mais faisable : un plat entre le milieu et le max, plus un petit plat */
-    req.push({c:tir(),l:R(Math.min(mid+1,lmax),lmax)});req.push({c:tir(),l:R(2,Math.min(4,lmax))});
+    req.push(pick(Math.min(mid+1,lmax),lmax));req.push(pick(2,Math.min(4,lmax)));
     pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
   /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
@@ -2258,6 +2261,7 @@ function aidePieces(){const tr=TRAVAUX.find(t=>!S.decos[t.id]),gi=S.grille.findI
 function verifierAidePieces(){if(S.aidePieces||!tutoFini()||!$('#modale').hidden)return;
   if(S.pieces>=1000){S.aidePieces=1;sauver();aidePieces()}}
 /* Bandeau de la mission en cours, au-dessus des clients ; renvoie true si l'étape peut être validée tout de suite */
+let autoMission=0;
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
   if(!el){el=document.createElement('button');el.id='mission';el.className='mission-bandeau';sc.appendChild(el);
     el.onclick=()=>{const c=etapeActuelle(),e=ETAPES[c];if(!e)return;
@@ -2267,6 +2271,8 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
   const c=etapeActuelle(),e=ETAPES[c];if(!e){el.hidden=true;return false}el.hidden=false;
   let h,pret=false,pc=0;
   if(e.k==='defi'){pret=defiFini(e);pc=fracDefi(e);
+    /* mission terminée : validée toute seule (dès qu'aucune fenêtre n'est ouverte) */
+    if(pret&&!autoMission&&tutoFini()){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&defiFini(e)&&$('#modale').hidden&&!document.querySelector('.fete,.marche'))actionEtape(c2)},900)}
     const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}`).join(' · ');
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
   else if(e.k==='trav'){pret=S.pieces>=e.t.cout;pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
@@ -2285,7 +2291,9 @@ function start(data){
   for(let i=0;i<NB;i++){const v=S.grille[i];if(v&&v.k==='it'&&!v.b)S.vus[v.c+':'+v.l]=1}
   verifierGammes(true);verifierBonus(false);if(S.marcheInit===undefined){S.marcheInit=1;if(S.niveau>=5)S.marche=(S.marche||0)+1}marcheDuJour();/* la partie du jour est proposée après la prochaine mission réussie, pas au lancement */
   /* clients qui demandaient un plat impossible (appareil absent du plateau) : remplacés */
-  if(S.clients)S.clients=S.clients.map(cl=>cl&&cl.req&&cl.req.some(r=>r.c&&!genSur(r.c))?nouveauClient():cl);
+  if(S.clients){S.clients=S.clients.map(cl=>cl&&cl.req&&cl.req.some(r=>r.c&&!genSur(r.c))?nouveauClient():cl);
+    /* commandes en double (anciennes sauvegardes) : le 2e client est remplacé */
+    const vus=new Set();S.clients.forEach((cl,i)=>{if(!cl||!cl.req)return;const ks=cl.req.filter(r=>r.c).map(r=>r.c+':'+r.l);if(ks.some(k=>vus.has(k))||new Set(ks).size<ks.length){S.clients[i]=null;S.clients[i]=nouveauClient()}(S.clients[i].req||[]).filter(r=>r.c).forEach(r=>vus.add(r.c+':'+r.l))})}
   construirePlateau();calculerDemandes();rendrePlateau();rendreDecos();majFiche();
 
   $('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(b)servir(+b.dataset.client)});
