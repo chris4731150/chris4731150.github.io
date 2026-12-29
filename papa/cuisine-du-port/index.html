@@ -758,7 +758,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='93';
+const VERSION_JEU='94';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -767,7 +767,8 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['86',4,'📖','Les missions et les recettes se valident toutes seules'],
   ['85',5,'♾️','5 min d’énergie illimitée offertes la 1re fois que ton énergie tombe à 0'],
   ['82',6,'⭐','Les plats difficiles rapportent plus d’XP'],
-  ['80',7,'🍽️','Deux clients ne demandent plus le même plat']];
+  ['80',7,'🍽️','Deux clients ne demandent plus le même plat'],
+  ['94',3,'🎯','Missions de fin de jeu beaucoup plus courtes (objectifs plafonnés)']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
   if(!tutoFini()||!vu&&(S.servis||0)<1){S.versionVue=VERSION_JEU;sauver();return}
@@ -1667,7 +1668,7 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
   for(let k=0;k<n;k++){const f=document.createElement('div');f.className='vol';f.textContent=ico;f.style.left=x+(Math.random()-.5)*30+'px';f.style.top=y+(Math.random()-.5)*20+'px';document.body.appendChild(f);
     setTimeout(()=>{f.style.left=t.left+t.width/2+'px';f.style.top=t.top+t.height/2+'px';f.style.opacity=0},40+k*70);setTimeout(()=>{f.remove();if(ico==='🪙')SON.piece()},800+k*70)}}
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
-function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour,2600);setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
+function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour,2600);setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=3+Math.floor(S.niveau/2),en=20;S.gemmes+=gem;gagnerEnergie(en);
   /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
   const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;if(S.niveau%5===0)S.marche=(S.marche||0)+1;
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
@@ -1946,7 +1947,7 @@ function quete(type,n){
   const av=q.prog;q.prog=def.max?Math.max(q.prog,n||0):q.prog+(n===undefined?1:n);if(q.prog>=q.obj&&av<q.obj){q.prog=q.obj;setTimeout(()=>{toast(`📋 Quête réussie : ${def.txt(q.obj)} !`);SON.achat()},400)}chg=true});if(chg)cle=onglet==='quetes'?'':cle}
 function reclamerQuete(i){const q=S.quetes&&S.quetes.liste[i];if(!q||q.pris||q.prog<q.obj)return;q.pris=true;donner(q.rec);SON.servir();
   const def=QUETES.find(x=>x.type===q.type)||{ico:'📋',txt:()=>''};celebrer({titre:'Quête réussie !',ico:def.art?pic(def.art,def.ico,64):def.ico,nom:def.txt(q.obj),rec:q.rec,petit:true});sauver();cle='';majUI()}
-function reclamerCoffreJour(){const Q=S.quetes;if(!Q||Q.coffre||!Q.liste.every(q=>q.pris))return;Q.coffre=true;const r={g:15,b:1,p:200+S.niveau*50,ciseaux:1};donner(r);SON.niveau();
+function reclamerCoffreJour(){const Q=S.quetes;if(!Q||Q.coffre||!Q.liste.every(q=>q.pris))return;Q.coffre=true;const r={g:10,b:1,p:200+S.niveau*50,ciseaux:1};donner(r);SON.niveau();
   ouvrirCoffre({titre:'Coffre du jour !',rec:r,note:'Nouvelles quêtes demain !'});sauver();cle='';majUI()}
 /* semaine 1 ×1, semaine 2 ×1,5, semaine 3 ×2 … jusqu'à ×3 */
 const multSemaine=()=>Math.min(3,1+.5*((S.connexion.semaine||1)-1));
@@ -1992,7 +1993,7 @@ const SUCCES_DEF=[
 const MEDAILLES=['🥉','🥈','🥇','💠'],ROMAIN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const palierS=d=>(S.succesN&&S.succesN[d.id])||0;
 const objS=(d,n)=>n<d.p.length?d.p[n]:(d.fini?Infinity:d.p[d.p.length-1]*Math.pow(2,n-d.p.length+1));
-const recS=(d,n)=>{const r={g:Math.round(8+n*6)};if(n%3===2)r[['joker','ciseaux','b'][n%9===2?0:n%9===5?1:2]]=1;if(n>=6)r.e=50;return r};
+const recS=(d,n)=>{const r={g:Math.min(25,Math.round(5+n*3))};if(n%3===2)r[['joker','ciseaux','b'][n%9===2?0:n%9===5?1:2]]=1;if(n>=6)r.e=50;return r};
 const nomS=(d,n)=>`${d.nom} ${n<10?ROMAIN[n]:n+1}`;
 const SUCCES=SUCCES_DEF; /* compat : la liste affichée */
 const succesPret=d=>{const o=objS(d,palierS(d));return o!==Infinity&&d.v()>=o};
@@ -2065,7 +2066,7 @@ const ETAPES=(()=>{const L=[];CHAPITRES.forEach((ch,ci)=>{L.push({k:'lieu',ci});
         if(parts.some(p=>p.type===type)||(type==='difficile'&&ci===0&&nn<2))continue;
         const obj={servir:Math.round((5+cE*2)*f),produire:Math.round((25+cE*10)*f),niveau:1+dur,fusion:Math.round((20+cE*8)*f),
           pieces:Math.round((400+cE*300)*f/50)*50,difficile:Math.min(4,1+dur+(cE>>1)),bonus:Math.min(3,1+(cE>>1))}[type];
-        parts.push({type,obj,niv})}
+        const CAP={servir:30,produire:150,fusion:120,pieces:3000,bonus:2};parts.push({type,obj:CAP[type]?Math.min(CAP[type],obj):obj,niv})}
       L.push({k:'defi',id:`rf${ci}_${n}_${j}`,ci,parts,rn:tr2.rec?`${tr2.ico} ${tr2.nom} · ${tr2.rec.m[j]}`:''})}});
   L.push({k:'coffre',id:'rfc'+ci,ci})});return L})();
 const etapeFaite=e=>e.k==='lieu'||(e.k==='trav'?!!S.decos[e.t.id]:!!(S.etapes&&S.etapes[e.id]));
@@ -2328,7 +2329,7 @@ function construire(){const Pn=$('#panneau');let h='';
       <li class="ligne"><span class="ico">📺</span><div class="info"><b>Regarder une pub</b><span class="sous" id="pubEtat"></span></div><button class="btn" data-pub="1" id="pubBtn">+25 ⚡</button></li></ul>
       <h2>Énergie</h2><ul class="liste">
       <li class="ligne"><span class="ico">⚡</span><div class="info"><b>Recharge</b><span class="sous">+100 énergie</span></div><button class="btn violet" data-energie="100" id="e100">40 💎</button></li>
-      <li class="ligne"><span class="ico">♾️</span><div class="info"><b>Énergie illimitée</b><span class="sous">Produis sans compter pendant 30 min</span></div><button class="btn violet" data-illimite="1" id="eInf">45 💎</button></li></ul>
+      <li class="ligne"><span class="ico">♾️</span><div class="info"><b>Énergie illimitée</b><span class="sous">Produis sans compter pendant 15 min</span></div><button class="btn violet" data-illimite="1" id="eInf">90 💎</button></li></ul>
       ${bonusOk('magie')?`      <h2>Baguettes magiques <small id="stockBag"></small></h2><ul class="liste">
       <li class="ligne"><span class="ico">${pic('baguette','🪄',34)}</span><div class="info"><b>1 baguette</b><span class="sous">Fusionne tout le plateau d'un coup</span></div><button class="btn violet" data-baguette="1" id="bag1">10 💎</button></li>
       <li class="ligne"><span class="ico">✨</span><div class="info"><b>5 baguettes</b><span class="sous">−20 % par rapport à l'unité</span></div><button class="btn violet" data-baguette="5" id="bag5">40 💎</button></li></ul>`:''}
@@ -2338,7 +2339,7 @@ function construire(){const Pn=$('#panneau');let h='';
     Pn.innerHTML=h;
     majPanneau=()=>{const reste=S.cadeauT+4*3600e3-Date.now();$('#cadeauEtat').textContent=reste>0?`Prochain dans ${fmtTemps(reste/1000)}`:'Disponible !';$('#cadeauBtn').disabled=reste>0;
       const pr=pubsRestantes();$('#pubEtat').textContent=pr>0?`Encore ${pr} aujourd'hui`:'Reviens demain';$('#pubBtn').disabled=pr<=0;
-      $('#e100').disabled=S.gemmes<40;$('#eInf').disabled=S.gemmes<45;
+      $('#e100').disabled=S.gemmes<40;$('#eInf').disabled=S.gemmes<90;
       const ot=$('#offreTemps');if(ot)ot.textContent='Plus que '+fmtTemps((S.installe+OFFRE_DUREE-Date.now())/1000);
       Object.keys(SPECIAUX).forEach(k=>{const b=$('#sp_'+k);if(b)b.disabled=S.gemmes<PRIX_SPECIAL[k]});
       if($('#bag1')){$('#bag1').disabled=S.gemmes<10;$('#bag5').disabled=S.gemmes<40;$('#stockBag').textContent=`tu en as ${S.baguettes}`}};
@@ -2426,7 +2427,7 @@ function start(data){
     else if(d.pub)pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')});
     else if(d.energie){if(S.gemmes>=40){S.gemmes-=40;S.energie+=100;SON.achat();toast('+100 ⚡');sauver()}}
     else if(d.baguette){const n=+d.baguette,prix=n===5?40:10;if(S.gemmes>=prix){S.gemmes-=prix;S.baguettes+=n;SON.achat();toast(`+${n} 🪄`);sauver()}}
-    else if(d.illimite){if(S.gemmes>=45){S.gemmes-=45;S.illimiteFin=Math.max(Date.now(),S.illimiteFin)+1800e3;SON.achat();toast('Énergie illimitée pendant 30 min !');sauver()}}
+    else if(d.illimite){if(S.gemmes>=90){S.gemmes-=90;S.illimiteFin=Math.max(Date.now(),S.illimiteFin)+900e3;SON.achat();toast('Énergie illimitée pendant 15 min !');sauver()}else toast('Il te faut 90 💎')}
     majUI()});
   $('#btnEnergie').onclick=modaleEnergie;
   $('#btnPieces').onclick=aidePieces;

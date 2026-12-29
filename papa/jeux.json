@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "94", "date": "2026-12-29", "changements": ["Missions de fin de jeu plafonnées (30 clients, 150 ingrédients, 120 fusions, 3 000 🪙 au maximum).", "Moins de 💎 gratuits (succès, montées de niveau, coffre du jour) ; énergie illimitée : 15 min pour 90 💎."] },
         { "version": "93", "date": "2026-12-29", "changements": ["Roue de la chance plus rapide : elle tourne 2,5 s et le gain s’affiche directement sur la roue.", "Les fenêtres automatiques (marché, offre, mission) attendent quelques secondes entre elles ; textes d’aide corrigés.", "Roue : chaque case a la taille de sa vraie chance (pourcentages affichés).", "« Recette réussie ! » montre le prix payé ; « Récupérer » passe avant « Pub ×2 » ; ×2 en 💎 au juste prix."] },
         { "version": "92", "date": "2026-12-29", "changements": ["« Quoi de neuf ? » : 4 nouveautés au maximum, les plus importantes d’abord, sans doublon, et plus de 2e fenêtre d’astuce juste après."] },
         { "version": "91", "date": "2026-12-29", "changements": ["Bouton ×2 / ×5 / ×10 : une touche sur un appareil fait maintenant sortir 2, 5 ou 10 aliments d’un coup (et coûte 2, 5 ou 10 ⚡)."] },
