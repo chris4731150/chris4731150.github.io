@@ -1461,8 +1461,10 @@ function remplirClients(){const avant=S.clients.length;while(S.clients.length<nb
   if(avant>=3&&S.clients.length>avant){calculerDemandes();setTimeout(()=>banniere('🍽️','Nouvelle table !',`${S.clients.length} clients à servir : fais glisser la file`),900)}}
 /* pour chaque client : indices du plateau qui satisfont la commande */
 let correspondances=[];
-function calculerDemandes(){demandesIci=new Set();correspondances=S.clients.map(cl=>{if(!cl)return null;const pris=new Set(),res=[];
-  for(const r of cl.req){let f=-1;for(let k=0;k<NB;k++){const v=S.grille[k];if(!pris.has(k)&&v&&(r.m?v.k==='plat'&&v.r===r.m:v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l)){f=k;break}}res.push(f);if(f>=0){pris.add(f);demandesIci.add(f)}}
+function calculerDemandes(){demandesIci=new Set();const reserve=new Set();/* un objet sert un seul client prêt : le 1er de gauche à droite */
+  correspondances=S.clients.map(cl=>{if(!cl)return null;const pris=new Set(),res=[];
+  for(const r of cl.req){let f=-1;for(let k=0;k<NB;k++){const v=S.grille[k];if(!pris.has(k)&&!reserve.has(k)&&v&&(r.m?v.k==='plat'&&v.r===r.m:v.k==='it'&&!v.b&&v.c===r.c&&v.l===r.l)){f=k;break}}res.push(f);if(f>=0){pris.add(f);demandesIci.add(f)}}
+  if(res.length&&res.every(x=>x>=0))res.forEach(x=>reserve.add(x));
   return res})}
 function rendreClients(){calculerDemandes();const Z=$('#clients');let h='';
   S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0);
