@@ -168,6 +168,13 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .boite ul{margin:0;padding-left:20px;line-height:1.6;font-weight:700}
 .mcorps{display:flex;flex-direction:column;gap:8px}
 .ico-txt{display:inline-block;width:34px;height:34px;vertical-align:middle}.ico-txt img.art,.ico-txt svg{width:100%;height:100%}
+.marche{position:fixed;inset:0;z-index:70;background:linear-gradient(#bfe6ff,#fff1d6 70%,#e9c58f);touch-action:none;overflow:hidden;user-select:none}
+.marche.aie{background:linear-gradient(#ffc9c9,#fff1d6 70%,#e9c58f)}
+.mk-haut{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-family:var(--f-titre);font-size:20px;color:#5b3a17;background:rgba(255,255,255,.6);z-index:2}
+.mk-score::before{content:'⭐ '}.mk-temps::before{content:'⏱ '}.mk-temps::after{content:' s'}
+.mk-zone{position:absolute;inset:0}
+.mk-obj{position:absolute;top:0;width:52px;height:52px;display:grid;place-items:center;font-size:40px;pointer-events:none}.mk-obj img.art{width:100%;height:100%}
+.mk-panier{position:absolute;bottom:40px;width:96px;height:96px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}.mk-panier img.art{width:100%;height:100%}
 .frec{max-height:58vh;overflow:auto;text-align:left;font-size:14.5px;line-height:1.45;padding-right:4px}
 .frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
 .frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
@@ -1528,7 +1535,7 @@ function volerVers(ico,x,y,cible,n){if(MOUV_REDUIT)return;const t=$(cible).getBo
 function gagnerXp(n){S.xp+=n;while(S.xp>=xpPour(S.niveau)){S.xp-=xpPour(S.niveau);monterNiveau()}majUI();sauver()}
 function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour,2600);setTimeout(()=>{remplirClients();majUI();sauver()},1500);const gem=5+S.niveau,en=20;S.gemmes+=gem;gagnerEnergie(en);
   /* baguettes précieuses : seulement tous les 5 niveaux (niv 5 : 1, niv 10 : 2, niv 15 : 3…) */
-  const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;
+  const bag=S.niveau%5===0?S.niveau/5:0;S.baguettes+=bag;if(S.niveau%5===0){S.marche=(S.marche||0)+1;setTimeout(attendreMarche,5000)}
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
   nouv.forEach(c=>{const j=caseLibreProche(Math.floor(NB/2));if(j>=0){S.grille[j]=gen(c);place+=`<p style="text-align:center">Nouvel appareil : <b>${CH[c].gen[0]} ${CH[c].gen[1]}</b><br>Famille ${CH[c].nom} débloquée !</p>`}else{S.enAttente=(S.enAttente||[]).concat(c);place+=`<p style="text-align:center">Nouvel appareil : ${CH[c].gen[0]} — libère une case pour le recevoir.</p>`}});
   calculerDemandes();rendrePlateau();SON.niveau();vibrer(60);
@@ -1549,6 +1556,40 @@ function verifierBonus(cadeau){S.bonusDeb=S.bonusDeb||{};let d=0;BONUS_DEB.forEa
   setTimeout(()=>{SON.decouverte&&SON.decouverte();banniere(ico,'Nouveau pouvoir débloqué !',nom+' : un cadeau pour l’essayer');if(k==='magie')S.baguettes+=3;else donnerObjet(k);sauver();majUI()},1800+(d++)*3200)});sauver()}
 function recetteVerrou(id){const t=TRAVAUX.find(x=>x.id===id);if(!t)return;const k=ETAPES.findIndex(e=>e.k==='trav'&&e.t===t),cur=etapeActuelle(),n=Math.max(0,ETAPES.slice(cur<0?0:cur,k).filter(e=>e.k!=='lieu').length);
   modale('🔒 '+t.nom,`${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="" style="filter:blur(10px) grayscale(.2)"></figure>`:''}<p style="text-align:center">Cette vraie recette se débloque dans le <b>Parcours</b>.<br>${n<=1?'C’est la <b>prochaine étape</b> !':`Encore <b>${n} étapes</b> avant elle.`}</p>`,[{txt:'Fermer',cls:'sec'},{txt:'Voir le parcours',cls:'vert',fn:()=>changerOnglet('resto')}])}
+/* ================= Mini-jeu : Le marché (tous les 5 niveaux) =================
+   On déplace le panier pour attraper les bons ingrédients qui tombent ; les intrus font perdre des points. 30 secondes. */
+const INTRUS=['🥾','🧦','🪨','🐛','🧽','📎'];
+function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||document.querySelector('.fete,.marche')){setTimeout(attendreMarche,4000);return}
+  SON.niveau&&SON.niveau();
+  modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center">Déplace le panier avec ton doigt et attrape un maximum d’<b>ingrédients</b> en 30 secondes.<br>Évite les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
+    [{txt:'Plus tard',cls:'sec',fn:()=>toast('Ta partie t’attend dans l’onglet Quêtes 🧺')},{txt:'Jouer !',cls:'vert',fn:jouerMarche}])}
+function jouerMarche(){if(!S.marche)return;S.marche--;sauver();cle='';
+  const fam=ORDRE.filter(debloquee),el=document.createElement('div');el.className='marche';
+  el.innerHTML=`<div class="mk-haut"><b>🧺 Le marché</b><span class="mk-score">0</span><span class="mk-temps">30</span></div><div class="mk-zone"></div><div class="mk-panier">${imgGen('legume')}</div>`;
+  document.body.appendChild(el);const zone=el.querySelector('.mk-zone'),pan=el.querySelector('.mk-panier'),sc=el.querySelector('.mk-score'),tp=el.querySelector('.mk-temps');
+  let score=0,attr=0,px=innerWidth/2,fin=Date.now()+30000,der=performance.now(),prochain=0,fini=false;const objs=[];
+  const bouge=x=>{px=Math.max(40,Math.min(innerWidth-40,x));pan.style.left=px+'px'};bouge(px);
+  el.addEventListener('pointermove',e=>bouge(e.clientX));el.addEventListener('pointerdown',e=>bouge(e.clientX));
+  el.addEventListener('touchmove',e=>{if(e.touches[0])bouge(e.touches[0].clientX);e.preventDefault()},{passive:false});
+  function lancer(t){const bon=Math.random()<.74,d=document.createElement('div');d.className='mk-obj'+(bon?'':' intrus');
+    if(bon){const c=fam[Math.floor(Math.random()*fam.length)],l=1+Math.floor(Math.random()*3);d.innerHTML=imgObj(c,l)}else d.textContent=INTRUS[Math.floor(Math.random()*INTRUS.length)];
+    const o={d,bon,x:30+Math.random()*(innerWidth-60),y:-50,v:(150+Math.random()*90)*(1+(30000-(fin-Date.now()))/30000*.9)};d.style.left=o.x+'px';zone.appendChild(d);objs.push(o)}
+  function boucle(t){if(fini)return;const dt=Math.min(.05,(t-der)/1000);der=t;const reste=fin-Date.now();
+    if(t>prochain){lancer(t);prochain=t+Math.max(280,650-(30000-reste)/30000*370)}
+    const pr=pan.getBoundingClientRect();
+    for(let i=objs.length-1;i>=0;i--){const o=objs[i];o.y+=o.v*dt;o.d.style.transform=`translate(-50%,${o.y}px)`;
+      if(o.y>pr.top-30&&o.y<pr.top+20&&Math.abs(o.x-px)<52){o.d.remove();objs.splice(i,1);
+        if(o.bon){score++;attr++;SON.piece&&SON.piece();flotter('+1',o.x,pr.top-20)}else{score=Math.max(0,score-2);vibrer([40]);el.classList.add('aie');setTimeout(()=>el.classList.remove('aie'),250);flotter('−2',o.x,pr.top-20)}
+        sc.textContent=score;continue}
+      if(o.y>innerHeight+40){o.d.remove();objs.splice(i,1)}}
+    tp.textContent=Math.max(0,Math.ceil(reste/1000));
+    if(reste<=0){fini=true;terminer();return}requestAnimationFrame(boucle)}
+  function terminer(){objs.forEach(o=>o.d.remove());
+    const f=1+S.niveau/5,rec={p:Math.round(score*8*f/10)*10,g:Math.floor(score/6),e:Math.min(30,score)};if(score>=25)rec.joker=1;
+    Object.keys(rec).forEach(k=>{if(!rec[k])delete rec[k]});
+    setTimeout(()=>{el.remove();if(score>0)donner(rec);S.stats.marche=Math.max(S.stats.marche||0,score);sauver();majUI();SON.niveau&&SON.niveau();
+      modale(score>=25?'🏆 Champion du marché !':score>=12?'👏 Beau marché !':'🧺 Fin du marché',`<p style="text-align:center;font-size:18px">Tu as attrapé <b>${attr}</b> ingrédients<br>Score : <b>${score}</b>${S.stats.marche===score&&score>0?' · 🎉 record !':''}</p>${score>0?`<div class="recomp"><span>${txtRec(rec)}</span></div>`:'<p class="note" style="text-align:center">Aucun gain cette fois… tu feras mieux au prochain marché !</p>'}`,[{txt:'Super !',cls:'vert'}])},500)}
+  requestAnimationFrame(boucle)}
 /* fiche d'une vraie recette (débloquée) */
 const PHOTO_RF=window.PHOTOS_RF||{},photoRec=t=>PHOTO_RF[t.id];
 const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" alt="${t.nom}" loading="lazy" style="width:${px}px;height:${px}px" draggable="false">`:URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
@@ -1992,7 +2033,7 @@ function cleStructure(){
   if(onglet==='resto')return'r'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).join()+'|'+Object.keys(S.cuisinees||{}).join()+'|'+(S.servis||0)+'|'+(S.stats.fusions||0)+'z'+chapVue;
   if(onglet==='recettes')return'c'+(S.rdjFait||'')+Object.keys(S.vus).length+S.niveau+livrePays+'|'+Object.keys(S.decos).join()+'|'+Object.keys(S.etapes||{}).length+'|'+Object.keys(S.cuisinees||{}).join()+'z'+chapVue;
   if(onglet==='boutique')return'b'+Object.keys(S.achats).join()+'|'+(S.tirelire||0)+'|'+offreActive();
-  if(onglet==='quetes')return'q'+JSON.stringify([S.event&&[S.event.tickets,S.event.palier,S.event.fini],SUCCES_DEF.map(d=>palierS(d)*2+(succesPret(d)?1:0)),S.connexion,S.quetes&&S.quetes.coffre,S.quetes&&S.quetes.liste.map(q=>[q.pris,q.prog>=q.obj])]);
+  if(onglet==='quetes')return'q'+(S.marche||0)+JSON.stringify([S.event&&[S.event.tickets,S.event.palier,S.event.fini],SUCCES_DEF.map(d=>palierS(d)*2+(succesPret(d)?1:0)),S.connexion,S.quetes&&S.quetes.coffre,S.quetes&&S.quetes.liste.map(q=>[q.pris,q.prog>=q.obj])]);
   return'';
 }
 function construire(){const Pn=$('#panneau');let h='';
@@ -2007,6 +2048,7 @@ function construire(){const Pn=$('#panneau');let h='';
         <div class="barre" style="margin-top:6px;height:10px"><i style="width:${Math.min(100,E.tickets/max*100)}%;background:#ff5d73"></i></div>
         <div class="paliers">${PALIERS.map((p,k)=>`<div class="${E.palier>k?'ok':''}">${p.t} 🎟️<br>${p.deco?imgDeco(EXCLUS[0],26):txtRec(p.r).split(' ')[0]+' '+(txtRec(p.r).split(' ')[1]||'')}</div>`).join('')}</div>
         <p class="note" style="margin:6px 0 0;text-align:center">Fusionne les friandises du Stand forain : chaque fusion rapporte des tickets.</p></div>`}
+    if(S.marche>0)h+=`<div class="offre" style="margin-bottom:8px"><span style="width:52px;flex:none">${imgGen('legume')}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Le marché est ouvert !</b><br><span class="note">${S.marche} partie${S.marche>1?'s':''} à jouer · attrape les ingrédients</span></div><button class="btn vert" data-marche="1">Jouer</button></div>`;
     h+=`<h2>Bonus de connexion <small>jour ${C.serie} / 7</small></h2>${htmlCalendrier()}
       ${C.reclame?`<p class="note" style="text-align:center">Reviens demain pour le jour ${C.serie%7+1} !</p>`:`<button class="btn vert" data-connexion="1" style="width:100%;margin:4px 0 2px">Récupérer le cadeau du jour</button>`}
       <h2 style="margin-top:14px">Quêtes du jour <small id="qTemps"></small></h2><ul class="liste">`;
@@ -2117,14 +2159,14 @@ function start(data){
   {const id=PAYS[paysActuel()].id;appliquerPays(id);appliquerPaysMix(id)}
   S.clients=S.clients.map(c=>c||null);if(S.clients.some(c=>!c))S.clients=S.clients.filter(Boolean);remplirClients();
   for(let i=0;i<NB;i++){const v=S.grille[i];if(v&&v.k==='it'&&!v.b)S.vus[v.c+':'+v.l]=1}
-  verifierGammes(true);verifierBonus(false);
+  verifierGammes(true);verifierBonus(false);if(S.marcheInit===undefined){S.marcheInit=1;if(S.niveau>=5)S.marche=(S.marche||0)+1}
   construirePlateau();calculerDemandes();rendrePlateau();rendreDecos();majFiche();
 
   $('#clients').addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(b)servir(+b.dataset.client)});
   $('#onglets').addEventListener('click',e=>{const b=e.target.closest('[data-onglet]');if(b)changerOnglet(b.dataset.onglet)});
   $('#panneau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
     if(d.carte)ouvrirCarte();else if(d.voyage)voyager(+d.voyage);else if(d.succes)reclamerSucces(d.succes);else if(d.special)acheterSpecial(d.special);else if(d.offre)acheterIAP(d.offre);
-    else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
+    else if(d.marche)jouerMarche();else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.chap!==undefined){chapVue=+d.chap;cle=''}
     else if(d.recette)montrerRecette(d.recette);else if(d.verrou)recetteVerrou(d.verrou);
