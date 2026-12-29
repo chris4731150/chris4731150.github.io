@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "86", "date": "2026-12-29", "changements": ["Dès qu’on a assez de pièces, la recette suivante se découvre toute seule (plus besoin de toucher « Découvrir ! »)."] },
         { "version": "85", "date": "2026-12-29", "changements": ["Cadeau de bienvenue : au lieu de 15 min au départ, la 1re fois que l’énergie tombe à 0, on reçoit 5 minutes d’énergie illimitée."] },
         { "version": "84", "date": "2026-12-29", "changements": ["La version du jeu est affichée dans les Réglages.", "« Découvrir ! » débloque directement la recette ; les fenêtres s’ouvrent une par une ; l’offre −70 % arrive après 15 min ; la mission « client bonus » ne bloque plus.", "Bouton × : on voit au niveau à atteindre pour ×5 et ×10, et la chance d’un niveau en plus.", "Corrections : image fantôme après un glisser raté, coche « réservé » qui sautait, chiffres de « Tout récupérer », ×2 en 💎 plus juste."] },
         { "version": "83", "date": "2026-12-29", "changements": ["Cadeau de bienvenue : une nouvelle partie commence avec 15 minutes d’énergie illimitée, puis un message prévient quand c’est fini."] },

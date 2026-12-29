@@ -745,7 +745,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='85';
+const VERSION_JEU='86';
 const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=80;
 /* recharge : une fois par heure, +10 à tous les niveaux, jusqu'à 50 */
 const gainHeure=()=>10;
@@ -2306,7 +2306,9 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
     if(pret&&!autoMission&&tutoFini()){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&defiFini(e)&&$('#modale').hidden&&!document.querySelector('.fete,.marche'))actionEtape(c2)},900)}
     const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}`).join(' · ');
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
-  else if(e.k==='trav'){pret=S.pieces>=e.t.cout;pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
+  else if(e.k==='trav'){pret=S.pieces>=e.t.cout;
+    /* assez de pièces : la recette se découvre toute seule (dès qu'aucune fenêtre n'est ouverte) */
+    if(pret&&!autoMission){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&S.pieces>=e.t.cout&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.chantier'))actionEtape(c2)},900)}pc=Math.min(1,S.pieces/e.t.cout);h=`📖 <span>${e.t.nom}</span><b class="${pret?'mb-ok':''}">${pret?'Découvrir !':fmt(e.t.cout)+' 🪙'}</b>`}
   else{pret=true;pc=1;h=`🧰 <span>Coffre de la région</span><b class="mb-ok">Ouvrir !</b>`}
   h=`<i class="mb-barre" style="width:${Math.round(pc*100)}%"></i>`+h;
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('pret',pret);if(!pret&&S.missionVue!==(e.k==='defi'?e.id:e.k==='trav'?'t'+e.t.id:S.missionVue))setTimeout(annoncerMission,1200);return pret}
