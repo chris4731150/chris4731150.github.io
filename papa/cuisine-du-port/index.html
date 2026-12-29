@@ -758,7 +758,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='95';
+const VERSION_JEU='96';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -768,7 +768,9 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['85',5,'♾️','5 min d’énergie illimitée offertes la 1re fois que ton énergie tombe à 0'],
   ['82',6,'⭐','Les plats difficiles rapportent plus d’XP'],
   ['80',7,'🍽️','Deux clients ne demandent plus le même plat'],
-  ['94',3,'🎯','Missions de fin de jeu beaucoup plus courtes (objectifs plafonnés)']];
+  ['94',3,'🎯','Missions de fin de jeu beaucoup plus courtes (objectifs plafonnés)'],
+  ['96',1,'🎡','Une roue de la chance à chaque montée de niveau'],
+  ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
   if(!tutoFini()||!vu&&(S.servis||0)<1){S.versionVue=VERSION_JEU;sauver();return}
@@ -1102,13 +1104,13 @@ function lotsRoue(l){const f=Math.pow(1.8,l-2),P=x=>Math.max(10,Math.round(x/5)*
   return[{t:'Pièces',ico:'🪙',r:{p:P(15*f)},w:22,c:'#ffd23f'},{t:'Énergie',ico:'⚡',r:{e:3+2*(l-1)},w:20,c:'#7bd389'},{t:'Gemmes',ico:'💎',r:{g:Math.max(1,Math.floor(l/2))},w:12,c:'#3ec1d3'},
     {t:'Pièces',ico:'🪙',r:{p:P(25*f)},w:16,c:'#ff9f1c'},{t:l>=5?'Baguette':'Énergie',ico:l>=5?'🪄':'⚡',r:l>=5?{b:1}:{e:6+2*l},w:10,c:'#a66bff'},{t:'Énergie',ico:'⚡',r:{e:5+3*(l-1)},w:10,c:'#5fd068'},
     {t:l>=7?'Joker':'Gemmes',ico:l>=7?'🃏':'💎',r:l>=7?{joker:1}:{g:Math.max(2,l-1)},w:6,c:'#ff5d73'},{t:'GROS LOT',ico:'🎁',r:{p:P(60*f),g:Math.max(2,l-1)},w:4,c:'#c22745'}]}
-function attendreRoue(l){if(!tutoFini())return;if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.marche,.roue-fx')||enMagie){setTimeout(()=>attendreRoue(l),1200);return}lancerRoue(l)}
-function lancerRoue(l){const L=lotsRoue(l),n=L.length,W=L.reduce((t,o)=>t+o.w,0);let grad='',cum=0;const deb=[],larg=[];
+function attendreRoue(l,sous,centre){if(!tutoFini())return;if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.marche,.roue-fx')||enMagie){setTimeout(()=>attendreRoue(l,sous,centre),1200);return}lancerRoue(l,sous,centre)}
+function lancerRoue(l,sous,centre){const L=lotsRoue(l),n=L.length,W=L.reduce((t,o)=>t+o.w,0);let grad='',cum=0;const deb=[],larg=[];
   L.forEach((x,k)=>{const d=x.w/W*360;deb.push(cum);larg.push(d);grad+=`${x.c} ${cum}deg ${cum+d}deg,`;cum+=d});
   const labs=L.map((x,k)=>`<span class="roue-lab" style="transform:rotate(${deb[k]+larg[k]/2}deg) translateY(-${larg[k]<20?100:92}px) rotate(${-(deb[k]+larg[k]/2)}deg)"><b>${x.ico}</b><small>${x.r.p?fmt(x.r.p):x.r.e?'+'+x.r.e:x.r.g&&!x.r.p?'+'+x.r.g:x.t==='Baguette'?'+1':x.t==='Joker'?'+1':''}</small></span>`).join('');
   const el=document.createElement('div');el.className='roue-fx';
-  el.innerHTML=`<div class="roue-carte"><div class="roue-titre">🎡 Roue de la chance !</div><div class="roue-sous">Nouvel aliment de niveau ${l} : plus il est difficile, plus les cadeaux sont gros</div>
-    <div class="roue-zone"><div class="roue-pointe">▼</div><div class="roue" style="background:conic-gradient(${grad.slice(0,-1)})">${labs}<div class="roue-centre">${l}</div></div></div>
+  el.innerHTML=`<div class="roue-carte"><div class="roue-titre">🎡 Roue de la chance !</div><div class="roue-sous">${sous||`Nouvel aliment de niveau ${l} : plus il est difficile, plus les cadeaux sont gros`}</div>
+    <div class="roue-zone"><div class="roue-pointe">▼</div><div class="roue" style="background:conic-gradient(${grad.slice(0,-1)})">${labs}<div class="roue-centre">${centre||l}</div></div></div>
     <button class="btn vert roue-go">Lancer la roue !</button><div class="roue-chances">Chances : ${L.map(x=>`${x.ico} ${Math.round(x.w/W*100)} %`).join(' · ')}</div></div>`;
   document.body.appendChild(el);SON.decouverte&&SON.decouverte();
   const go=el.querySelector('.roue-go'),roue=el.querySelector('.roue');let lance=false;
@@ -1151,7 +1153,8 @@ function produire(i){const v=S.grille[i];const libres=S.grille.filter(x=>!x).len
   if(!libres){toast('Plateau plein : fusionne ou vends des ingrédients');SON.non();tremble(i);return}
   /* ×2 / ×5 / ×10 : autant d'aliments d'un coup, 1 ⚡ chacun (limité par la place et l'énergie) */
   const voulu=multActif()[0];let n=Math.min(voulu,libres);
-  if(n>1&&!illimite()){viderReserve();if(S.energie<n)n=Math.max(1,Math.floor(S.energie))}
+  if(!illimite()){viderReserve();if(S.energie<1)cadeauBienvenue()}
+  if(n>1&&!illimite()){if(S.energie<n)n=Math.max(1,Math.floor(S.energie))}
   if(!depenserEnergieN(n))return;
   const sortis=[];for(let k=0;k<n;k++){const j=caseLibreProche(i);if(j<0)break;const t=tirerNiveau(v);S.grille[j]=obj(v.c,t.l);decouvrir(v.c,t.l);sortis.push([j,t]);quete('produire')}
   if(n<voulu)setTimeout(()=>toast(n>=libres?`Seulement ${n} : plus de place sur le plateau`:`Seulement ${n} : pas assez d’énergie pour ×${voulu}`),200);
@@ -1220,11 +1223,11 @@ function placerObjetsAttente(){if(!S.objetsAttente||!S.objetsAttente.length)retu
 /* joker / ciseaux appliqués sur la case j (objet i consommé) */
 function utiliserSpecial(i,j){const a=S.grille[i],b=S.grille[j],sp=SPECIAUX[a.k]?a:b,cible=sp===a?b:a,jc=sp===a?j:i,js=sp===a?i:j;
   if(!cible||cible.k!=='it'||cible.b){tremble(j);SON.non();toast(SPECIAUX[sp.k].aide);return true}
-  if(sp.k==='joker'){if(cible.l>=NMAX){toast('Déjà au niveau maximum !');SON.non();return true}
+  if(sp.k==='joker'){if(cible.l>=NMAX-1){toast(cible.l>=NMAX?'Déjà au niveau maximum !':'Trop précieux pour le joker !');SON.non();return true}
     S.grille[js]=null;S.grille[jc]=obj(cible.c,cible.l+1);decouvrir(cible.c,cible.l+1);SON.magie();etincelles(jc,'#a66bff');vibrer(30);choix=jc;
     S.stats.fusions++;calculerDemandes();rendrePlateau(jc);majFiche();majUI();sauver();return true}
   /* miroir magique (clé « ciseaux » gardée pour les sauvegardes) : la copie apparaît à la place de l'objet utilisé */
-  if(sp.k==='ciseaux'){S.grille[js]=obj(cible.c,cible.l);SON.magie();bruit({f:2500,fin:5000,dur:.15,vol:.1,q:2});etincelles(jc,'#7fd8ff');etincelles(js,'#7fd8ff');vibrer(30);choix=js;
+  if(sp.k==='ciseaux'){if(cible.l>=NMAX-2){toast('Trop précieux pour le miroir ! (jusqu’au niveau '+(NMAX-3)+')');SON.non();tremble(jc);return true}S.grille[js]=obj(cible.c,cible.l);SON.magie();bruit({f:2500,fin:5000,dur:.15,vol:.1,q:2});etincelles(jc,'#7fd8ff');etincelles(js,'#7fd8ff');vibrer(30);choix=js;
     flotter('×2',...centre(js));calculerDemandes();rendrePlateau(js);majFiche();majUI();sauver();return true}
   return false}
 function utiliserReveil(i){S.grille[i]=null;gagnerEnergie(30);SON.achat();toast('+30 ⚡');etincelles(i,'#ffd23f');choix=-1;rendrePlateau();majFiche();majUI();sauver()}
@@ -1593,7 +1596,7 @@ function calculerDemandes(){demandesIci=new Set();const reserve=new Set();/* un 
   resAvant.set(cl,res.map(x=>x>=0?S.grille[x]:null));return res})}
 function rendreClients(){calculerDemandes();if(demandesIci.size&&tutoFini())expliquer('envoi');const Z=$('#clients');let h='';
   S.clients.forEach((cl,i)=>{if(!cl){h+=`<div class="client vide">Un client arrive…</div>`;return}const m=correspondances[i]||[],pret=m.length&&m.every(x=>x>=0||x===-2);
-    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}${cl.gourmet?' gourmet':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':m[k]===-2?'ok donne':''}${r.m?' mixte':''}">${r.m?imgMix(r.m):imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:cl.gourmet?`<span class="gourmet-tag"><b>GOURMET</b> 🍳</span>`:`<span class="nom">${cl.nom}</span>`}<span class="gain">🪙 ${fmt(cl.pieces*(S.achats.chef_etoile?2:1))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
+    h+=`<button class="client ${cl.arrive&&Date.now()-cl.arrive<700?'arrivee ':''}${pret?'pret':''}${cl.vip?' vip':''}${cl.bonus?' bonus':''}${cl.gourmet?' gourmet':''}" data-client="${i}" aria-label="Commande de ${cl.nom}${cl.vip?' (VIP)':''}${cl.bonus?' (bonus)':''}">${cl.vip?`<span class="chrono">⭐ ${fmtTemps((cl.fin-Date.now())/1000)}</span>`:''}<div class="tete"><span class="av">${imgClient(cl)}</span><div class="demandes">${cl.req.map((r,k)=>`<span class="demande ${m[k]>=0?'ok':m[k]===-2?'ok donne':''}${r.m?' mixte':''}">${r.m?imgMix(r.m):imgObj(r.c,r.l)}</span>`).join('')}</div></div>${cl.bonus?`<span class="bonus-gain" title="${txtBonusLong(cl.bonus)}"><b>BONUS</b> ${icoBonus(cl.bonus)} ${txtBonus(cl.bonus)}</span>`:cl.gourmet?`<span class="gourmet-tag"><b>GOURMET</b> 🍳</span>`:`<span class="nom">${cl.nom}${['','❤️','💖'][fidNiv(cl.nom)]}</span>`}<span class="gain">🪙 ${fmt(gainClient(cl))} · ⭐ ${cl.xp}</span>${pret?'<span class="servir">Servir !</span>':''}</button>`});
   if(Z.innerHTML!==h)Z.innerHTML=h;majCarrousel()}
 /* points + flèches du carrousel de clients (vert = un client prêt à servir caché de ce côté) */
 function majCarrousel(){const Z=$('#clients'),sc=$('#scene');if(!Z||!sc)return;const n=S.clients.length;
@@ -1631,10 +1634,14 @@ function montrerIndices(manque){const cases=new Set();
     if(best&&S.grille.filter(v=>v&&v.k==='it'&&v.c===r.c&&!v.b&&v.l===best).length<2)S.grille.forEach((v,i)=>{if(v&&v.k==='gen'&&v.c===r.c)cases.add(i)})});
   if(!cases.size){toast('Cet appareil n’est pas encore sur ton plateau');return}
   cases.forEach(i=>{const c=P.children[i];c.classList.remove('indice');void c.offsetWidth;c.classList.add('indice');setTimeout(()=>c.classList.remove('indice'),4000)})}
+const fidNiv=n=>{const c=(S.fidel||{})[n]||0;return c>=15?2:c>=5?1:0};
+const gainClient=cl=>Math.round(cl.pieces*(S.achats.chef_etoile?2:1)*(1+.2*fidNiv(cl.nom)));
 function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i];
   if(!m||m.some(x=>x===-1)){aideCommande(cl.req.filter((r,k)=>!m||m[k]===-1));return}
-  const gain=cl.pieces*(S.achats.chef_etoile?2:1);animerServi(i,m.filter(k=>k>=0),gain);
-  m.forEach(k=>{if(k>=0)S.grille[k]=null});gagnerPieces(gain);S.servis++;S.recents=S.recents||{};S.recents[cl.nom]=Date.now();parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
+  const gain=gainClient(cl);animerServi(i,m.filter(k=>k>=0),gain);
+  m.forEach(k=>{if(k>=0)S.grille[k]=null});gagnerPieces(gain);S.servis++;S.recents=S.recents||{};S.recents[cl.nom]=Date.now();
+  if(!cl.bonus&&!cl.gourmet){S.fidel=S.fidel||{};const f0=fidNiv(cl.nom);S.fidel[cl.nom]=(S.fidel[cl.nom]||0)+1;const f1=fidNiv(cl.nom);
+    if(f1>f0)setTimeout(()=>{SON.niveau();banniere('❤️',f1===2?`${cl.nom} : un ami du chef !`:`${cl.nom} : un habitué !`,`Ce client revient souvent : pourboire +${f1*20} % sur ses commandes.`)},900)}parler(i,1);if(cl.vip){S.stats.vip=(S.stats.vip||0)+1;setTimeout(()=>toast(`⭐ Client VIP servi à temps : ×3 !`),300)}
   const carte=document.querySelector(`[data-client="${i}"]`),r=carte?carte.getBoundingClientRect():{left:innerWidth/2,top:200,width:0,height:0};
   volerVers('🪙',r.left+r.width/2,r.top+r.height/2,'#pieces',5);volerVers('⭐',r.left+r.width/2,r.top+r.height/2,'#btnNiveau',3);
   if(cl.bonus){const b=cl.bonus,cx=r.left+r.width/2,cy=r.top+r.height/2;S.stats.bonus=(S.stats.bonus||0)+1;
@@ -1674,7 +1681,9 @@ function monterNiveau(){S.niveau++;if(S.niveau>=NIV_FOUR)setTimeout(verifierFour
   const nouv=ORDRE.filter(c=>CH[c].deb===S.niveau);let place='';
   nouv.forEach(c=>{const j=caseLibreProche(Math.floor(NB/2));if(j>=0){S.grille[j]=gen(c);place+=`<p style="text-align:center">Nouvel appareil : <b>${CH[c].gen[0]} ${CH[c].gen[1]}</b><br>Famille ${CH[c].nom} débloquée !</p>`}else{S.enAttente=(S.enAttente||[]).concat(c);place+=`<p style="text-align:center">Nouvel appareil : ${CH[c].gen[0]} — libère une case pour le recevoir.</p>`}});
   calculerDemandes();rendrePlateau();SON.niveau();vibrer(60);
-  setTimeout(()=>modale(`Niveau ${S.niveau} !`,`<div class="grand">🎉</div><div class="recomp"><span>+${gem} 💎</span><span>+${en} ⚡</span>${bag?`<span>+${bag} 🪄</span>`:''}</div>${place}<p class="note" style="text-align:center;margin:0">Les clients commandent maintenant des plats jusqu'au niveau ${Math.min(NCMD,2+Math.floor(S.niveau/2))}.</p>`,[{txt:'Super !',cls:'vert'}]),400)}
+  setTimeout(()=>modale(`Niveau ${S.niveau} !`,`<div class="grand">🎉</div><div class="recomp"><span>+${gem} 💎</span><span>+${en} ⚡</span>${bag?`<span>+${bag} 🪄</span>`:''}</div>${place}<p class="note" style="text-align:center;margin:0">Les clients commandent maintenant des plats jusqu'au niveau ${Math.min(NCMD,2+Math.floor(S.niveau/2))}.</p>`,[{txt:'Super !',cls:'vert'}]),400);
+  /* roue de la chance à chaque niveau : lots selon le niveau du joueur */
+  if(tutoFini())setTimeout(()=>attendreRoue(Math.min(10,2+Math.floor(S.niveau/3)),`Niveau ${S.niveau} atteint : plus ton niveau monte, plus les cadeaux sont gros`,'⭐'+S.niveau),1500)}
 function placerEnAttente(){if(!S.enAttente||!S.enAttente.length)return;const j=caseLibreProche(Math.floor(NB/2));if(j<0)return;const c=S.enAttente.shift();S.grille[j]=gen(c);rendrePlateau(j);toast(`${CH[c].gen[1]} installé !`)}
 
 /* ================= Rénovation ================= */
@@ -1795,7 +1804,7 @@ function htmlCarteFrance(){if(PAYS_IDX)return'';const n=nbTampons(),pal=PALIERS_
   return`<h2>🗺️ Ma carte de France <small>${n} / ${CHAPITRES.length} tampons</small></h2><div class="carte-fr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 30 L30 16 L52 2 L66 12 L90 18 L86 44 L94 66 L88 80 L70 84 L58 96 L34 94 L22 96 L26 74 L22 52 L6 40 Z" /><path d="M93 82 L97 88 L94 96 L91 90 Z"/></svg>
     ${CHAPITRES.map((ch,i)=>{const c=CHAPITRES_FR_IDS[i],p=POS_CARTE[c]||[50,50],nf=ch.travaux.filter(t=>S.decos[t.id]).length,ok=nf===ch.travaux.length;
       return`<button class="tampon${ok?' ok':nf?' encours':''}" data-chap="${i}" data-defile="1" style="left:${p[0]}%;top:${p[1]}%" title="${ch.nom}"><span>${ch.ico}</span><small>${ok?'✔':nf+'/'+ch.travaux.length}</small><em>${NOM_CARTE[c]||ch.nom}</em></button>`}).join('')}</div>
-    <p class="note" style="text-align:center;margin:4px 0 10px">Termine une région pour la tamponner${pal?` · <b>${pal[0]} tampons</b> = <b>+${pal[1]} 💎</b>`:' · carte complète, bravo grand chef ! 🏆'}</p>`}
+    <p class="note" style="text-align:center;margin:4px 0 10px">${pal?`Termine une région pour la tamponner · <b>${pal[0]} tampons</b> = <b>+${pal[1]} 💎</b>`:'Carte complète, bravo grand chef ! 🏆'}</p>`}
 /* recette du jour : une des recettes déjà découvertes, la même toute la journée ; +10 💎 si on la cuisine ce jour-là */
 const recetteDuJour=()=>{let L=TRAVAUX.filter(t=>S.decos[t.id]);if(L.length<2)return null;L=L.slice(0,-1);const j=jourCle();let h=0;for(const c of j)h=(h*31+c.charCodeAt(0))>>>0;return L[h%L.length]};
 function montrerRecette(id,nouveau,suite){const t=TRAVAUX.find(x=>x.id===id);if(!t||!t.rec||!S.decos[id])return;const r=t.rec,ch=CHAPITRES.find(c=>c.travaux.includes(t));S.cuisinees=S.cuisinees||{};
@@ -1871,8 +1880,8 @@ addEventListener('resize',()=>{clearTimeout(window._tDeco);window._tDeco=setTime
 
 /* ================= Achats / énergie ================= */
 function modaleEnergie(){const prix=40;majEnergie();
-  modale('Plus d’énergie',`<div class="grand">⚡</div><p style="text-align:center">Énergie : <b>${S.energie} / ${E_MAX}</b>${S.energie<E_MAX?`</p><div class="recharge-h"><span>⏳ Prochaine recharge</span><b>+${gainHeure()} ⚡ dans ${fmtTemps((E_REGEN-(Date.now()-S.energieT))/1000)}</b><small>Une recharge par heure : +10 ⚡</small></div><p style="margin:0">`:''}</p>`,
-    [{txt:'Fermer',cls:'sec'},{txt:'Pub → +25 ⚡',fn:()=>pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')})},{txt:`+100 ⚡ · ${prix} 💎`,cls:'violet',off:S.gemmes<prix,fn:()=>{S.gemmes-=prix;S.energie+=100;SON.achat();toast('+100 ⚡')}}])}
+  modale('Plus d’énergie',`<div class="grand">⚡</div><p style="text-align:center">${illimite()?`Énergie <b>illimitée</b> encore <b>${fmtTemps((S.illimiteFin-Date.now())/1000)}</b><br><small>(${S.energie} ⚡ gardés pour après)</small>`:`Énergie : <b>${S.energie} / ${E_MAX}</b>`}${!illimite()&&S.energie<E_MAX?`</p><div class="recharge-h"><span>⏳ Prochaine recharge</span><b>+${gainHeure()} ⚡ dans ${fmtTemps((E_REGEN-(Date.now()-S.energieT))/1000)}</b><small>Une recharge par heure : +10 ⚡</small></div><p style="margin:0">`:''}</p>`,
+    [{txt:'Fermer',cls:'sec'},{txt:'Pub → +25 ⚡',fn:()=>pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')})},{txt:`+100 ⚡ · ${prix} 💎`,cls:'violet',off:S.gemmes<prix,fn:()=>{S.gemmes-=prix;S.energie+=100;SON.achat();toast('+100 ⚡')}},{txt:'♾️ 15 min · 90 💎',cls:'violet',off:S.gemmes<90,fn:()=>{S.gemmes-=90;S.illimiteFin=Math.max(Date.now(),S.illimiteFin)+900e3;SON.achat();toast('Énergie illimitée pendant 15 min !');sauver();majUI()}}])}
 /* Offre de bienvenue : 48 h après l'installation, une seule fois */
 const OFFRE_DUREE=48*3600e3;
 const offreActive=()=>!S.achats.bienvenue&&S.installe&&Date.now()<S.installe+OFFRE_DUREE;
@@ -2079,12 +2088,12 @@ const courtPart=p=>icoPart(p)+' '+({servir:`${p.obj} clients`,produire:`${p.obj}
 const txtDefi=e=>e.parts.map(txtPart).join(' + ');
 const icoDefi=e=>e.parts.length>1?'🎯':icoPart(e.parts[0]);
 /* « comment faire » pour chaque objectif, montré au début de la mission */
-const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis touche le client (ou touche 2 fois l’aliment entouré de vert).',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient.',
+const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis touche le client (ou touche 2 fois l’aliment entouré de vert).',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient (ou plusieurs avec le bouton ×2 / ×5 / ×10).',
   niveau:`Fusionne deux objets identiques, encore et encore, jusqu’au niveau ${p.niv} (touche un objet pour voir son niveau).`,fusion:'Glisse deux objets identiques l’un sur l’autre.',
   pieces:'Chaque client servi te paie en pièces 🪙 : sers-en un maximum.',difficile:'Les clients difficiles et les clients bonus demandent des plats plus avancés : sers-les.',bonus:'Les clients bonus 🎁 arrivent de temps en temps : sers-les avant qu’ils partent.'})[p.type];
 /* annonce d'une nouvelle mission, bien en grand */
-let finFen=0;new MutationObserver(()=>{if($('#modale').hidden)finFen=Date.now()}).observe($('#modale'),{attributes:true,attributeFilter:['hidden']});
-const fenRecente=(ms=4000)=>Date.now()-finFen<ms;
+let finFen=0,dernierGeste=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#plateau,.clients'))dernierGeste=Date.now()},true);new MutationObserver(()=>{if($('#modale').hidden)finFen=Date.now()}).observe($('#modale'),{attributes:true,attributeFilter:['hidden']});
+const fenRecente=(ms=4000)=>Date.now()-finFen<ms||Date.now()-dernierGeste<5000;
 /* les fêtes, découvertes et roues comptent aussi comme des fenêtres (pour espacer les fenêtres automatiques) */
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.removedNodes)if(n.classList&&(n.classList.contains('fete')||n.classList.contains('decouverte')||n.classList.contains('roue-fx')||n.classList.contains('marche')))finFen=Date.now()}).observe(document.body,{childList:true});
 function annoncerMission(){if(!tutoFini()||fenRecente(6000)||!$('#modale').hidden||document.querySelector('.fete,.marche')||onglet!=='cuisine')return;
@@ -2389,8 +2398,8 @@ function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return fa
   if(e.k==='defi'){pret=defiFini(e);pc=fracDefi(e);
     /* mission terminée : validée toute seule (dès qu'aucune fenêtre n'est ouverte) */
     if(pret&&!autoMission&&tutoFini()){autoMission=1;setTimeout(()=>{autoMission=0;const c2=etapeActuelle();if(c2===c&&defiFini(e)&&$('#modale').hidden&&!document.querySelector('.fete,.marche,.decouverte,.roue-fx'))actionEtape(c2)},900)}
-    const MOT={servir:' clients',produire:' aliments',fusion:' fusions',bonus:' client bonus',niveau:' niveau',difficile:' plats durs',pieces:''};
-    const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}${MOT[p.type]||''}`).join(' · ');
+    const MOT=p=>({servir:' clients',produire:' ingrédients',fusion:' fusions',bonus:p.obj>1?' clients bonus':' client bonus',niveau:`${p.obj>1?' plats':' plat'} niv. ${p.niv}`,difficile:' clients difficiles',pieces:''})[p.type]||'';
+    const lab=e.parts.length===1?txtDefi(e):e.parts.map((p,i)=>`${progPart(e,i)>=p.obj?'✅':icoPart(p)}${fmt(progPart(e,i))}/${fmt(p.obj)}${MOT(p)}`).join(' · ');
     h=pret?`✅ <span>${e.parts.length===1?txtDefi(e):'Mission réussie'}</span><b class="mb-ok">Récupérer !</b>`:`${icoDefi(e)} <span>${lab}</span><b>${etatDefi(e)}</b>`}
   else if(e.k==='trav'){pret=S.pieces>=e.t.cout;
     /* assez de pièces : la recette se découvre toute seule (dès qu'aucune fenêtre n'est ouverte) */
