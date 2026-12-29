@@ -681,6 +681,8 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .roue-lab{position:absolute;left:50%;top:50%;width:46px;height:40px;margin:-20px 0 0 -23px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .roue-lab b{font-size:20px}.roue-lab small{font-size:10px;font-weight:900;color:#3b2410;background:rgba(255,255,255,.75);border-radius:6px;padding:0 3px;margin-top:2px}
 .roue-centre{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #b5651d;display:grid;place-items:center;font-family:var(--f-titre);font-size:22px;font-weight:700;color:#b5651d}
+.roue-gagne{background:linear-gradient(180deg,#ffd23f,#f29e1c)!important;color:var(--encre)!important;animation:decTitre .5s cubic-bezier(.2,1.6,.4,1) both}
+.roue-chances{font-size:10px;font-weight:800;opacity:.6;margin-top:8px;line-height:1.4}
 .roue-go{display:block;margin:0 auto;font-size:18px;padding:10px 24px}
 .demande.mixte{box-shadow:0 0 0 2px #ff9f1c;border-radius:8px}
 .client.gourmet{box-shadow:0 0 0 3px #ff9f1c,0 0 12px rgba(255,159,28,.6)}
@@ -756,7 +758,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='92';
+const VERSION_JEU='93';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -1100,21 +1102,24 @@ function lotsRoue(l){const f=Math.pow(1.8,l-2),P=x=>Math.max(10,Math.round(x/5)*
     {t:'Pièces',ico:'🪙',r:{p:P(25*f)},w:16,c:'#ff9f1c'},{t:l>=5?'Baguette':'Énergie',ico:l>=5?'🪄':'⚡',r:l>=5?{b:1}:{e:6+2*l},w:10,c:'#a66bff'},{t:'Énergie',ico:'⚡',r:{e:5+3*(l-1)},w:10,c:'#5fd068'},
     {t:l>=7?'Joker':'Gemmes',ico:l>=7?'🃏':'💎',r:l>=7?{joker:1}:{g:Math.max(2,l-1)},w:6,c:'#ff5d73'},{t:'GROS LOT',ico:'🎁',r:{p:P(60*f),g:Math.max(2,l-1)},w:4,c:'#c22745'}]}
 function attendreRoue(l){if(!tutoFini())return;if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.marche,.roue-fx')||enMagie){setTimeout(()=>attendreRoue(l),1200);return}lancerRoue(l)}
-function lancerRoue(l){const L=lotsRoue(l),n=L.length,a=360/n;let grad='',cum=0;
-  L.forEach((x,k)=>{grad+=`${x.c} ${k*a}deg ${(k+1)*a}deg,`});
-  const labs=L.map((x,k)=>`<span class="roue-lab" style="transform:rotate(${k*a+a/2}deg) translateY(-96px) rotate(${-(k*a+a/2)}deg)"><b>${x.ico}</b><small>${x.r.p?fmt(x.r.p):x.r.e?'+'+x.r.e:x.r.g&&!x.r.p?'+'+x.r.g:x.t==='Baguette'?'+1':x.t==='Joker'?'+1':''}</small></span>`).join('');
+function lancerRoue(l){const L=lotsRoue(l),n=L.length,W=L.reduce((t,o)=>t+o.w,0);let grad='',cum=0;const deb=[],larg=[];
+  L.forEach((x,k)=>{const d=x.w/W*360;deb.push(cum);larg.push(d);grad+=`${x.c} ${cum}deg ${cum+d}deg,`;cum+=d});
+  const labs=L.map((x,k)=>`<span class="roue-lab" style="transform:rotate(${deb[k]+larg[k]/2}deg) translateY(-${larg[k]<20?100:92}px) rotate(${-(deb[k]+larg[k]/2)}deg)"><b>${x.ico}</b><small>${x.r.p?fmt(x.r.p):x.r.e?'+'+x.r.e:x.r.g&&!x.r.p?'+'+x.r.g:x.t==='Baguette'?'+1':x.t==='Joker'?'+1':''}</small></span>`).join('');
   const el=document.createElement('div');el.className='roue-fx';
   el.innerHTML=`<div class="roue-carte"><div class="roue-titre">🎡 Roue de la chance !</div><div class="roue-sous">Nouvel aliment de niveau ${l} : plus il est difficile, plus les cadeaux sont gros</div>
     <div class="roue-zone"><div class="roue-pointe">▼</div><div class="roue" style="background:conic-gradient(${grad.slice(0,-1)})">${labs}<div class="roue-centre">${l}</div></div></div>
-    <button class="btn vert roue-go">Lancer la roue !</button></div>`;
+    <button class="btn vert roue-go">Lancer la roue !</button><div class="roue-chances">Chances : ${L.map(x=>`${x.ico} ${Math.round(x.w/W*100)} %`).join(' · ')}</div></div>`;
   document.body.appendChild(el);SON.decouverte&&SON.decouverte();
   const go=el.querySelector('.roue-go'),roue=el.querySelector('.roue');let lance=false;
   go.onclick=()=>{if(lance)return;lance=true;go.disabled=true;go.textContent='Ça tourne…';
-    let x=Math.random()*L.reduce((t,o)=>t+o.w,0),idx=0;for(;idx<n-1;idx++){x-=L[idx].w;if(x<0)break}
-    const fin=360*6+(360-(idx*a+a/2))+(Math.random()-.5)*a*.6;roue.style.transition='transform 4s cubic-bezier(.12,.75,.15,1)';roue.style.transform=`rotate(${fin}deg)`;
-    if(S.son)for(let k=0;k<16;k++)setTimeout(()=>SON.piece&&SON.piece(),k*k*14);vibrer(20);
-    setTimeout(()=>{const lot=L[idx];donner(lot.r);sauver();majUI();vibrer([40,40,90]);el.remove();
-      celebrer({titre:lot.t==='GROS LOT'?'GROS LOT !':'Tu as gagné !',ico:lot.ico,nom:'Roue de la chance',sous:`Aliment de niveau ${l}`,rec:lot.r,petit:lot.t!=='GROS LOT',mult:false})},4300)}}
+    let x=Math.random()*W,idx=0;for(;idx<n-1;idx++){x-=L[idx].w;if(x<0)break}
+    const fin=360*6+(360-(deb[idx]+larg[idx]/2))+(Math.random()-.5)*larg[idx]*.6;roue.style.transition='transform 2.5s cubic-bezier(.12,.75,.15,1)';roue.style.transform=`rotate(${fin}deg)`;
+    if(S.son)for(let k=0;k<12;k++)setTimeout(()=>SON.piece&&SON.piece(),k*k*15);vibrer(20);
+    setTimeout(()=>{const lot=L[idx];donner(lot.r);sauver();majUI();vibrer([40,40,90]);SON.niveau();
+      /* le gain s'affiche sur la roue elle-même (pas de 3e écran) */
+      const txt=chipsRec(lot.r).map(c=>`${c[0]} ${c[2]}`).join(' ');go.disabled=false;go.className='btn vert roue-go roue-gagne';go.innerHTML=`${lot.t==='GROS LOT'?'🎁 GROS LOT ! ':'Gagné : '}<b>${txt}</b>`;
+      const r=go.getBoundingClientRect();chipsRec(lot.r).forEach(c=>{if(c[3])volerVers(c[2],r.left+r.width/2,r.top,c[3],5)});
+      let ferme=false;const fermer=()=>{if(ferme)return;ferme=true;el.remove()};go.onclick=fermer;el.onclick=e=>{if(e.target===el)fermer()};setTimeout(fermer,2200)},2650)}}
 function montrerDecouverte(suite){if(decouvEnCours&&!suite)return;if(!fileDecouv.length){decouvEnCours=false;if(roueNiv>1){const n=roueNiv;roueNiv=0;setTimeout(()=>attendreRoue(n),400)}return}decouvEnCours=true;const[c,l]=fileDecouv[0];
   if(MOUV_REDUIT){if(c==='tresor'){fileDecouv.shift();setTimeout(()=>montrerDecouverte(true),100);return}banniere(imgObj(c,l),`Nouvelle recette : ${nomObj(c,l)}`,'+1 💎 · ajoutée au livre de recettes');fileDecouv.shift();setTimeout(()=>montrerDecouverte(true),600);return}
   const el=document.createElement('div');el.className='decouverte';
@@ -1424,7 +1429,7 @@ function envoyerPartiel(i){calculerDemandes();let ci=-1,ri=-1;correspondances.fo
     o.innerHTML=(c.querySelector('img.art')||{}).outerHTML||c.textContent;o.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.body.appendChild(o);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{o.style.transform=`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(.45)`;o.style.opacity='.2'}));setTimeout(()=>o.remove(),700)}
   cl.req[ri].donne=1;S.grille[i]=null;choix=-1;SON.pose();vibrer([15,30,15]);
-  const reste=cl.req.filter(r=>!r.donne).length;toast(`✔ Envoyé à ${cl.nom} ! Il attend encore ${reste} plat${reste>1?'s':''}`);
+  const reste=cl.req.filter(r=>!r.donne).length;toast(`✔ Envoyé à ${cl.nom} ! Encore ${reste} plat${reste>1?'s':''} pour finir sa commande`);
   calculerDemandes();rendrePlateau();majFiche();majUI();sauver();return true}
 
 /* ================= Famille complète d'un appareil (appui long) ================= */
@@ -1688,7 +1693,7 @@ function recetteVerrou(id){const t=TRAVAUX.find(x=>x.id===id);if(!t)return;const
 /* ================= Mini-jeu : Le marché (tous les 5 niveaux) =================
    On déplace le panier pour attraper les bons ingrédients qui tombent ; les intrus font perdre des points. 30 secondes. */
 const INTRUS=['🥾','🧦','🪨','🐛','🧽','📎'];
-function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||document.querySelector('.fete,.marche')){setTimeout(attendreMarche,4000);return}
+function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||fenRecente(20000)||document.querySelector('.fete,.marche,.decouverte,.roue-fx')){setTimeout(attendreMarche,4000);return}
   SON.niveau&&SON.niveau();
   modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center">Déplace le panier avec ton doigt et attrape un maximum d’<b>ingrédients</b> en 30 secondes.<br>Évite les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
     [{txt:'Plus tard',cls:'sec',fn:()=>toast('Ta partie t’attend dans l’onglet Quêtes 🧺')},{txt:'Jouer !',cls:'vert',fn:jouerMarche}])}
@@ -1871,7 +1876,7 @@ function modaleEnergie(){const prix=40;majEnergie();
 const OFFRE_DUREE=48*3600e3;
 const offreActive=()=>!S.achats.bienvenue&&S.installe&&Date.now()<S.installe+OFFRE_DUREE;
 function attendreOffre(){if(!offreActive()||S.offreVue)return;if(Date.now()-(S.installe||0)<15*60e3){setTimeout(attendreOffre,60e3);return}
-  if(!$('#modale').hidden||fenRecente()||document.querySelector('.fete,.coffre-fx,.marche')){setTimeout(attendreOffre,5000);return}proposerOffre()}
+  if(!$('#modale').hidden||fenRecente(20000)||document.querySelector('.fete,.coffre-fx,.marche,.decouverte,.roue-fx')){setTimeout(attendreOffre,5000);return}proposerOffre()}
 function proposerOffre(){if(!offreActive()||S.offreVue)return;S.offreVue=true;sauver();
   modale('Cadeau de bienvenue ! 🎁',`<div class="grand">${grandArt('cadeau','🎁')}</div><p style="text-align:center">Pour bien démarrer, une offre spéciale <b>−70 %</b> :<br><b>150 💎 + 200 ⚡</b></p><p class="note" style="text-align:center;margin:0">Disponible seulement 48 h, une seule fois.</p>`,[{txt:'Plus tard',cls:'sec'},{txt:'0,99 € au lieu de 3,49 €',cls:'vert',fn:()=>acheterIAP('bienvenue')}])}
 const PRIX_SPECIAL={joker:15,ciseaux:10,reveil:8};
@@ -1997,7 +2002,7 @@ function reclamerSucces(id){const d=SUCCES_DEF.find(x=>x.id===id);if(!d||!succes
 /* Multiplicateur de gains : pub ×2 (sauf les 💎) ou gemmes ×2 (toujours plus cher en 💎 que les 💎 rapportés) */
 const MULT_PUB=2,MULT_GEM=2;
 const multRec=(rec,m,gm)=>{const o={};for(const k in rec)if(typeof rec[k]==='number')o[k]=rec[k]*(k==='g'&&gm!=null?gm:m);return o};
-const coutMult=rec=>Math.max(3,Math.ceil(.6*((rec.e||0)/5+(rec.p||0)/100+15*(rec.joker||0)+10*(rec.ciseaux||0)+8*(rec.reveil||0)+8*(rec.b||0))));
+const coutMult=rec=>Math.max(3,Math.round(.8*(.4*(rec.e||0)+(rec.p||0)/25+15*(rec.joker||0)+10*(rec.ciseaux||0)+12*(rec.reveil||0)+8*(rec.b||0))));/* ≈ 80 % du prix boutique du supplément */
 function chipsRec(rec){const chips=[];if(rec.p)chips.push([`+${fmt(rec.p)}`,'🪙','🪙','#pieces']);if(rec.e)chips.push([`+${rec.e}`,'⚡','⚡','#energie']);if(rec.g)chips.push([`+${rec.g}`,'💎','💎','#gemmes']);
   if(rec.b)chips.push([`+${rec.b}`,pic('baguette','🪄',24),'🪄','#btnMagie']);['joker','ciseaux','reveil'].forEach(k=>{if(rec[k])chips.push([`+${rec[k]}`,pic(k,SPECIAUX[k].ico,24),SPECIAUX[k].ico,null])});return chips}
 function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Math.random()*(b-a);
@@ -2006,7 +2011,7 @@ function celebrer({titre,ico,nom,sous,rec,petit,mult=true}){const R=(a,b)=>a+Mat
   const el=document.createElement('div');el.className='fete'+(petit?' petit':'');
   let h=`<div class="fx-carte"><div class="fx-rayons"></div><div class="fx-titre">${titre}</div><div class="fx-medaille"><span>${ico}</span><i class="fx-brille"></i></div>`;
   for(let k=0;k<14;k++){const a=k/14*6.283+R(-.2,.2),d=R(90,150);h+=`<b class="fx-etoile" style="--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${R(.55,.75)}s">${k%3?'⭐':'✨'}</b>`}
-  h+=`<div class="fx-nom">${nom}</div>${sous?`<div class="fx-sous">${sous}</div>`:''}<div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.9+k*.18}s">${c[0]} ${c[1]}</span>`).join('')}</div>${mult?`<div class="fx-mult"><button class="btn fx-pub"${pubOk?'':' disabled'}>📺 Pub <b>×${MULT_PUB}</b> <small>🪙⚡</small></button>${gemOk?`<button class="btn violet fx-gem"${S.gemmes>=cout?'':' disabled'}><b>×${MULT_GEM}</b> <small>🪙⚡</small> · ${cout} 💎</button>`:''}</div>`:''}<button class="btn vert fx-ok">${mult?'Récupérer ×1':'Récupérer !'}</button></div>`;
+  h+=`<div class="fx-nom">${nom}</div>${sous?`<div class="fx-sous">${sous}</div>`:''}<div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.9+k*.18}s">${c[0]} ${c[1]}</span>`).join('')}</div><button class="btn vert fx-ok">${mult?'Récupérer ×1':'Récupérer !'}</button>${mult?`<div class="fx-mult"><button class="btn fx-pub"${pubOk?'':' disabled'}>📺 Pub <b>×${MULT_PUB}</b> <small>🪙⚡</small></button>${gemOk?`<button class="btn violet fx-gem"${S.gemmes>=cout?'':' disabled'}><b>×${MULT_GEM}</b> <small>🪙⚡</small> · ${cout} 💎</button>`:''}</div>`:''}</div>`;
   const cols=['#ff5d5d','#ffc13b','#4fc3f7','#7ed957','#c77dff','#ff8fd0'];
   for(let k=0;k<(petit?24:46);k++)h+=`<i class="fx-conf" style="--x:${R(0,100)}vw;--dx:${R(-60,60)}px;--r:${R(360,1080)}deg;--v:${R(2.2,3.6)}s;--d:${R(.2,1.4)}s;background:${cols[k%6]}"></i>`;
   el.innerHTML=h;document.body.appendChild(el);
@@ -2073,13 +2078,15 @@ const courtPart=p=>icoPart(p)+' '+({servir:`${p.obj} clients`,produire:`${p.obj}
 const txtDefi=e=>e.parts.map(txtPart).join(' + ');
 const icoDefi=e=>e.parts.length>1?'🎯':icoPart(e.parts[0]);
 /* « comment faire » pour chaque objectif, montré au début de la mission */
-const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis glisse-le sur eux.',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient.',
+const aidePart=p=>({servir:'Regarde ce que veulent les clients en haut, prépare le plat puis touche le client (ou touche 2 fois l’aliment entouré de vert).',produire:'Touche les appareils ⚡ du plateau : chaque toucher produit un ingrédient.',
   niveau:`Fusionne deux objets identiques, encore et encore, jusqu’au niveau ${p.niv} (touche un objet pour voir son niveau).`,fusion:'Glisse deux objets identiques l’un sur l’autre.',
   pieces:'Chaque client servi te paie en pièces 🪙 : sers-en un maximum.',difficile:'Les clients difficiles et les clients bonus demandent des plats plus avancés : sers-les.',bonus:'Les clients bonus 🎁 arrivent de temps en temps : sers-les avant qu’ils partent.'})[p.type];
 /* annonce d'une nouvelle mission, bien en grand */
 let finFen=0;new MutationObserver(()=>{if($('#modale').hidden)finFen=Date.now()}).observe($('#modale'),{attributes:true,attributeFilter:['hidden']});
-const fenRecente=()=>Date.now()-finFen<4000;
-function annoncerMission(){if(!tutoFini()||fenRecente()||!$('#modale').hidden||document.querySelector('.fete,.marche')||onglet!=='cuisine')return;
+const fenRecente=(ms=4000)=>Date.now()-finFen<ms;
+/* les fêtes, découvertes et roues comptent aussi comme des fenêtres (pour espacer les fenêtres automatiques) */
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.removedNodes)if(n.classList&&(n.classList.contains('fete')||n.classList.contains('decouverte')||n.classList.contains('roue-fx')||n.classList.contains('marche')))finFen=Date.now()}).observe(document.body,{childList:true});
+function annoncerMission(){if(!tutoFini()||fenRecente(6000)||!$('#modale').hidden||document.querySelector('.fete,.marche')||onglet!=='cuisine')return;
   const c=etapeActuelle(),e=ETAPES[c];if(!e||e.k==='lieu'||e.k==='coffre')return;const id=e.k==='defi'?e.id:'t'+e.t.id;if(S.missionVue===id)return;
   if(e.k==='defi'&&defiFini(e))return;if(e.k==='trav'&&S.pieces>=e.t.cout)return;
   S.missionVue=id;sauver();SON.decouverte&&SON.decouverte();const b=$('#mission');if(b){b.classList.add('nouveau');setTimeout(()=>b.classList.remove('nouveau'),8000)}
@@ -2367,7 +2374,7 @@ let autoMission=0;
 function feteRecette(t,suite){if(MOUV_REDUIT){suite();return}const el=document.createElement('div');el.className='decouverte';
   let conf='';const cols=['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#a66bff','#ff9f1c'];
   for(let q=0;q<34;q++){const a=Math.random()*Math.PI*2,d=120+Math.random()*190;conf+=`<i class="confetti" style="left:50%;top:45%;background:${cols[q%6]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+80}px;--r:${Math.random()*720-360}deg;animation-delay:${.25+Math.random()*.15}s"></i>`}
-  el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">Recette réussie !</div><div class="item">${imgRec(t,150)}</div><div class="nom">${t.nom}</div><div class="gem">📖 Ajoutée à ton livre de recettes</div></div>`;
+  el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">Recette réussie !</div><div class="item">${imgRec(t,150)}</div><div class="nom">${t.nom}</div><div class="gem">−${fmt(t.cout)} 🪙 · 📖 ajoutée à ton livre</div></div>`;
   document.body.appendChild(el);SON.niveau();setTimeout(()=>SON.decouverte&&SON.decouverte(),300);vibrer([30,40,30,40,80]);
   let fait=false;const fin=()=>{if(fait)return;fait=true;el.remove();suite()};el.onclick=fin;setTimeout(fin,2600)}
 function majMission(){let el=$('#mission');const sc=$('#scene');if(!sc)return false;
