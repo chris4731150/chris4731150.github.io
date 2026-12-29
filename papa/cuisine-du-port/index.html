@@ -167,6 +167,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .boite p{margin:0;line-height:1.5;font-weight:700}
 .boite ul{margin:0;padding-left:20px;line-height:1.6;font-weight:700}
 .mcorps{display:flex;flex-direction:column;gap:8px}
+.ico-txt{display:inline-block;width:34px;height:34px;vertical-align:middle}.ico-txt img.art,.ico-txt svg{width:100%;height:100%}
 .frec{max-height:58vh;overflow:auto;text-align:left;font-size:14.5px;line-height:1.45;padding-right:4px}
 .frec h4{margin:10px 0 4px;font-family:var(--f-titre);font-size:16px;color:#8a4b12}
 .frec ul,.frec ol{margin:0;padding-left:20px}.frec li{margin:3px 0}
@@ -180,6 +181,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .carnet-tete{display:flex;align-items:center;gap:8px;margin:4px 0}.carnet-tete>div{flex:1;text-align:center}
 .carnet-tete b{display:block;font-family:var(--f-titre);font-size:20px}.carnet-tete small{font-weight:800;color:#8a6a45}.carnet-tete .btn{padding:8px 14px}
 .carnet{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rc.verr{opacity:.75}.photo-rf.flou{filter:blur(4px) grayscale(.3)}
 .rc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:0;background:#efe3cc;min-height:86px;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2px #e0cda6}
 .rc small{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center;color:#5a4128}
 .rc:disabled{opacity:1;cursor:default}.rc:disabled small{color:#a08c70}.rc-v{font-size:26px;opacity:.55;line-height:40px}.rc.prochain{background:#fff3d6;box-shadow:inset 0 0 0 3px #f0b94d;animation:rcPulse 1.6s infinite}.rc.prochain .rc-v{opacity:1}
@@ -258,7 +260,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .pc-lieu{position:absolute;left:8px;right:8px;height:72px;border-radius:14px;background:#7a5a36 center/cover;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 14px;box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:2}
 .pc-lieu b{font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.5px}.pc-lieu span{font-family:var(--f-titre);font-size:20px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
 .pc-lieu.ok{box-shadow:0 0 0 3px #f2b51c,0 3px 8px rgba(0,0,0,.25)}
-.pc-n{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3;width:110px;-webkit-tap-highlight-color:transparent}
+.pc-n{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3;width:124px;-webkit-tap-highlight-color:transparent}
 .pc-rond{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fffaf0;font-size:28px;box-shadow:0 0 0 3px #c9a46a,0 4px 7px rgba(0,0,0,.25);overflow:visible}
 .pc-rond img.art{max-width:48px;max-height:48px;object-fit:contain}
 .pc-rond i{position:absolute;right:-5px;bottom:-3px;font-style:normal;font-size:11px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -270,7 +272,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 .pc-n.verrou .pc-rond{filter:grayscale(.75) brightness(.95);opacity:.85}
 .pc-n.verrou small{opacity:.7}
 .pc-n.actuel .pc-rond{box-shadow:0 0 0 4px #ffcc33,0 0 16px 6px rgba(255,200,40,.75);animation:pinPulse 1.5s ease-in-out infinite}
-.pc-chef{position:absolute;bottom:calc(100% - 6px);width:40px;height:40px;animation:pinSaut 1.2s ease-in-out infinite;font-style:normal;font-size:30px;display:grid;place-items:center}
+.pc-chef{position:absolute;top:2px;left:calc(50% + 26px);z-index:4;width:40px;height:40px;animation:pinSaut 1.2s ease-in-out infinite;font-style:normal;font-size:30px;display:grid;place-items:center}
 .pc-chef img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 .pc-prix{margin-top:3px;font-size:12px;font-weight:900;padding:3px 10px;border-radius:12px;background:#eadbc2;color:#7a5a36;white-space:nowrap}
 .pc-prix.ok{background:#2fb35c;color:#fff;box-shadow:0 2px 0 #1e8a43}
@@ -523,7 +525,7 @@ img.calque{position:absolute;left:0;top:0;width:0;height:0;max-width:none;pointe
 @keyframes mainGlisse{0%{transform:translate(8px,10px);opacity:0}10%{transform:translate(0,0);opacity:1}20%{transform:translate(0,0) scale(.88)}70%{transform:translate(var(--dx),var(--dy)) scale(.88)}80%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}100%{transform:translate(calc(var(--dx) + 8px),calc(var(--dy) + 10px));opacity:0}}
 @keyframes fantomeGlisse{0%,18%{opacity:0}22%,72%{opacity:.85}80%,100%{opacity:0}}
 @keyframes mainMontre{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,10px)}}
-.tuto-bulle{position:fixed;z-index:56;pointer-events:none;left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 32px));box-sizing:border-box;background:var(--creme);border:3px solid var(--or);border-radius:16px;padding:8px 12px;font-weight:900;font-size:14px;line-height:1.3;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:tombe .4s cubic-bezier(.2,1.4,.4,1)}
+.tuto-bulle{opacity:1!important;position:fixed;z-index:56;pointer-events:none;left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 32px));box-sizing:border-box;background:var(--creme);border:3px solid var(--or);border-radius:16px;padding:8px 12px;font-weight:900;font-size:14px;line-height:1.3;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:tombe .4s cubic-bezier(.2,1.4,.4,1)}
 .tuto-bulle small{display:block;font-size:11px;color:var(--doux);font-weight:800;margin-top:2px}
 .obj.tresor{animation:respire 1.2s ease-in-out infinite}.obj.tresor img.art{width:96%;height:96%}
 .recettes div img.art{width:90%;height:90%}
@@ -707,7 +709,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=150;
+const COLS=7,ROWS=8,NB=COLS*ROWS,NMAX=10,NCMD=8,NDEBLOQ=7,E_MAX=50,E_REGEN=3600e3,E_PLAFOND=80;
 /* recharge : une fois par heure, +10 à tous les niveaux, jusqu'à 50 */
 const gainHeure=()=>10;
 /* énergie GRATUITE (niveaux, cadeaux, coffres, réveils, pubs) plafonnée à 150 : au-delà, elle est perdue. Seuls les achats (gemmes, boutique) dépassent le plafond */
@@ -718,7 +720,7 @@ const MOUV_REDUIT=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce
 const CH={
   legume:{nom:'Potager',    deb:1,gen:['🧺','Panier du potager'],it:[['🌱','Pousse'],['🥬','Laitue'],['🥒','Concombre'],['🍅','Tomate'],['🥗','Salade composée'],['🍲','Soupe du jour'],['🥔','Gratin dauphinois'],['🫕','Ratatouille'],['🍲','Pot-au-feu'],['🌟','Festin du potager']]},
   boisson:{nom:'Boissons',  deb:1,gen:['🚰','Fontaine'],         it:[['💧','Eau fraîche'],['🧃','Jus de fruits'],['☕','Café'],['🍵','Thé'],['🍸','Diabolo menthe'],['🍋','Citron pressé'],['☕','Chocolat chaud'],['🥛','Chocolat viennois'],['🍋','Fontaine de limonade'],['🏆','Bar à jus royal']]},
-  pain:   {nom:'Boulangerie',deb:2,gen:['🏺','Sac de farine'], it:[['🌾','Blé'],['🍞','Brioche'],['🥖','Baguette'],['🥐','Croissant'],['🥧','Tarte'],['🍰','Part de gâteau'],['🎂','Gâteau d’anniversaire'],['🧁','Croquembouche'],['💒','Gâteau de mariage'],['🏰','Château en pâtisserie']]},
+  pain:   {nom:'Boulangerie',deb:2,gen:['🏺','Sac de farine'], it:[['🌾','Blé'],['🥖','Baguette'],['🍞','Brioche'],['🥐','Croissant'],['🥧','Tarte'],['🍰','Part de gâteau'],['🎂','Gâteau d’anniversaire'],['🧁','Croquembouche'],['💒','Gâteau de mariage'],['🏰','Château en pâtisserie']]},
   mer:    {nom:'Pêche',     deb:4,gen:['🎣','Canne à pêche'],    it:[['🐚','Coquillage'],['🦐','Crevette'],['🐟','Poisson'],['🦀','Crabe'],['🦞','Homard'],['🦪','Moules marinières'],['🐟','Sole meunière'],['🥣','Bouillabaisse'],['🦞','Homard royal'],['👑','Plateau royal de la mer']]},
   sucre:  {nom:'Crêperie',  deb:6,gen:['🐔','Poulailler'],       it:[['🥚','Œuf'],['🧈','Beurre'],['🥞','Crêpes'],['🧇','Gaufre'],['🍮','Flan'],['🍮','Crème brûlée'],['🍫','Fondant au chocolat'],['🥞','Tour de crêpes'],['🧁','Profiteroles'],['🔥','Omelette norvégienne']]},
   grill:  {nom:'Grill',     deb:8,gen:['🔥','Barbecue'],         it:[['🌭','Saucisse'],['🍗','Pilon de poulet'],['🥩','Steak'],['🍗','Poulet rôti'],['🥩','Steak-frites'],['🦆','Magret de canard'],['🍲','Bœuf bourguignon'],['🍢','Brochettes géantes'],['🥩','Côte de bœuf'],['🍖','Grand festin barbecue']]},
@@ -868,7 +870,7 @@ const gen=c=>({k:'gen',c}),obj=(c,l,b)=>({k:'it',c,l,b:!!b});
 function neuf(){
   const g=Array(NB).fill(null);
   g[50]=gen('legume');g[52]=gen('boisson');
-  [[44,'legume',1],[45,'legume',1],[46,'boisson',1],[38,'legume',2]].forEach(([i,c,l])=>g[i]=obj(c,l));
+  [[44,'legume',1],[45,'legume',1],[46,'boisson',1]].forEach(([i,c,l])=>g[i]=obj(c,l));
   const caisses=[[0,'pain',2],[1,'legume',3],[2,'mer',1],[3,'boisson',3],[4,'sucre',2],[5,'pain',1],[6,'legume',2],[7,'boisson',2],[13,'mer',2],[14,'legume',1],[20,'pain',3],[21,'boisson',1],[27,'sucre',1],[8,'legume',2],[12,'boisson',2],[28,'grill',1],[34,'legume',3],[35,'pain',2]];
   caisses.forEach(([i,c,l])=>g[i]=obj(c,l,true));
   return{grille:g,energie:E_MAX,energieT:Date.now(),pieces:0,gemmes:20,niveau:1,xp:0,clients:[],decos:{},vus:{},achats:{},illimiteFin:0,
@@ -1025,7 +1027,7 @@ function montrerDecouverte(suite){if(decouvEnCours&&!suite)return;if(!fileDecouv
   let conf='';const cols=['#ff5d73','#ffd23f','#3ec1d3','#7bd389','#a66bff','#ff9f1c'];
   for(let q=0;q<26;q++){const a=Math.random()*Math.PI*2,d=120+Math.random()*170;conf+=`<i class="confetti" style="left:50%;top:45%;background:${cols[q%6]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d+80}px;--r:${Math.random()*720-360}deg;animation-delay:${.25+Math.random()*.15}s"></i>`}
   const tr=c==='tresor',img=tr?(URL_ART.tresor?`<img class="art" src="${URL_ART.tresor}" alt="Trésor du chef">`:'🏆'):imgObj(c,l);
-  el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">${tr?'Incroyable !':'Nouvelle recette !'}</div><div class="item">${img}</div><div class="nom">${tr?'Trésor du chef':nomObj(c,l)}</div><div class="gem">${tr?'Touche-le pour l’ouvrir !':'+1 💎 · niveau '+l}</div></div>`;
+  el.innerHTML=`<div class="rayons"></div>${conf}<div class="coeur"><div class="titre">${tr?'Incroyable !':'Nouvelle découverte !'}</div><div class="item">${img}</div><div class="nom">${tr?'Trésor du chef':nomObj(c,l)}</div><div class="gem">${tr?'Touche-le pour l’ouvrir !':'+1 💎 · niveau '+l}</div></div>`;
   document.body.appendChild(el);
   SON.decouverte();vibrer([20,40,20]);
   setTimeout(()=>{el.remove();fileDecouv.shift();montrerDecouverte(true)},2300)}
@@ -1116,14 +1118,14 @@ function utiliserReveil(i){S.grille[i]=null;gagnerEnergie(30);SON.achat();toast(
    Des clients « gourmets » commandent ces plats et paient beaucoup plus. */
 const NIV_FOUR=3;
 const MIXTES=[
-  {id:'sandwich',ico:'🥪',nom:'Sandwich du port',niv:3,t:3,ing:[['pain',3],['legume',2]]},
+  {id:'sandwich',ico:'🥪',nom:'Sandwich du port',niv:3,t:3,ing:[['pain',2],['legume',2]]},
   {id:'petitdej',ico:'🥐',nom:'Petit-déjeuner du marin',niv:3,t:5,ing:[['pain',4],['boisson',3]]},
   {id:'fish',ico:'🥗',nom:'Salade niçoise',niv:4,t:6,ing:[['mer',3],['legume',3]]},
-  {id:'pates',ico:'🍜',nom:'Soupe de poisson et croûtons',niv:5,t:10,ing:[['mer',2],['legume',4],['pain',3]]},
+  {id:'pates',ico:'🍜',nom:'Soupe de poisson et croûtons',niv:5,t:10,ing:[['mer',2],['legume',4],['pain',2]]},
   {id:'brunch',ico:'🍳',nom:'Goûter breton',niv:6,t:12,ing:[['sucre',3],['boisson',4],['pain',4]]},
-  {id:'kebab',ico:'🥙',nom:'Pan-bagnat',niv:8,t:10,ing:[['mer',3],['pain',2],['legume',4]]},
+  {id:'kebab',ico:'🥙',nom:'Pan-bagnat',niv:8,t:10,ing:[['mer',3],['pain',3],['legume',4]]},
   {id:'menu',ico:'🍽️',nom:'Menu du capitaine',niv:9,t:15,ing:[['grill',4],['legume',3],['boisson',5]]},
-  {id:'croque',ico:'🫓',nom:'Croque du chef',niv:1,t:8,ing:[['fromage',3],['pain',3]]},
+  {id:'croque',ico:'🫓',nom:'Croque du chef',niv:1,t:8,ing:[['fromage',3],['pain',2]]},
   {id:'gaufrefruit',ico:'🫐',nom:'Gaufre aux fruits rouges',niv:1,t:10,ing:[['verger',3],['sucre',4]]}];
 const MIXTES_FR=MIXTES.map(m=>({ico:m.ico,nom:m.nom}));
 function appliquerPaysMix(id){const P=CUISINE_PAYS[id];preparerArt();MIXTES.forEach((m,k)=>{const o=P&&P.mix[m.id];m.ico=o?o[0]:MIXTES_FR[k].ico;m.nom=o?o[1]:MIXTES_FR[k].nom;if(id&&id!=='fr')URL_ART['mix:'+m.id]=ART_BASE[id+':mix:'+m.id]||''})}
@@ -1200,7 +1202,7 @@ function recettesFour(j){const f=S.grille[j];if(!estFour(f))return;const now=Dat
 /* donné au niveau 3 (et aux parties déjà plus avancées) */
 function verifierFour(){if(S.four||S.niveau<NIV_FOUR)return;const j=caseLibreProche(Math.floor(NB/2));if(j<0)return;
   S.four=1;S.grille[j]={k:'four',in:[],r:null,fin:0};if(P.children.length){rendrePlateau(j);setTimeout(()=>montrerSource(j),400)}
-  setTimeout(()=>{SON.decouverte();modale('Nouveau : le plan de cuisson ! 🍳',`<div class="grand">${imgFour()}</div><p style="text-align:center">Certains plats demandent des ingrédients venant de <b>sources différentes</b>.<br>Exemple : ${imgObj('pain',3)} Baguette + ${imgObj('legume',2)} Laitue = <b>🥪 Sandwich du port</b></p><p class="note" style="text-align:center;margin:0">Glisse les ingrédients sur le plan, attends la cuisson, puis sers les <b>clients gourmets</b> : ils paient beaucoup plus !</p>`,[{txt:'Voir les recettes',cls:'sec',fn:()=>recettesFour(j)},{txt:'Super !',cls:'vert'}])},1200);sauver()}
+  setTimeout(()=>{SON.decouverte();modale('Nouveau : le plan de cuisson ! 🍳',`<div class="grand">${imgFour()}</div><p style="text-align:center">Certains plats demandent des ingrédients venant de <b>sources différentes</b>.<br>Exemple : <span class="ico-txt">${imgObj('pain',2)}</span> Baguette + <span class="ico-txt">${imgObj('legume',2)}</span> Laitue = <b>🥪 Sandwich du port</b></p><p class="note" style="text-align:center;margin:0">Glisse les ingrédients sur le plan, attends la cuisson, puis sers les <b>clients gourmets</b> : ils paient beaucoup plus !</p>`,[{txt:'Voir les recettes',cls:'sec',fn:()=>recettesFour(j)},{txt:'Super !',cls:'vert'}])},1200);sauver()}
 /* Deux plats au niveau max → Trésor du chef (la recette continue !) */
 function fusionTresor(i,j){const a=S.grille[i];S.grille[i]=null;S.grille[j]={k:'tresor',c:a.c};S.tresors=(S.tresors||0)+1;
   SON.niveau();vibrer([30,40,60]);etincelles(j,'#ffd84a');setTimeout(()=>etincelles(j),120);choix=j;
@@ -1320,7 +1322,7 @@ function descGen(am){const c=CHANCES_GEN(am),p=v=>(Math.round(v*1000)/10).toStri
   if(!am)return'. Améliore-le pour produire de meilleurs ingrédients !';
   let s=' · niv. 2 : '+p(c[2]);if(c[3])s+=' · niv. 3 : '+p(c[3]);if(c[4])s+=' · niv. 4 : '+p(c[4]);if(c[5])s+=' · niv. 5 : '+p(c[5]);if(c.jack)s+=' · 🍀 '+p(c.jack)+' : plat niveau max !';return s}
 function majFiche(){const F=$('#fiche'),v=choix>=0?S.grille[choix]:null;
-  if(!v){F.innerHTML=`<div class="gros">👨‍🍳</div><div class="txt"><b>Touche un appareil ⚡</b><span>Glisse deux ingrédients identiques l'un sur l'autre pour les fusionner.</span></div>`;return}
+  if(!v){F.innerHTML=S.tuto>=TUTO_FIN&&(S.stats.fusions||0)>=10?`<div class="txt" style="opacity:.7"><span>Touche un objet pour voir ce que c’est.</span></div>`:`<div class="gros">👨‍🍳</div><div class="txt"><b>Touche un appareil ⚡</b><span>Glisse deux ingrédients identiques l'un sur l'autre pour les fusionner.</span></div>`;return}
   if(v.k==='gen'){const g=CH[v.c],am=(S.amelio&&S.amelio[v.c])||0,cout=COUT_AMELIO[am];
     F.innerHTML=`<div class="gros">${imgGen(v.c)}</div><div class="txt"><b>${g.gen[1]}${g.event?'':` · niv. ${am+1}`}</b><span>${g.event?`Fusionne ses friandises pour gagner des tickets 🎟️ (week-end).`:`Produit ${g.it[0][1].toLowerCase()} (−1 ⚡)${descGen(am)}`}</span></div>
       ${g.event||cout===undefined?'':`<button class="btn violet" id="btnAmelio" ${S.pieces<cout?'disabled':''}>Améliorer<small>${fmt(cout)} 🪙</small></button>`}`;
@@ -1375,22 +1377,22 @@ function nouveauClient(){const U=ORDRE.filter(debloquee);const lmax=Math.min(NCM
   /* dès le niveau 1 ; le tout premier arrive vite (après le 1er client servi) pour montrer qu'il existe */
   /* ~30 % de clients bonus, garanti au moins 1 tous les 4 clients ; jusqu'à 2 en même temps quand il y a 5 tables ou plus */
   S.sansBonus=(S.sansBonus||0)+1;const nbB=S.clients.filter(c=>c&&c.bonus).length,maxB=S.clients.length>=5?2:1;
-  if(!vip&&nbB<maxB&&(Math.random()<.3||S.sansBonus>=4||(!S.bonusVu&&(S.servis||0)>=1))){S.sansBonus=0;
+  if(!vip&&nbB<maxB&&(Math.random()<.2||S.sansBonus>=6||(!S.bonusVu&&(S.servis||0)>=1))){S.sansBonus=0;
     S.bonusVu=1;const b=tirerBonus();req.length=0;
     /* plus dur qu'un client normal mais faisable : un plat entre le milieu et le max, plus un petit plat */
     req.push({c:tir(),l:R(Math.min(mid+1,lmax),lmax)});req.push({c:tir(),l:R(2,Math.min(4,lmax))});
     pieces=req.reduce((t,r)=>t+Math.round(4*Math.pow(2,r.l-1)),0);xp=req.reduce((t,r)=>t+r.l*2,0);if(b.k==='jackpot'){b.n=pieces*3;pieces*=4}
     return{av:p[0],nom:p[1],req,pieces,xp,vip:false,fin:0,bonus:b}}
   /* client gourmet : commande un plat mixte du plan de cuisson (≈ 1 sur 4, un seul à la fois) */
-  const mixOk=S.four?MIXTES.filter(mixDispo):[];
+  const mixD=S.four?MIXTES.filter(mixDispo):[],mixV=mixD.filter(m=>m.ing.every(([c,l])=>S.vus[c+':'+l])),mixOk=mixV.length?mixV:mixD.slice().sort((a,b)=>a.ing.reduce((t,x)=>t+x[1],0)-b.ing.reduce((t,x)=>t+x[1],0)).slice(0,1);
   if(!vip&&mixOk.length&&Math.random()<.25&&!S.clients.some(c=>c&&c.gourmet)){const m=mixOk[Math.floor(Math.random()*mixOk.length)];
     return{av:p[0],nom:p[1],req:[{m:m.id}],pieces:prixMix(m),xp:xpMix(m),vip:false,fin:0,gourmet:true,prof:'difficile'}}
   return{av:p[0],nom:p[1],req,pieces,xp,vip,prof,fin:vip?Date.now()+600e3:0}}
 const BONUS=[{k:'gemmes',p:16},{k:'joker',p:10},{k:'ciseaux',p:10},{k:'reveil',p:6},{k:'baguette',p:8},{k:'magie10',p:9},{k:'coffre',p:14},{k:'jackpot',p:7},{k:'mystere',p:22}];
 /* Cadeau mystère : 12 coffres, on les ouvre un par un ; 3 cadeaux identiques = gagné */
-const LOTS={gemmes:{ico:'💎',nom:'15 gemmes',p:22,rec:{g:15}},pieces:{ico:'🪙',nom:'pièces',p:22,rec:null},energie:{ico:'⚡',nom:'50 énergie',p:16,rec:{e:50}},
+const LOTS={gemmes:{ico:'💎',nom:'10 gemmes',p:22,rec:{g:10}},pieces:{ico:'🪙',nom:'pièces',p:22,rec:null},energie:{ico:'⚡',nom:'30 énergie',p:16,rec:{e:30}},
   joker:{ico:'🃏',art:'joker',nom:'1 joker',p:12,rec:{joker:1}},ciseaux:{ico:'🪞',art:'ciseaux',nom:'1 miroir magique',p:12,rec:{ciseaux:1}},baguette:{ico:'🪄',art:'baguette',nom:'2 baguettes',p:10,rec:{b:2}},
-  magie10:{ico:'♾️',nom:'baguette illimitée 10 min',p:7,rec:null},gros:{ico:'👑',nom:'GROS LOT : 60 gemmes',p:4,rec:{g:60}}};
+  magie10:{ico:'♾️',nom:'baguette illimitée 10 min',p:7,rec:null},gros:{ico:'👑',nom:'GROS LOT : 40 gemmes',p:4,rec:{g:40}}};
 function jeuMystere(){const R=Math.random,cles=Object.keys(LOTS).filter(bonusOk),choisis=[];
   while(choisis.length<4){let x=R()*cles.reduce((t,k)=>t+(choisis.includes(k)?0:LOTS[k].p),0);const k=cles.find(k=>!choisis.includes(k)&&(x-=LOTS[k].p)<0);if(k)choisis.push(k)}
   const grille=choisis.flatMap(k=>[k,k,k]).sort(()=>R()-.5),vus={};let fini=false,gagne=null;
@@ -1410,7 +1412,7 @@ function jeuMystere(){const R=Math.random,cles=Object.keys(LOTS).filter(bonusOk)
   el.querySelector('.my-btn').onclick=()=>{if(!fini)return;const r=el.querySelector('.my-gain').getBoundingClientRect(),L=LOTS[gagne];
     const cible={gemmes:'#gemmes',gros:'#gemmes',pieces:'#pieces',energie:'#energie',baguette:'#btnMagie',magie10:'#btnMagie'}[gagne];if(cible)volerVers(L.ico==='♾️'?'🪄':L.ico,r.left+r.width/2,r.top,cible,6);
     SON.achat();el.classList.add('sort');setTimeout(()=>{el.remove();rendrePlateau();majUI()},320)}}
-function tirerBonus(){const BO=BONUS.filter(b=>bonusOk(b.k));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];return{k:b.k,n:b.k==='gemmes'?5+Math.floor(Math.random()*11):1}}
+function tirerBonus(){const BO=BONUS.filter(b=>bonusOk(b.k)&&(b.k!=='mystere'||Date.now()-(S.mystereT||0)>12*60e3));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];if(b.k==='mystere')S.mystereT=Date.now();return{k:b.k,n:b.k==='gemmes'?3+Math.floor(Math.random()*6):1}}
 const icoBonus=b=>({gemmes:'💎',joker:pic('joker','🃏',18),ciseaux:pic('ciseaux','🪞',18),reveil:pic('reveil','⏰',18),baguette:pic('baguette','🪄',18),magie10:pic('baguette','🪄',18)+'∞',mystere:'❓',coffre:pic('coffre:1','🧰',20),jackpot:'💰'})[b.k];
 const txtBonusLong=b=>({gemmes:`+${b.n} gemmes`,joker:`+${b.n} joker`,ciseaux:`+${b.n} miroir`,reveil:`+${b.n} réveil`,baguette:`+${b.n} baguette`,magie10:'Baguette illimitée 10 min',mystere:'Jeu mystère à gagner',coffre:'Un coffre cadeau',jackpot:'Pièces ×4'})[b.k]||txtBonus(b);
 const txtBonus=b=>b.k==='coffre'?'Coffre':b.k==='jackpot'?'×4 pièces':b.k==='magie10'?'10 min':b.k==='mystere'?'Mystère':`+${b.n}`;
@@ -1496,7 +1498,7 @@ function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i
     else if(b.k==='mystere'){setTimeout(jeuMystere,700)}
     else if(b.k==='magie10'){expliquer('magie10');S.magieFin=Math.max(Date.now(),S.magieFin||0)+600e3;volerVers('🪄',cx,cy,'#btnMagie',4);setTimeout(()=>{SON.niveau();banniere('🪄','Baguette illimitée 10 minutes !','Touche « Tout fusionner » autant que tu veux')},400)}
     else if(b.k==='jackpot'){gagnerPieces(b.n);volerVers('💰',cx,cy,'#pieces',6);setTimeout(()=>toast(`🎁 Jackpot : +${fmt(b.n)} 🪙 en plus !`),300)}
-    else if(b.k==='coffre'){const rc={g:10+Math.floor(Math.random()*11),p:100+S.niveau*30,e:30,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
+    else if(b.k==='coffre'){const rc={g:5+Math.floor(Math.random()*6),p:100+S.niveau*30,e:15,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
     else{donnerObjet(b.k);setTimeout(()=>toast(`🎁 Client bonus : +1 ${SPECIAUX[b.k].nom} !`),300)}}
   SON.servir();vibrer(30);S.clients[i]=null;choix=-1;tutoEvt('servir');quete('servir');if(cl.bonus)quete('bonus');if(cl.bonus||cl.prof==='difficile')quete('difficile');
   setTimeout(()=>{gagnerXp(cl.xp)},700);
@@ -1537,11 +1539,13 @@ function acheterTravail(id){const t=TRAVAUX.find(x=>x.id===id);if(!t||S.decos[id
   let suite=()=>{};
   if(ch.travaux.every(x=>S.decos[x.id])){S.gemmes+=ch.bonus;const ci=chapitreActuel();
     suite=()=>setTimeout(()=>{SON.niveau();chapVue=null;
-      modale(`${ch.ico} ${ch.nom} : terminé !`,`<div class="grand">🏅</div><div class="recomp"><span>+${ch.bonus} 💎</span></div><p style="text-align:center">Tu as découvert les ${ch.travaux.length} recettes de la région ${ch.nom}, bravo !${ci>=0?`<br>Prochaine étape du tour de France : <b>${CHAPITRES[ci].ico} ${CHAPITRES[ci].nom}</b>`:''}</p>`,[{txt:'En route !',cls:'vert'}])},250)}
+      modale(`${ch.ico} ${ch.nom} : terminé !`,`<div class="grand">🏅</div><div class="recomp"><span>+${ch.bonus} 💎</span></div><p style="text-align:center">Tu as découvert les ${ch.travaux.length} recettes du chapitre « ${ch.nom} », bravo !${ci>=0?`<br>Prochaine étape du tour de France : <b>${CHAPITRES[ci].ico} ${CHAPITRES[ci].nom}</b>`:''}</p>`,[{txt:'En route !',cls:'vert'}])},250)}
   sauver();SON.decouverte&&SON.decouverte();cle='';majUI();montrerRecette(t.id,true,()=>{suite();verifierBonus(true)})}
 const BONUS_DEB=[['joker','🃏','Le Joker'],['ciseaux','🪞','Le Miroir magique'],['reveil','⏰','Le Réveil'],['magie','🪄','Tout fusionner']];
 function verifierBonus(cadeau){S.bonusDeb=S.bonusDeb||{};let d=0;BONUS_DEB.forEach(([k,ico,nom])=>{if(S.bonusDeb[k]||!bonusOk(k))return;S.bonusDeb[k]=1;if(!cadeau)return;
   setTimeout(()=>{SON.decouverte&&SON.decouverte();banniere(ico,'Nouveau pouvoir débloqué !',nom+' : un cadeau pour l’essayer');if(k==='magie')S.baguettes+=3;else donnerObjet(k);sauver();majUI()},1800+(d++)*3200)});sauver()}
+function recetteVerrou(id){const t=TRAVAUX.find(x=>x.id===id);if(!t)return;const k=ETAPES.findIndex(e=>e.k==='trav'&&e.t===t),cur=etapeActuelle(),n=Math.max(0,ETAPES.slice(cur<0?0:cur,k).filter(e=>e.k!=='lieu').length);
+  modale('🔒 '+t.nom,`${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="" style="filter:blur(10px) grayscale(.2)"></figure>`:''}<p style="text-align:center">Cette vraie recette se débloque dans le <b>Parcours</b>.<br>${n<=1?'C’est la <b>prochaine étape</b> !':`Encore <b>${n} étapes</b> avant elle.`}</p>`,[{txt:'Fermer',cls:'sec'},{txt:'Voir le parcours',cls:'vert',fn:()=>changerOnglet('resto')}])}
 /* fiche d'une vraie recette (débloquée) */
 const PHOTO_RF=window.PHOTOS_RF||{},photoRec=t=>PHOTO_RF[t.id];
 const imgRec=(t,px)=>photoRec(t)?`<img class="photo-rf" src="${photoRec(t).f}" alt="${t.nom}" loading="lazy" style="width:${px}px;height:${px}px" draggable="false">`:URL_ART['rf:'+t.id]?`<img class="art" src="${URL_ART['rf:'+t.id]}" alt="${t.nom}" style="width:${px}px;height:${px}px;object-fit:contain" draggable="false">`:`<span style="font-size:${Math.round(px*.78)}px;line-height:1">${t.ico}</span>`;
@@ -1623,8 +1627,9 @@ function modaleEnergie(){const prix=40;majEnergie();
 /* Offre de bienvenue : 48 h après l'installation, une seule fois */
 const OFFRE_DUREE=48*3600e3;
 const offreActive=()=>!S.achats.bienvenue&&S.installe&&Date.now()<S.installe+OFFRE_DUREE;
+function attendreOffre(){if(!$('#modale').hidden||document.querySelector('.fete,.coffre-fx')){setTimeout(attendreOffre,5000);return}proposerOffre()}
 function proposerOffre(){if(!offreActive()||S.offreVue)return;S.offreVue=true;sauver();
-  modale('Cadeau de bienvenue ! 🎁',`<div class="grand">${grandArt('cadeau','🎁')}</div><p style="text-align:center">Pour bien démarrer, une offre spéciale <b>−70 %</b> :<br><b>100 💎 + 150 ⚡ + 2 🪄 + 1 🃏 joker</b></p><p class="note" style="text-align:center;margin:0">Disponible seulement 48 h, une seule fois.</p>`,[{txt:'Plus tard',cls:'sec'},{txt:'0,99 € au lieu de 3,49 €',cls:'vert',fn:()=>acheterIAP('bienvenue')}])}
+  modale('Cadeau de bienvenue ! 🎁',`<div class="grand">${grandArt('cadeau','🎁')}</div><p style="text-align:center">Pour bien démarrer, une offre spéciale <b>−70 %</b> :<br><b>150 💎 + 200 ⚡</b></p><p class="note" style="text-align:center;margin:0">Disponible seulement 48 h, une seule fois.</p>`,[{txt:'Plus tard',cls:'sec'},{txt:'0,99 € au lieu de 3,49 €',cls:'vert',fn:()=>acheterIAP('bienvenue')}])}
 const PRIX_SPECIAL={joker:15,ciseaux:10,reveil:8};
 function acheterSpecial(k){const p=PRIX_SPECIAL[k];if(S.gemmes<p)return;S.gemmes-=p;donnerObjet(k);SON.achat();toast(`+1 ${SPECIAUX[k].nom} (sur ton plateau)`);sauver();majUI()}
 function acheterIAP(id){const p=IAP.find(x=>x.id===id);if(!p||(p.unique&&S.achats[id]))return;
@@ -1787,7 +1792,7 @@ function ouvrirCoffre({titre,rec,note,ouvert='tresor',ferme='coffre:1'}){const R
   let parts='';const icos=['🪙','🪙','🪙','💎','🪙','✨','🪙','💎','⭐'];for(let k=0;k<28;k++)parts+=`<i class="cf-part" style="--dx:${R(-150,150)|0}px;--dy:${R(-190,-80)|0}px;--r:${R(-360,360)|0}deg;animation-delay:${R(0,.25).toFixed(2)}s">${icos[k%9]}</i>`;
   const el=document.createElement('div');el.className='fete coffre-fx';
   el.innerHTML=`<div class="fx-carte"><div class="fx-titre">${titre}</div><div class="cf-scene"><div class="fx-rayons"></div><div class="cf-lueur"></div>${imgF}${imgO}<div class="cf-flash"></div>${parts}</div>
-    <div class="cf-aide">👆 Touche le coffre !</div><div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.55+k*.16}s">${c[0]} ${c[1]}</span>`).join('')}</div>${note?`<p class="note cf-note">${note}</p>`:''}<button class="btn vert">Récupérer !</button></div>`;
+    <div class="cf-aide">👆 Touche pour l’ouvrir !</div><div class="fx-recomp">${chips.map((c,k)=>`<span style="animation-delay:${.55+k*.16}s">${c[0]} ${c[1]}</span>`).join('')}</div>${note?`<p class="note cf-note">${note}</p>`:''}<button class="btn vert">Récupérer !</button></div>`;
   document.body.appendChild(el);if(S.son)bruit({f:200,dur:.25,vol:.12,q:1});
   let ouvre=false,fini=false;const mins=[];
   const ouvrir=()=>{if(ouvre)return;ouvre=true;mins.forEach(clearTimeout);el.classList.add('ouvert');vibrer(80);
@@ -1839,7 +1844,7 @@ function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92,ciC=cur<0
     const st=k===cur?'actuel':etapeFaite(e)?'fait':'verrou';let ico,lab,pill='';
     if(e.k==='trav'){ico=imgRec(e.t,46);lab='📖 '+e.t.nom;if(st==='actuel')pill=`<span class="pc-prix${S.pieces>=e.t.cout?' ok':''}">${fmt(e.t.cout)} 🪙</span>`}
     else if(e.k==='defi'){ico=icoDefi(e);lab=(e.rn?`<b>${e.rn}</b><br>`:'')+(e.parts.length===1?txtDefi(e):e.parts.map(courtPart).join(' · '));if(st==='actuel'){pill=defiFini(e)?'<span class="pc-prix ok">Récupérer !</span>':`<span class="pc-prix">${etatDefi(e)}</span>`}}
-    else{ico=URL_ART['coffre:1']?`<img class="art" src="${URL_ART[st==='fait'?'tresor':'coffre:1']}" alt="">`:'🧰';lab='Coffre de la région';if(st==='actuel')pill='<span class="pc-prix ok">Ouvrir !</span>'}
+    else{ico=URL_ART['coffre:1']?`<img class="art" src="${URL_ART[st==='fait'?'tresor':'coffre:1']}" alt="">`:'🧰';lab='Coffre du chapitre';if(st==='actuel')pill='<span class="pc-prix ok">Ouvrir !</span>'}
     const chef=st==='actuel'?`<em class="pc-chef">${URL_ART['client:7']?`<img class="art" src="${URL_ART['client:7']}" alt="">`:'👩‍🍳'}</em>`:'';
     h+=`<button class="pc-n ${e.k} ${st}" data-etape="${k}" ${e.k==='trav'?`id="tr_${e.t.id}"`:''} style="left:${x}%;top:${y}px">${chef}<span class="pc-rond">${ico}${st==='fait'?'<i>✔</i>':st==='verrou'?'<i>🔒</i>':''}</span><small>${lab}</small>${pill}</button>`;row++});
   let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}
@@ -1847,7 +1852,7 @@ function htmlParcours(){const cur=etapeActuelle(),X=[50,24,50,76],H=92,ciC=cur<0
   const ic=cur<0?pts.length-1:ETAPES.slice(0,cur).filter(e=>e.k!=='lieu'&&e.ci===ciC).length;
   let d2='';if(ic>0){d2=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<=ic;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d2+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}}
   const tot=row*H;const nb=ETAPES.filter(e=>e.k!=='lieu'),faits=nb.filter(etapeFaite).length;
-  return`<h2 style="margin-top:12px">🇫🇷 Tour de France des recettes <small>${faits} / ${nb.length}</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
+  return`<h2 style="margin-top:12px">🇫🇷 Tour de France <small>📖 ${TRAVAUX.filter(t=>S.decos[t.id]).length} / ${TRAVAUX.length} recettes</small></h2><div class="barre"><i style="width:${faits/nb.length*100}%"></i></div>
     <div class="parcours" style="height:${tot}px"><svg viewBox="0 0 100 ${tot}" preserveAspectRatio="none" style="height:${tot}px"><path class="pc-ch" d="${d}"/>${d2?`<path class="pc-ch fait" d="${d2}"/>`:''}</svg>${h}</div>
     ${cur<0?htmlFinPays():''}`}
 /* fin du restaurant : départ vers le pays suivant (si son restaurant existe) */
@@ -1929,7 +1934,7 @@ function tutoEvt(e){if(S.tuto===undefined||S.tuto>=TUTO_FIN)return;const avant=S
   else if(e==='fusion'&&S.tuto<=1)S.tuto=2;
   else if(e==='servir'&&S.tuto<=2)S.tuto=3;
   else if(e==='resto'&&S.tuto===3)S.tuto=4;
-  else if(e==='deco'&&S.tuto>=3){S.tuto=TUTO_FIN;setTimeout(()=>{SON.niveau();toast('Tutoriel terminé ! Bon appétit, chef 👨‍🍳')},600);setTimeout(proposerOffre,4000)}
+  else if(e==='deco'&&S.tuto>=3){S.tuto=TUTO_FIN;setTimeout(()=>{SON.niveau();toast('Tutoriel terminé ! Bon appétit, chef 👨‍🍳')},600);setTimeout(attendreOffre,120000)}
   if(S.tuto!==avant){sauver();majTuto()}}
 function cacherTuto(){if(tutoEl)tutoEl.hidden=true;if(tutoBulle)tutoBulle.hidden=true;tutoCle=''}
 function majTuto(){
@@ -1963,13 +1968,15 @@ function majTuto(){
   const f=tutoEl.querySelector('.obj-fantome');f.innerHTML=mode==='glisse'?cible.innerHTML.replace(/class="lv"[^<]*<\/span>/,''):'';
   tutoBulle.innerHTML=txt+(sous?`<small>${sous}</small>`:'');
   const pr=P.getBoundingClientRect(),ong=$('#onglets').getBoundingClientRect();
-  if(bulleHaut&&onglet==='cuisine'){tutoBulle.style.top=(pr.top+6)+'px';tutoBulle.style.bottom=''}else{tutoBulle.style.top='';tutoBulle.style.bottom=(innerHeight-ong.top+8)+'px'}}
+  if(bulleHaut&&onglet==='cuisine'){const bh=tutoBulle.offsetHeight||60;tutoBulle.style.top=Math.max(pr.top+6,(r.top>bh+90?r.top-bh-14:r.bottom+14))+'px';tutoBulle.style.bottom=''}else{tutoBulle.style.top='';tutoBulle.style.bottom=(innerHeight-ong.top+8)+'px'}}
 
 /* ================= Interface ================= */
 let onglet='cuisine',cle='',majPanneau=()=>{};
-function modale(titre,corps,btns){$('#mTitre').textContent=titre;$('#mCorps').innerHTML=corps;boutons(btns);$('#modale').hidden=false}
+function modale(titre,corps,btns){$('#mTitre').textContent=titre;$('#mCorps').innerHTML=corps;boutons(btns);$('#modale').hidden=false;const bx=$('#modale .boite');if(bx)bx.scrollTop=0}
 function boutons(btns){const z=$('#mBoutons');z.innerHTML='';btns.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||'');el.textContent=b.txt;el.disabled=!!b.off;
-  el.onclick=()=>{$('#modale').hidden=true;b.fn&&b.fn()};z.appendChild(el)});z.lastChild&&!z.lastChild.disabled&&z.lastChild.focus()}
+  el.onclick=()=>{$('#modale').hidden=true;b.fn&&b.fn()};z.appendChild(el)});z.lastChild&&!z.lastChild.disabled&&z.lastChild.focus({preventScroll:true})}
+/* toucher à côté d'une fenêtre = « Fermer » (seulement si elle a un bouton Fermer / Plus tard) */
+document.addEventListener('click',e=>{const m=$('#modale');if(m.hidden||e.target!==m)return;const b=[...m.querySelectorAll('#mBoutons button')].find(x=>/^(Fermer|Plus tard|Non merci|Annuler)/.test(x.textContent.trim()));if(b)b.click()});
 let tToast;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tToast);tToast=setTimeout(()=>el.hidden=true,2400)}
 function banniere(ico,titre,sous){const el=document.createElement('div');el.className='banniere';el.innerHTML=`<span>${ico}</span><div>${titre}<small>${sous}</small></div>`;document.body.appendChild(el);setTimeout(()=>el.remove(),3000)}
 function flotter(t,x,y){const el=document.createElement('div');el.className='flot';el.textContent=t;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1000)}
@@ -2020,16 +2027,16 @@ function construire(){const Pn=$('#panneau');let h='';
     /* mes vraies recettes : page de la région (◀ ▶ pour revoir les régions déjà visitées) */
     const ci=chapitreActuel(),cmax=ci<0?CHAPITRES.length-1:ci;if(chapVue===null||chapVue>cmax||chapVue<0)chapVue=cmax;
     const ch=CHAPITRES[chapVue],nf=ch.travaux.filter(t=>S.decos[t.id]).length,nc=TRAVAUX.filter(t=>S.decos[t.id]).length,cur=etapeActuelle(),ec=ETAPES[cur];
-    h+=`<h2>🇫🇷 Mes vraies recettes <small>à cuisiner chez toi</small></h2><div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · région ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
+    h+=`<h2>🇫🇷 Mes vraies recettes <small>à cuisiner chez toi</small></h2><div class="carnet-tete"><button class="btn" data-chap="${chapVue-1}" ${chapVue>0?'':'disabled'}>◀</button><div><b>${ch.ico} ${ch.nom}</b><small>${nf} / ${ch.travaux.length} recettes · chapitre ${chapVue+1} / ${CHAPITRES.length}</small></div><button class="btn" data-chap="${chapVue+1}" ${chapVue<cmax?'':'disabled'}>▶</button></div>
       <p class="note" style="text-align:center;margin:2px 0 8px">${ch.intro||''}</p>
-      <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:(ec&&ec.k==='trav'&&ec.t===t?`<button class="rc prochain" data-etape="${cur}"><span class="rc-v">📖</span><small>${t.nom}</small><em class="rc-prix${S.pieces>=t.cout?' ok':''}">${fmt(t.cout)} 🪙</em></button>`:`<button class="rc" disabled><span class="rc-v">🔒</span><small>${t.nom}</small></button>`)).join('')}</div>
+      <div class="carnet">${ch.travaux.map(t=>S.decos[t.id]?`<button class="rc ok${S.cuisinees&&S.cuisinees[t.id]?' cuit':''}" data-recette="${t.id}">${imgRec(t,40)}<small>${t.nom}</small></button>`:(ec&&ec.k==='trav'&&ec.t===t?`<button class="rc prochain" data-etape="${cur}"><span class="rc-v">📖</span><small>${t.nom}</small><em class="rc-prix${S.pieces>=t.cout?' ok':''}">${fmt(t.cout)} 🪙</em></button>`:`<button class="rc verr" data-verrou="${t.id}">${photoRec(t)?`<img class="photo-rf flou" src="${photoRec(t).f}" alt="" style="width:40px;height:40px">`:'<span class="rc-v">🔒</span>'}<small>${t.nom}</small></button>`)).join('')}</div>
       <p class="note" style="text-align:center;margin:6px 0 0">📖 ${nc} vraie${nc>1?'s':''} recette${nc>1?'s':''} dans ton livre sur ${TRAVAUX.length}</p>`;
     const n=ORDRE.reduce((t,c)=>t+CH[c].it.filter((x,k)=>S.vus[c+':'+(k+1)]).length,0);h+=`<h2 style="margin-top:16px">Plats du plateau <small>${n} / ${ORDRE.length*NMAX}</small></h2><p class="note">Chaque nouvelle recette découverte rapporte 1 💎.</p><div class="liste">`;
     ORDRE.forEach(c=>{const C=CH[c],ok=debloquee(c);h+=`<div class="chaine"><div class="titre">${C.gen[0]} ${C.nom}<span>${ok?C.gen[1]:C.gamme?`🔒 Termine ${C.gamme===1?'une recette':C.gamme+' recettes'} jusqu'au bout`:'Débloqué au niveau '+C.deb}</span></div><div class="recettes">${C.it.map((it,k)=>S.vus[c+':'+(k+1)]?`<div title="${it[1]}">${imgObj(c,k+1)}</div>`:`<div class="inconnu">${k+1}</div>`).join('')}</div></div>`});
     if(S.four)h+=`<div class="chaine"><div class="titre">🍳 Plats mixtes<span>Plan de cuisson</span></div><div class="recettes">${MIXTES.map(m=>S.vus['mix:'+m.id]?`<div title="${m.nom}">${imgMix(m.id)}</div>`:`<div class="inconnu" title="${mixDispo(m)?m.nom:'Niveau '+m.niv}">?</div>`).join('')}</div></div>`;
     Pn.innerHTML=h+'</div>';majPanneau=()=>{const q=document.querySelector('.rc.prochain .rc-prix');if(q&&ec&&ec.k==='trav')q.classList.toggle('ok',S.pieces>=ec.t.cout)};
   }else if(onglet==='boutique'){
-    if(offreActive())h+=`<div class="offre"><span style="font-size:40px">${pic('cadeau','🎁',52)}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Offre de bienvenue −70 %</b><br><span class="sous" style="font-size:12px;font-weight:800">100 💎 + 150 ⚡ + 2 🪄 + 1 🃏</span><br><span class="note" id="offreTemps"></span></div><button class="btn vert" data-offre="bienvenue"><span class="prix-barre">3,49 €</span>0,99 €</button></div>`;
+    if(offreActive())h+=`<div class="offre"><span style="font-size:40px">${pic('cadeau','🎁',52)}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Offre de bienvenue −70 %</b><br><span class="sous" style="font-size:12px;font-weight:800">150 💎 + 200 ⚡</span><br><span class="note" id="offreTemps"></span></div><button class="btn vert" data-offre="bienvenue"><span class="prix-barre">3,49 €</span>0,99 €</button></div>`;
     const tl=S.tirelire||0;
     h+=`<div class="tirelire-boite${tl>=TIRELIRE_MIN?' prete':''}"><span class="ico">${URL_ART.tirelire?`<img class="art" src="${URL_ART.tirelire}" alt="Tirelire">`:'🐷'}</span><div style="flex:1"><b style="font-family:var(--f-titre);font-size:17px">Tirelire du chef</b><br><span class="sous" style="font-size:12px;font-weight:800">+1 💎 à chaque fusion · ${tl} / ${TIRELIRE_MAX} 💎</span><div class="barre" style="margin-top:4px"><i style="width:${tl/TIRELIRE_MAX*100}%;background:#ff7aa8"></i></div><span class="note">${tl<TIRELIRE_MIN?`Cassable à partir de ${TIRELIRE_MIN} 💎`:'Prête à être cassée !'}</span></div><button class="btn vert" data-offre="tirelire" ${tl<TIRELIRE_MIN?'disabled':''}>Casser<small>2,99 €</small></button></div>
       ${Object.keys(SPECIAUX).some(bonusOk)?'<h2 style="margin-top:12px">Objets spéciaux</h2>':''}<ul class="liste">
@@ -2113,7 +2120,7 @@ function start(data){
     else if(d.connexion)reclamerConnexion();else if(d.quete)reclamerQuete(+d.quete);else if(d.coffre)reclamerCoffreJour();
     else if(d.zone!==undefined){zoneVue=+d.zone;cle=''}
     else if(d.chap!==undefined){chapVue=+d.chap;cle=''}
-    else if(d.recette)montrerRecette(d.recette);
+    else if(d.recette)montrerRecette(d.recette);else if(d.verrou)recetteVerrou(d.verrou);
     else if(d.livre){livrePays=d.livre;cle=''}
     else if(d.etape!==undefined)actionEtape(+d.etape);else if(d.travail)acheterTravail(d.travail);else if(d.iap)acheterIAP(d.iap);else if(d.cadeau)cadeauGratuit();
     else if(d.pub)pub('+25 énergie',()=>{gagnerEnergie(25);toast('+25 ⚡')});
