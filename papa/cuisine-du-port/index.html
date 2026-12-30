@@ -769,7 +769,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='100';
+const VERSION_JEU='101';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -1527,7 +1527,9 @@ function nouveauClient(){const U0=ORDRE.filter(debloquee),U1=U0.filter(genSur),U
   const tir=()=>U[Math.floor(Math.random()*U.length)],req=[];
   /* jamais deux fois le même plat en même temps (chez deux clients, ou deux fois chez le même) */
   const used=new Set(S.clients.filter(Boolean).flatMap(x=>x.req.filter(r=>r.c).map(r=>r.c+':'+r.l)));
-  const pick=(a,b)=>{let o;for(let k=0;k<40;k++){const bb=k<20?b:Math.min(NCMD,b+1+(k>=30?1:0));o={c:tir(),l:R(a,bb)};if(!used.has(o.c+':'+o.l))break}used.add(o.c+':'+o.l);return o};/* peu d'appareils : on monte d'un niveau plutôt que de répéter */
+  /* jamais plus d'un cran au-dessus de ce que le joueur a déjà cuisiné dans cette famille (pas de flan avant les crêpes) */
+  const vuMax=c=>{let m=1;for(let l=1;l<=NCMD;l++)if(S.vus[c+':'+l])m=l;return m};
+  const pick=(a,b)=>{let o;for(let k=0;k<40;k++){const bb=k<20?b:Math.min(NCMD,b+1+(k>=30?1:0)),c=tir(),cap=Math.max(2,vuMax(c)+1);o={c,l:Math.min(cap,R(a,bb))};if(!used.has(o.c+':'+o.l))break}used.add(o.c+':'+o.l);return o};/* peu d'appareils : on monte d'un niveau plutôt que de répéter */
   if(prof==='facile')req.push(pick(2,Math.min(3,lmax)));
   else if(prof==='moyen'){req.push(pick(3,Math.min(mid,lmax)));if(Math.random()<.3)req.push(pick(2,3))}
   else{req.push(pick(Math.max(3,lmax-1),lmax));req.push(pick(2,mid))}
