@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "100", "date": "2026-12-30", "changements": ["Nouveau marché : on touche les ingrédients qui tombent pour les attraper (plus de panier), ça va de plus en plus vite, et la partie s'arrête après 10 ingrédients ratés."] },
         { "version": "99", "date": "2026-12-30", "changements": ["Mode Grand chef : après les 195 recettes, des défis sans fin dans le bandeau ; chaque défi réussi donne une étoile ★ et un beau cadeau."] },
         { "version": "98", "date": "2026-12-30", "changements": ["Défi du jour (onglet Quêtes, dès le niveau 3) : sers des clients en 5 minutes pour gagner un coffre.", "Album de cartes : chaque recette découverte devient une carte (★ à ★★★) ; une région complète donne un cadeau."] },
         { "version": "97", "date": "2026-12-30", "changements": ["Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 minutes ; les autres s’ajoutent au bouton rose 🎡 ×N, à lancer quand on veut (la plus grosse d’abord)."] },
