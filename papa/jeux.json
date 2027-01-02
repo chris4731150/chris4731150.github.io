@@ -43,6 +43,7 @@
       "image": "images/cuisine-du-port_v55.webp",
       "fond": "#cfe8f7",
       "journal": [
+        { "version": "103", "date": "2027-01-02", "changements": ["Équilibrage : un peu moins de gemmes gratuites (clients bonus, coffres des clients, missions) ; boutique plus juste : tirelire jusqu'à 400 💎, pack du magicien 15 🪄 + 100 💎, réveil 12 💎, miroir 15 💎."] },
         { "version": "102", "date": "2027-01-02", "changements": ["Le jeu s'appelle maintenant Passeport Gourmand (d'autres pays suivront la France) ; ton restaurant garde son enseigne « Cuisine du Port »."] },
         { "version": "101", "date": "2026-12-30", "changements": ["Commandes plus logiques : un client ne demande jamais un plat plus d'un cran au-dessus de ce que tu as déjà cuisiné dans la même famille (plus de flan avant les crêpes)."] },
         { "version": "100", "date": "2026-12-30", "changements": ["Nouveau marché : on touche les ingrédients qui tombent pour les attraper (plus de panier), ça va de plus en plus vite, et la partie s'arrête après 10 ingrédients ratés."] },

@@ -769,7 +769,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='102';
+const VERSION_JEU='103';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -950,7 +950,7 @@ const IAP=[
   {id:'chef_etoile',  nom:'Chef étoilé',ico:'⭐',desc:'Toutes les commandes rapportent ×2 pièces, pour toujours',prix:'3,99 €',unique:true,donner:()=>{}},
   {id:'bienvenue',    nom:'Offre de bienvenue',ico:'🎁',art:'cadeau',desc:'150 💎 + 200 ⚡',prix:'0,99 €',unique:true,cache:true,donner:()=>{S.gemmes+=150;S.energie+=200}},
   {id:'tirelire',     nom:'Tirelire du chef',ico:'🐷',art:'tirelire',desc:'Toutes les gemmes de la tirelire',prix:'2,99 €',cache:true,muet:true,donner:()=>{const n=S.tirelire||0;S.gemmes+=n;S.tirelire=0;setTimeout(()=>animerTirelire(n),60)}},
-  {id:'magicien',     nom:'Pack du magicien',ico:'🪄',art:'baguette',desc:'10 baguettes magiques + 50 💎',prix:'1,99 €',tag:'Nouveau',donner:()=>{S.baguettes+=10;S.gemmes+=50}},
+  {id:'magicien',     nom:'Pack du magicien',ico:'🪄',art:'baguette',desc:'15 baguettes magiques + 100 💎',prix:'1,99 €',tag:'Nouveau',donner:()=>{S.baguettes+=15;S.gemmes+=100}},
   {id:'gemmes_80',    nom:'Poignée de gemmes',ico:'💎',desc:'80 gemmes',prix:'0,99 €',donner:()=>{S.gemmes+=80}},
   {id:'gemmes_500',   nom:'Sac de gemmes',ico:'👝',desc:'500 gemmes (+25 % offerts)',prix:'4,99 €',tag:'Populaire',donner:()=>{S.gemmes+=500}},
   {id:'gemmes_1200',  nom:'Coffre de gemmes',ico:'🧰',desc:'1 200 gemmes (+50 % offerts)',prix:'9,99 €',tag:'Meilleure offre',donner:()=>{S.gemmes+=1200}}
@@ -1229,11 +1229,11 @@ function verifierEvent(){const I=eventInfo();
     if(S.enAttente)S.enAttente=S.enAttente.filter(c=>c!=='foire');
     if(gain){S.pieces+=gain}if(P.children.length){calculerDemandes();rendrePlateau()}toast(`La fête foraine est finie${gain?` : friandises revendues +${gain} 🪙`:''}. Rendez-vous vendredi !`)}}
 
-/* ===== Tirelire : +1 💎 par fusion (max 200), cassable à partir de 50 pour 2,99 € ===== */
-const TIRELIRE_MIN=50,TIRELIRE_MAX=200;
+/* ===== Tirelire : +1 💎 par fusion (max 400), cassable à partir de 100 pour 2,99 € ===== */
+const TIRELIRE_MIN=100,TIRELIRE_MAX=400;
 function remplirTirelire(){if((S.tirelire||0)>=TIRELIRE_MAX)return;S.tirelire=(S.tirelire||0)+1;
   if(S.tirelire===TIRELIRE_MIN)setTimeout(()=>toast('🐷 Ta tirelire peut être cassée ! (Boutique)'),500);
-  if(S.tirelire===TIRELIRE_MAX)setTimeout(()=>toast('🐷 Ta tirelire est pleine : 200 💎 t’attendent !'),500)}
+  if(S.tirelire===TIRELIRE_MAX)setTimeout(()=>toast('🐷 Ta tirelire est pleine : 400 💎 t’attendent !'),500)}
 
 /* ===== Objets spéciaux ===== */
 const SPECIAUX={
@@ -1580,7 +1580,7 @@ function jeuMystere(){const R=Math.random,cles=Object.keys(LOTS).filter(bonusOk)
   el.querySelector('.my-btn').onclick=()=>{if(!fini)return;const r=el.querySelector('.my-gain').getBoundingClientRect(),L=LOTS[gagne];
     const cible={gemmes:'#gemmes',gros:'#gemmes',pieces:'#pieces',energie:'#energie',baguette:'#btnMagie',magie10:'#btnMagie'}[gagne];if(cible)volerVers(L.ico==='♾️'?'🪄':L.ico,r.left+r.width/2,r.top,cible,6);
     SON.achat();el.classList.add('sort');setTimeout(()=>{el.remove();rendrePlateau();majUI()},320)}}
-function tirerBonus(){const debut=Date.now()-(S.installe||0)<600e3;const BO=BONUS.filter(b=>bonusOk(b.k)&&!(debut&&(b.k==='mystere'||b.k==='jackpot'))&&(b.k!=='mystere'||Date.now()-(S.mystereT||0)>12*60e3));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];if(b.k==='mystere')S.mystereT=Date.now();return{k:b.k,n:b.k==='gemmes'?3+Math.floor(Math.random()*6):1}}
+function tirerBonus(){const debut=Date.now()-(S.installe||0)<600e3;const BO=BONUS.filter(b=>bonusOk(b.k)&&!(debut&&(b.k==='mystere'||b.k==='jackpot'))&&(b.k!=='mystere'||Date.now()-(S.mystereT||0)>12*60e3));let x=Math.random()*BO.reduce((t,b)=>t+b.p,0);const b=BO.find(b=>(x-=b.p)<0)||BO[0];if(b.k==='mystere')S.mystereT=Date.now();return{k:b.k,n:b.k==='gemmes'?2+Math.floor(Math.random()*3):1}}
 const icoBonus=b=>({gemmes:'💎',joker:pic('joker','🃏',18),ciseaux:pic('ciseaux','🪞',18),reveil:pic('reveil','⏰',18),baguette:pic('baguette','🪄',18),magie10:pic('baguette','🪄',18)+'∞',mystere:'❓',coffre:pic('coffre:1','🧰',20),jackpot:'💰'})[b.k];
 const txtBonusLong=b=>({gemmes:`+${b.n} gemmes`,joker:`+${b.n} joker`,ciseaux:`+${b.n} miroir`,reveil:`+${b.n} réveil`,baguette:`+${b.n} baguette`,magie10:'Baguette illimitée 10 min',mystere:'Jeu mystère à gagner',coffre:'Un coffre cadeau',jackpot:'Pièces ×4'})[b.k]||txtBonus(b);
 const txtBonus=b=>b.k==='coffre'?'Coffre':b.k==='jackpot'?'×4 pièces':b.k==='magie10'?'10 min':b.k==='mystere'?'Mystère':`+${b.n}`;
@@ -1674,7 +1674,7 @@ function servir(i){const cl=S.clients[i];if(!cl)return;const m=correspondances[i
     else if(b.k==='mystere'){setTimeout(jeuMystere,700)}
     else if(b.k==='magie10'){expliquer('magie10');S.magieFin=Math.max(Date.now(),S.magieFin||0)+600e3;volerVers('🪄',cx,cy,'#btnMagie',4);setTimeout(()=>{SON.niveau();banniere('🪄','Baguette illimitée 10 minutes !','Touche « Tout fusionner » autant que tu veux')},400)}
     else if(b.k==='jackpot'){gagnerPieces(b.n);volerVers('💰',cx,cy,'#pieces',6);setTimeout(()=>toast(`🎁 Jackpot : +${fmt(b.n)} 🪙 en plus !`),300)}
-    else if(b.k==='coffre'){const debut=Date.now()-(S.installe||0)<600e3,rc={g:debut?3:5+Math.floor(Math.random()*6),p:debut?50:100+S.niveau*30,e:debut?10:15,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
+    else if(b.k==='coffre'){const debut=Date.now()-(S.installe||0)<600e3,rc={g:debut?2:2+Math.floor(Math.random()*4),p:debut?50:100+S.niveau*30,e:debut?10:15,[['joker','ciseaux','reveil'][Math.floor(Math.random()*3)]]:1};donner(rc);setTimeout(()=>ouvrirCoffre({titre:'Cadeau du client !',rec:rc,note:`${cl.nom} te remercie avec un coffre !`}),700)}
     else{donnerObjet(b.k);setTimeout(()=>toast(`🎁 Client bonus : +1 ${SPECIAUX[b.k].nom} !`),300)}}
   SON.servir();vibrer(30);S.clients[i]=null;choix=-1;tutoEvt('servir');quete('servir');if(cl.bonus)quete('bonus');if(cl.bonus||cl.prof==='difficile')quete('difficile');
   setTimeout(()=>{gagnerXp(cl.xp)},700);
@@ -1911,7 +1911,7 @@ function attendreOffre(){if(!offreActive()||S.offreVue)return;if(Date.now()-(S.i
   if(!$('#modale').hidden||fenRecente(20000)||document.querySelector('.fete,.coffre-fx,.marche,.decouverte,.roue-fx')){setTimeout(attendreOffre,5000);return}proposerOffre()}
 function proposerOffre(){if(!offreActive()||S.offreVue)return;S.offreVue=true;sauver();
   modale('Cadeau de bienvenue ! 🎁',`<div class="grand">${grandArt('cadeau','🎁')}</div><p style="text-align:center">Pour bien démarrer, une offre spéciale <b>−70 %</b> :<br><b>150 💎 + 200 ⚡</b></p><p class="note" style="text-align:center;margin:0">Disponible seulement 48 h, une seule fois.</p>`,[{txt:'Plus tard',cls:'sec'},{txt:'0,99 € au lieu de 3,49 €',cls:'vert',fn:()=>acheterIAP('bienvenue')}])}
-const PRIX_SPECIAL={joker:15,ciseaux:10,reveil:8};
+const PRIX_SPECIAL={joker:15,ciseaux:15,reveil:12};
 function acheterSpecial(k){const p=PRIX_SPECIAL[k];if(S.gemmes<p)return;S.gemmes-=p;donnerObjet(k);SON.achat();toast(`+1 ${SPECIAUX[k].nom} (sur ton plateau)`);sauver();majUI()}
 function acheterIAP(id){const p=IAP.find(x=>x.id===id);if(!p||(p.unique&&S.achats[id]))return;
   /* Version Android : Google Play Billing, puis window.livrerAchat(id) après paiement */
@@ -2135,7 +2135,7 @@ function defiGC(){const N=S.gcN||0,types=['servir','produire','fusion','pieces',
 const recGC=()=>({p:2000+300*(S.gcN||0),e:30,g:5,b:1});
 function finirGC(){const e=defiGC();if(!defiFini(e)){modale('👑 Défi de Grand chef',`<div class="grand">${icoDefi(e)}</div><p style="text-align:center;line-height:1.7">${detailDefi(e)}</p><p class="vide" style="text-align:center">Tous les objectifs en même temps : ★ ${S.gcN||0} étoile${(S.gcN||0)>1?'s':''} pour l’instant !</p>`,[{txt:'OK',cls:'vert'}]);return}
   const r=recGC();S.gcN=(S.gcN||0)+1;donner(r);SON.niveau();celebrer({titre:`Grand chef ★${S.gcN} !`,ico:'👑',nom:'Défi réussi, un nouveau t’attend',rec:r,petit:true});sauver();cle='';majUI()}
-const recDefi=e=>({g:2+e.parts.length+(e.ci>>1),p:Math.round((20+10*e.parts.length)*(1+e.ci*.3)/10)*10,e:8*e.parts.length+e.ci*2});
+const recDefi=e=>({g:1+e.parts.length,p:Math.round((20+10*e.parts.length)*(1+e.ci*.3)/10)*10,e:8*e.parts.length+e.ci*2});
 /* progression d'un objectif : compté à partir du moment où la mission devient la mission en cours */
 function baseDefi(e){S.etapesBase=S.etapesBase||{};let chg=false;e.parts.forEach((p,i)=>{const c=e.id+'_'+i;if(S.etapesBase[c]===undefined){S.etapesBase[c]=valDefi(p.type,p);chg=true}});return chg}
 const progPart=(e,i)=>{const p=e.parts[i];return Math.max(0,Math.min(p.obj,valDefi(p.type,p)-((S.etapesBase||{})[e.id+'_'+i]||0)))};
