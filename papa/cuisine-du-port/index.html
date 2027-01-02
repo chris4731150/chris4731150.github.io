@@ -769,7 +769,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='103';
+const VERSION_JEU='104';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -785,14 +785,14 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['98',1,'⏱️','Défi du jour (onglet Quêtes) : sers des clients contre la montre pour gagner un coffre'],
   ['98',2,'📇','Album de cartes : chaque recette découverte est une carte ; une page complète = un gros cadeau'],
   ['102',1,'🛂','Le jeu s’appelle maintenant Passeport Gourmand : après la France, d’autres pays arriveront !'],
-  ['100',2,'🧺','Nouveau marché : touche les ingrédients qui tombent, de plus en plus vite ! 10 ratés = fin'],
-  ['99',2,'👑','Mode Grand chef : après les 195 recettes, des défis sans fin pour gagner des étoiles'],
+  ['100',1,'🧺','Nouveau marché : touche les ingrédients qui tombent, de plus en plus vite ! 10 ratés = fin'],
+  ['99',1,'👑','Mode Grand chef : après les 195 recettes, des défis sans fin pour gagner des étoiles'],
   ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
 const nouveautesEnAttente=()=>tutoFini()&&+(S.versionVue||0)<+VERSION_JEU&&!(!S.versionVue&&(S.servis||0)<1);
 function montrerNouveautes(){const vu=+(S.versionVue||0),v=+VERSION_JEU;if(vu>=v)return;
   if(!tutoFini()||!vu&&(S.servis||0)<1){S.versionVue=VERSION_JEU;sauver();return}
   if(!$('#modale').hidden||document.querySelector('.fete,.decouverte,.roue-fx,.marche')){setTimeout(montrerNouveautes,2000);return}
-  const L=NOUVEAUTES.filter(x=>+x[0]>(vu||79)).sort((a,b)=>a[1]-b[1]).slice(0,4);S.versionVue=VERSION_JEU;
+  const L=NOUVEAUTES.filter(x=>+x[0]>(vu||79)).sort((a,b)=>a[1]-b[1]||b[0]-a[0]).slice(0,6);S.versionVue=VERSION_JEU;
   /* l'astuce du double-toucher est dans la liste : pas de 2e fenêtre */
   if(L.some(x=>x[0]==='88')){S.explique=S.explique||{};S.explique.envoi=1;const q=fileExplic.indexOf('envoi');if(q>=0)fileExplic.splice(q,1)}
   sauver();if(!L.length)return;SON.decouverte&&SON.decouverte();
@@ -1725,11 +1725,11 @@ function verifierBonus(cadeau){S.bonusDeb=S.bonusDeb||{};let d=0;BONUS_DEB.forEa
 function recetteVerrou(id){const t=TRAVAUX.find(x=>x.id===id);if(!t)return;const k=ETAPES.findIndex(e=>e.k==='trav'&&e.t===t),cur=etapeActuelle(),n=Math.max(0,ETAPES.slice(cur<0?0:cur,k).filter(e=>e.k!=='lieu').length);
   modale('🔒 '+t.nom,`${photoRec(t)?`<figure class="f-photo"><img src="${photoRec(t).f}" alt="" style="filter:blur(10px) grayscale(.2)"></figure>`:''}<p style="text-align:center">Cette vraie recette se débloque dans le <b>Parcours</b>.<br>${n<=1?'C’est la <b>prochaine étape</b> !':`Encore <b>${n} étapes</b> avant elle.`}</p>`,[{txt:'Fermer',cls:'sec'},{txt:'Voir le parcours',cls:'vert',fn:()=>changerOnglet('resto')}])}
 /* ================= Mini-jeu : Le marché (tous les 5 niveaux) =================
-   On déplace le panier pour attraper les bons ingrédients qui tombent ; les intrus font perdre des points. 30 secondes. */
+   On touche les bons ingrédients qui tombent, de plus en plus vite ; les intrus font perdre des points ; 10 ratés = fin. */
 const INTRUS=['🥾','🧦','🪨','🐛','🧽','📎'];
 function attendreMarche(){if(!S.marche)return;if(!$('#modale').hidden||fenRecente(20000)||document.querySelector('.fete,.marche,.decouverte,.roue-fx')){setTimeout(attendreMarche,4000);return}
   SON.niveau&&SON.niveau();
-  modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center">Déplace le panier avec ton doigt et attrape un maximum d’<b>ingrédients</b> en 30 secondes.<br>Évite les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
+  modale('🧺 Le marché est ouvert !',`<div class="grand">${imgGen('legume')}</div><p style="text-align:center"><b>Touche</b> les ingrédients qui tombent pour les attraper : ça va de plus en plus vite, et la partie s’arrête après <b>10 ratés</b>.<br>Ne touche pas les intrus ${INTRUS.slice(0,3).join(' ')} !</p><p class="note" style="text-align:center;margin:0">Plus tu en attrapes, plus tu gagnes : 🪙 pièces, 💎 gemmes, ⚡ énergie…</p>`,
     [{txt:'Plus tard',cls:'sec',fn:()=>toast('Ta partie t’attend dans l’onglet Quêtes 🧺')},{txt:'Jouer !',cls:'vert',fn:jouerMarche}])}
 const palMarche=()=>Math.min(6,1+Math.floor(Math.max(0,S.niveau-3)/4));
 /* une partie gratuite chaque jour (dès le niveau 3) */
