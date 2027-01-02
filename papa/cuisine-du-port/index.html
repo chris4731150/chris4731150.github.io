@@ -7,7 +7,7 @@
 <style>[hidden]{display:none!important}html,body{margin:0}</style>
 </head>
 <body>
-<title>Cuisine du Port</title>
+<title>Passeport Gourmand</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
@@ -769,7 +769,7 @@ button.pilule{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left
 (function(){
 const $=s=>document.querySelector(s);
 const CLE='cuisineDuPort_v1';
-const VERSION_JEU='101';
+const VERSION_JEU='102';
 /* Nouveautés montrées une fois aux joueurs déjà avancés (à compléter à chaque version) */
 const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre 4 au maximum, les plus importantes d'abord */
   ['91',1,'⚡','Bouton jaune ×2 / ×5 / ×10 : une touche sur un appareil fait sortir 2, 5 ou 10 aliments d’un coup'],
@@ -784,6 +784,7 @@ const NOUVEAUTES=[/* [version, ordre d'importance, icône, texte] : on en montre
   ['97',1,'🎡','Roues en réserve : au plus une roue s’ouvre toute seule toutes les 2 min, les autres t’attendent sur le bouton 🎡'],
   ['98',1,'⏱️','Défi du jour (onglet Quêtes) : sers des clients contre la montre pour gagner un coffre'],
   ['98',2,'📇','Album de cartes : chaque recette découverte est une carte ; une page complète = un gros cadeau'],
+  ['102',1,'🛂','Le jeu s’appelle maintenant Passeport Gourmand : après la France, d’autres pays arriveront !'],
   ['100',2,'🧺','Nouveau marché : touche les ingrédients qui tombent, de plus en plus vite ! 10 ratés = fin'],
   ['99',2,'👑','Mode Grand chef : après les 195 recettes, des défis sans fin pour gagner des étoiles'],
   ['96',2,'❤️','Clients habitués : sers souvent le même client, il devient habitué puis ami et laisse un plus gros pourboire']];
@@ -2235,10 +2236,10 @@ function aReclamer(){return(S.connexion&&!S.connexion.reclame)||SUCCES.some(succ
    window.RappelsAndroid.planifier(json) les programme en notifications locales (Capacitor). */
 function planifierRappels(){const liste=[];const now=Date.now();
   if(S.rappels!==false){majEnergie();
-    if(S.energie<E_MAX){const t=now+(E_REGEN-(now-S.energieT));liste.push({id:1,quand:t,titre:'Cuisine du Port',texte:`⚡ +${gainHeure()} énergie : tes clients t’attendent !`})}
-    const demain=new Date();demain.setDate(demain.getDate()+1);demain.setHours(10,0,0,0);liste.push({id:2,quand:demain.getTime(),titre:'Cuisine du Port',texte:'🎁 Ton cadeau du jour est prêt, ne casse pas ta série !'});
-    S.grille.forEach(v=>{if(estFour(v)&&v.r&&v.fin>now)liste.push({id:4,quand:v.fin,titre:'Cuisine du Port',texte:`🍳 ${mixDe(v.r).nom} est prêt : un client gourmet l’attend !`})});
-    const cadeau=S.cadeauT+4*3600e3;if(cadeau>now)liste.push({id:3,quand:cadeau,titre:'Cuisine du Port',texte:'🎁 Un cadeau gratuit t’attend dans la boutique !'})}
+    if(S.energie<E_MAX){const t=now+(E_REGEN-(now-S.energieT));liste.push({id:1,quand:t,titre:'Passeport Gourmand',texte:`⚡ +${gainHeure()} énergie : tes clients t’attendent !`})}
+    const demain=new Date();demain.setDate(demain.getDate()+1);demain.setHours(10,0,0,0);liste.push({id:2,quand:demain.getTime(),titre:'Passeport Gourmand',texte:'🎁 Ton cadeau du jour est prêt, ne casse pas ta série !'});
+    S.grille.forEach(v=>{if(estFour(v)&&v.r&&v.fin>now)liste.push({id:4,quand:v.fin,titre:'Passeport Gourmand',texte:`🍳 ${mixDe(v.r).nom} est prêt : un client gourmet l’attend !`})});
+    const cadeau=S.cadeauT+4*3600e3;if(cadeau>now)liste.push({id:3,quand:cadeau,titre:'Passeport Gourmand',texte:'🎁 Un cadeau gratuit t’attend dans la boutique !'})}
   try{if(window.RappelsAndroid&&window.RappelsAndroid.planifier)window.RappelsAndroid.planifier(JSON.stringify(liste))}catch(e){}
   return liste}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)planifierRappels()});
